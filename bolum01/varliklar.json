@@ -264,6 +264,13 @@
    "hazir": true
   },
   {
+   "kimlik": "arka_gorusme",
+   "dosya": "arka_gorusme.webp",
+   "tur": "Arka plan",
+   "sahne": "Görüşmeler · son sorgu",
+   "hazir": true
+  },
+  {
    "kimlik": "delil_takvim",
    "dosya": "delil_takvim.webp",
    "tur": "Yakın plan",

@@ -180,7 +180,7 @@ const PEOPLE = {
     look: 'Kır bıyıklı, yün yelekli, kasketli; elinde ince belli bir çay bardağı',
     money: 'Küçük, düzenli gelir. Olayla bir mali bağı yok.',
     q: [
-      { id: 'h1', t: 'Sami’yi bu sabah gördünüz mü?', meet: 'mkeskin', a: [['hasan', 'Her sabah görürüm. Yedi buçukta kedilere mama koyar, sonra bir çay içer. Bugün çayı bile içmedi: “Murat’la işim var Hasan Abi, bugün hesabı kapatıyoruz” dedi. Yüzü gülüyordu.', 'endise'], ['hasan', 'Cesedi Nermin Hanım buldu. Ben aşağıdaki fırına simide inmiştim; dönerken çığlığını duydum.', 'endise']] },
+      { id: 'h1', t: 'Sami’yi bu sabah gördünüz mü?', meet: ['mkeskin', 'nermin'], a: [['hasan', 'Her sabah görürüm. Yedi buçukta kedilere mama koyar, sonra bir çay içer. Bugün çayı bile içmedi: “Murat’la işim var Hasan Abi, bugün hesabı kapatıyoruz” dedi. Yüzü gülüyordu.', 'endise'], ['hasan', 'Cesedi Nermin Hanım buldu. Ben aşağıdaki fırına simide inmiştim; dönerken çığlığını duydum.', 'endise']] },
       { id: 'h2', t: 'Dün akşam olağan dışı bir şey gördünüz mü?', meet: 'emre', a: [['hasan', 'Sekiz kırk gibi ikinci elci Emre’yle Sami’yi burada tartışırken gördüm. Emre bağırıyordu, Sami’nin sesi pek çıkmıyordu. Bir radyodan, bir daktilodan söz ediyorlardı.', 'dusunme']] },
       { id: 'h3', t: 'Bu sabah bir ses duydunuz mu?', needs: ['q:hasan.h2'], claim: true, contra: ['b_mazeret'],
         a: [['hasan', 'Fırına inerken, sekize on kala, bakkal tarafından bir bağırış duydum, sonra bir gürültü. Emre’ydi, eminim; dün akşam da kavga etmişlerdi.', 'ciddi'], [3, 'Bir ses duymakla birini görmek aynı şey değil. Bunu not edelim.', 'dusunme']],
@@ -257,22 +257,23 @@ const DLG = {
     [0, 'Değil. Mahallede “Sami Abi” diyorlarmış. Kimsenin soyadını bilmediği ama herkesin her sabah gördüğü biri.', 'ciddi'],
     [4, 'Herkesin her gün gördüğü insanlar, en az görülenlerdir.', 'dusunme'],
     [0, 'Bu senin ilk dosyan. Önce bak, sonra topla, sonra sor. Gördüğün her şey delil değildir; ama hiçbir şeyi ilk bakışta da eleme.', 'ciddi'],
-    [1, 'Olay yerinde bulduğun her şeyi bana getir. Kumaş, şişe, toz… Laboratuvar sabırlıdır ama yalan söylemez.', 'gulumseme'],
-    [2, 'Tabletin hazır. Deliller, ifadeler, görevler; hepsi orada. Bir kayıt, bir fiş, bir saat görürsen bana yolla.', 'gulumseme'],
-    [3, 'Mahalleli konuşmayı sever ama her şeyi söylemez. İfadeleri dinle, sonra delillerle karşılaştır. Tavır kanıt değildir.', 'dusunme'],
-    [4, 'Ben buradayım. Eski bir anahtar, eski bir adres bulursan getir; Beyoğlu’nun eski hanlarını hâlâ ezbere bilirim.', 'gulumseme'],
+    [1, 'Kumaş, şişe, toz… ne bulursan getir. Laboratuvar sabırlıdır ama yalan söylemez.', 'gulumseme'],
+    [3, 'İfadeleri dinle, sonra delillerle karşılaştır. Tavır kanıt değildir.', 'dusunme'],
+    [4, 'Eski bir anahtar ya da adres bulursan bana getir; Beyoğlu’nun hanlarını ezbere bilirim.', 'gulumseme'],
     [0, 'Tableti al. Beyoğlu haritada açık. Yağmur izleri silmeden yola çık.', 'ciddi'],
   ],
   merkez_hazir: [['oyuncu', 'Hazırım. Beyoğlu’na gidiyorum.', 'notr'], [0, 'Güzel. Defne ve İdil seninle geliyor; Atlas ve Rauf buradan destek verecek.', 'gulumseme']],
   merkez_ekipman: [['oyuncu', 'Önce ekipmanımı kontrol edeyim.', 'notr'], [1, 'Eldiven, delil poşeti, büyüteç, kamera. İyi bir alışkanlık; olay yerinde bir şey eksik olursa geri dönemezsin.', 'gulumseme']],
   sokak: [
     [1, 'Sabahtan beri yağmur yağıyor; izler silinmeden çalışmalıyız. Önce kurbana bak. Dokunmadan önce gözlerinle incele.', 'ciddi'],
-    [0, 'Görevlerin sol üstte, topladığın deliller altta. Bir şeye dokun, yakından bak, sonra karar ver. Takılırsan ipucu iste; bu dosyada ipucu ceza değil, ders.', 'notr'],
+    [0, 'Sıradaki adım görev panelinde hep yazılı. Bir şeye dokun, yakından bak, sonra karar ver. Takılırsan ipucu iste; bu dosyada ipucu ücretsiz.', 'notr'],
   ],
   kurban: [
     [1, 'Paltonun yakası rakı kokuyor ama ağzında koku yok. İçen biri böyle kokmaz; içki üstüne dökülmüş gibi.', 'dusunme'],
     [1, 'Başının arkasında sert, köşeli bir yüzeye çarpmayla uyumlu bir yara var. Ama yattığı sahanlık temiz: ne kan var ne sürtünme izi.', 'ciddi'],
     [1, 'Ölüm bu sabah olmuş. Ya düştüğü yer burası değil ya da biri onu buraya getirdi. Şimdilik ikisi de ihtimal. Elindeki cüzdana ve paltosuna bakalım.', 'ciddi'],
+
+    [0, 'Cesedi bulan komşu Nermin Aksoy şeridin yanında bekliyor. Onunla da konuşacağız; Görüşmeler listesine ekledim.', 'notr'],
   ],
   kurban_soru: [['oyuncu', 'Yani madde kullanımı değil mi?', 'dusunme'], [1, 'Söylemek için erken. Ama “ilk bakışı” şimdilik bir kenara koyuyoruz. Deliller karar versin.', 'notr']],
   cuzdan: [
@@ -374,9 +375,7 @@ const DLG = {
     [0, 'Rauf, sen bu adamı tanıyor muydun?', 'ciddi'],
     [4, 'Yirmi yıl önce kapatılan bir dosya vardı. Bazı şeylerin kapandığını sanırsın Demir...', 'dusunme'],
   ],
-  ipucu_1: [[1, 'Bu mekânda henüz incelemediğin önemli bir ayrıntı var. Görev listene bak; neyi aradığını düşün.', 'notr']],
-  ipucu_3: [[1, 'Açık söyleyeyim: vurgulanan alana dokun ve yakından incele.', 'notr']],
-  ipucu_bos: [[0, 'Bu mekânda şimdilik önemli bir şey kalmadı. Görev listene ve tablete bak; sıradaki adım orada yazıyor.', 'notr']],
+  ipucu_bos: [[0, 'Şu an yapılacak bir şey kalmadı. Dosyayı tablette gözden geçirebilirsin.', 'notr']],
   zorla: [[3, 'Bu kişiyi suçlamak için elimizde yeterli delil yok. Önce ifadeleri delillerle karşılaştıralım.', 'dusunme']],
 };
 const ENDING = 'Bazı dosyalar kapanmaz. Sadece unutulur.';
@@ -503,7 +502,7 @@ const BOARD = {
 
 // İpuçları (bu bölümde ücretsiz ve öğretici)
 const PHINT = {
-  p1: ['Yazı satırlarının bir parçadan ötekine devam ettiği kenarları eşle. Başlık “EMANET SENEDİ” üst satırın ortasından başlıyor.', 'Alt satırın solunda tarih ve “Teslim alan” yazısı; sağ altta imzanın kıvrımı var.', 'Parçaların köşesindeki numaralar artık görünüyor: 1–3 üst satır, 4–6 alt satır, soldan sağa.'],
+  p1: ['Yazı satırlarının bir parçadan ötekine devam ettiği kenarları eşle. Başlık “EMANET SENEDİ” üst satırın ortasından başlıyor.', 'Alt satırın solunda tarih ve “Teslim alan” yazısı; sağ altta imzanın kıvrımı var.', 'Seçili parçanın yuvası bir an parlıyor. Üst sıra: başlık ve metnin başı; alt sıra: tarih, yer ve imza.'],
   p2: ['Renk tek başına yetmez; dokumaya, dikişe ve liflerdeki toza bak.', 'Referansta dokuma küçük kareler oluşturuyor (bezayağı). Eğik çizgiler başka bir dokuma.', 'Haki, bezayağı, kahverengi dikiş, beyaz toz: C örneği.'],
   p3: ['Defterde senet tarihindeki toplamdan kısmi iadeleri çıkar.', 'İadeler: 5.000 + 2.500 + 5.000 = 12.500 TL. Kalan: 42.500 − 12.500.', 'Kalan 30.000 TL. Dökümde senetteki tutarla aynı satır: 22 Ocak’taki 42.500 TL nakit yatırma.'],
   p4: ['Önce Murat’ın kontrol edilebilir bir iddiasını seç: bir saat ya da bir yer.', '“Avluma kimse gelmedi” ile Ece’nin avlu hakkında söylediğini karşılaştır. Avluda hangi delil bulundu?', 'Eşler: “avluma hiç gelmedi” ↔ “arka avluya girdi” ↔ senet ya da anahtar; “sekiz buçuktan önce inmedim” ↔ “sekizi beş geçe avlu kapısında gördüm” ↔ cüzdandaki 07:24 fişi.'],
