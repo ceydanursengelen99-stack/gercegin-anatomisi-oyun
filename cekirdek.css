@@ -1,0 +1,247 @@
+/* Gerçeğin Anatomisi · Çekirdek sistemler (diyalog, ekip, uzmanlık, Dedektif Kariyerim, sezon) — v26 renk dili */
+:root{--ga-petrol:#203c49;--ga-okyanus:#397f94;--ga-adacayi:#92ae9a;--ga-fildisi:#f3efe5;--ga-mercan:#d77d68;--ga-kehribar:#e4b45f;--ga-zumrut:#4aab78;--ga-panel:#142b35f2}
+
+/* ---------- Diyalog ---------- */
+#ga-talk{position:fixed;left:clamp(6px,2vw,32px);bottom:12px;right:clamp(6px,2vw,32px);z-index:2500;display:flex;align-items:flex-end;pointer-events:none}
+.ga-talk-art{height:min(52vh,460px);max-width:34vw;object-fit:contain;object-position:bottom;filter:drop-shadow(10px 12px 14px #071a2299);animation:characterEnter .4s ease-out both,gaIdle 5s ease-in-out infinite;transform-origin:50% 92%;pointer-events:none}
+#ga-talk.speaking .ga-talk-art{animation:characterEnter .4s ease-out both,gaSpeak .9s ease-in-out infinite}
+#ga-talk[data-emo="ciddi"] .ga-talk-art{filter:drop-shadow(10px 12px 14px #071a2299) saturate(1.1) contrast(1.05)}
+#ga-talk[data-emo="endise"] .ga-talk-art{filter:drop-shadow(10px 12px 14px #071a2299) saturate(.8) brightness(.95)}
+#ga-talk[data-emo="sasirma"] .ga-talk-art{animation:characterEnter .4s ease-out both,gaStartle .5s ease-out 1}
+@keyframes gaStartle{30%{transform:translateY(-6px) scale(1.01)}}
+@keyframes gaIdle{50%{transform:translateY(-3px) scale(1.004)}}
+@keyframes gaSpeak{0%,100%{transform:translateY(0)}35%{transform:translateY(-2px) rotate(-.3deg)}70%{transform:translateY(-1px) rotate(.25deg)}}
+.ga-talk-box{pointer-events:auto;flex:1;max-width:740px;margin-left:-20px;margin-bottom:14px;background:#203c49f7;border:1px solid #92ae9a88;border-radius:12px;padding:16px 18px;box-shadow:0 14px 40px #0008;animation:e1in .3s ease-out;cursor:pointer}
+.ga-talk-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.ga-talk-head b{font:500 20px Georgia}
+.ga-voice-state{font-size:12px;color:#b9cdc1;border:1px solid #92ae9a55;border-radius:20px;padding:2px 8px;white-space:nowrap}
+.ga-voice-state:empty{display:none}
+.ga-talk-text{margin:6px 0 12px;font-size:17px;line-height:1.55;min-height:3.1em}
+#ga-talk.speaking .ga-talk-text:after{content:'▍';opacity:.6;animation:gaCaret .8s steps(2) infinite;margin-left:1px}
+@keyframes gaCaret{50%{opacity:0}}
+.ga-talk-ctl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ga-talk-ctl button{padding:7px 11px;font-size:13px}
+.ga-talk-ctl button[aria-pressed="true"]{border-color:var(--ga-zumrut);color:#bfe8cf}
+.ga-talk-ctl small{margin-left:auto}
+
+/* Konuşma geçmişi ve ortak modallar */
+#ga-log,#ga-specmodal,#ga-train{position:fixed;inset:0;z-index:3600;background:#071016cc;display:grid;place-items:center;padding:16px}
+.ga-log-card,.ga-modal-card{position:relative;width:min(760px,100%);max-height:88vh;overflow:auto;background:var(--ga-panel);border:1px solid #78949a88;border-radius:12px;padding:22px;box-shadow:0 20px 70px #000a}
+.ga-log-list p{border-bottom:1px solid #92ae9a33;padding:8px 0;margin:0}
+.ga-log-list b{display:block;color:var(--ga-kehribar);font-size:13px}
+.ga-lesson{font-size:17px;line-height:1.6;border-left:3px solid var(--ga-adacayi);padding-left:12px}
+.ga-modal-card .e1-opt{display:block;width:100%;text-align:left;margin:6px 0}
+
+/* ---------- Uzmanlık seçimi ---------- */
+#ga-specpick{border:1px solid #92ae9a66;border-radius:10px;padding:12px;margin:14px 0}
+#ga-specpick legend{padding:0 6px;font-weight:600}
+.ga-specgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.ga-spec{text-align:left;display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:10px;background:#10242dcc;border:1px solid #78949a66;color:inherit}
+.ga-spec b{font:500 17px Georgia}
+.ga-spec small{color:#cbd8d0}
+.ga-spec ul{margin:4px 0 0;padding-left:18px;font-size:13px;color:#dfe7e2}
+.ga-spec.on{border-color:var(--ga-zumrut);box-shadow:0 0 0 2px #4aab7866;background:#1f4433e0}
+
+/* ---------- Ekip kartı ---------- */
+#ga-teamcard{position:fixed;right:clamp(8px,2vw,28px);top:84px;width:min(440px,94vw);max-height:calc(100vh - 110px);overflow:auto;z-index:2400;background:var(--ga-panel);border:1px solid #78949a88;border-radius:12px;padding:18px;box-shadow:0 16px 50px #0009;animation:e1in .25s ease-out}
+#ga-teamcard h2 small{font-size:14px;color:#b9cdc1}
+.ga-rel{display:flex;align-items:center;gap:8px;margin:6px 0 10px}
+.ga-rel progress{flex:1}
+.ga-tt{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.ga-tt button{padding:5px 10px;font-size:13px}
+.ga-tt button.on,.ga-ctabs button.on{background:var(--ga-okyanus);border-color:#a9d0d6;color:#fff}
+.ga-tt-body p{margin:6px 0;line-height:1.5}
+.ga-locked{opacity:.55}
+.ga-banter{border-color:var(--ga-kehribar)!important}
+.ga-banter b{background:var(--ga-kehribar);color:#1b2a30;border-radius:10px;padding:0 6px;margin-left:4px}
+
+/* ---------- Dedektif Kariyerim ---------- */
+main.ga-career-mode{padding:24px;display:flex;justify-content:center;align-items:flex-start;background-size:cover;background-position:center}
+.ga-career{position:relative;width:min(1100px,100%);background:var(--ga-panel);border:1px solid #78949a66;border-radius:12px;padding:22px;box-shadow:0 12px 60px #0006}
+.ga-career>header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.ga-career>header span{color:var(--ga-kehribar);font-weight:600}
+.ga-ctabs{display:flex;gap:5px;flex-wrap:wrap;margin:14px 0;border-bottom:1px solid #92ae9a44;padding-bottom:10px}
+.ga-ctabs button{padding:6px 10px;font-size:13px}
+.ga-cbody{min-height:260px}
+.ga-prof{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.ga-prof img{width:150px;height:190px;object-fit:cover;object-position:top;border-radius:10px;border:1px solid #92ae9a77}
+.ga-prof>div{flex:1;min-width:240px}
+.ga-prof progress{width:100%}
+.ga-stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:12px 0}
+.ga-stats div{background:#10242dcc;border:1px solid #78949a55;border-radius:8px;padding:10px;font-size:13px}
+.ga-stats strong{display:block;font:500 22px Georgia;color:var(--ga-fildisi)}
+.ga-note{border-left:3px solid var(--ga-kehribar);padding-left:10px;color:#f3e3c0}
+.ga-insight{border-left:3px solid var(--ga-adacayi);padding-left:10px;color:#cfe5d6}
+.ga-bad{color:#f1b4a6}
+.ga-badline{stroke:var(--ga-mercan)!important;stroke-dasharray:6 4}
+.ga-ranks{list-style:none;padding:0;display:grid;gap:6px}
+.ga-ranks li{padding:10px 12px;border:1px solid #78949a55;border-radius:8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ga-ranks li.done{opacity:.7}
+.ga-ranks li.on{border-color:var(--ga-zumrut);background:#1f4433c0}
+.ga-branch h3{margin:16px 0 8px}
+.ga-nodes,.ga-trainings,.ga-certs,.ga-badges,.ga-cases,.ga-clues{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.ga-node,.ga-trainings article,.ga-certs article,.ga-badges article,.ga-cases article,.ga-clues article,.ga-teamrel article{background:#10242dcc;border:1px solid #78949a55;border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.ga-node b,.ga-trainings b,.ga-cases b{font:500 16px Georgia}
+.ga-node p,.ga-trainings p,.ga-cases p{margin:2px 0 6px;font-size:13px;line-height:1.45}
+.ga-node button,.ga-trainings button{margin-top:auto}
+.ga-node.t2{border-style:dashed}.ga-node.t3{border-color:var(--ga-kehribar)}
+.ga-node.own,.ga-trainings article.ok,.ga-cases article.ok{border-color:var(--ga-zumrut);background:#1f4433c0}
+.ga-certs article{align-items:center;text-align:center}
+.ga-seal{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font:700 14px Georgia;color:#1b2a30;background:radial-gradient(circle,#f0d08a,#c99a43);box-shadow:0 0 0 3px #e4b45f55}
+.ga-badges article{opacity:.5}.ga-badges article.on{opacity:1;border-color:var(--ga-kehribar)}
+.ga-skill{display:grid;grid-template-columns:170px 1fr 40px;gap:8px;align-items:center;margin:4px 0}
+.ga-skill progress{width:100%}
+.ga-teamrel{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.ga-teamrel article{flex-direction:row;gap:10px}
+.ga-teamrel img{width:72px;height:90px;object-fit:cover;object-position:top;border-radius:8px}
+.ga-teamrel article>div{display:flex;flex-direction:column;gap:4px;flex:1}
+
+/* ---------- Harita / sezon ---------- */
+.ga-caseinfo{margin-top:8px;font-size:13px;color:#cbd8d0}
+.casegrid23>button.ga-lock{opacity:.72}
+.casegrid23>button.ga-play{border-color:var(--ga-kehribar)!important;box-shadow:0 0 0 1px #e4b45f66}
+.casegrid23>button.ga-done{border-color:var(--ga-zumrut)!important}
+.casepin23.ga-lock{filter:grayscale(.8);opacity:.7}
+.casepin23.ga-done{box-shadow:0 0 0 3px #4aab7888}
+.ga-kara{margin-top:18px;border:1px solid #6f4a42;border-radius:10px;padding:14px;background:#1b1a1cd9}
+.ga-kara .tag{color:var(--ga-mercan)}
+.ga-clues article{background:#2a2422e0;border-color:#6f4a4288}
+.ga-clues article.ga-locked{opacity:.4;align-items:center;justify-content:center}
+
+@media(max-width:700px){
+  .ga-talk-art{height:30vh;max-width:40vw}
+  .ga-talk-box{margin-left:-36px;padding:12px}
+  .ga-talk-text{font-size:15px}
+  .ga-talk-ctl button{padding:6px 8px;font-size:12px}
+  #ga-teamcard{top:auto;bottom:8px;right:3vw;max-height:58vh}
+  main.ga-career-mode{padding:10px}
+  .ga-career{padding:14px}
+  .ga-skill{grid-template-columns:110px 1fr 32px}
+  .ga-prof img{width:96px;height:120px}
+}
+/* Ekip kartı açıkken konuşma kutusu kartın soluna yerleşir */
+@media(min-width:701px){body:has(#ga-teamcard) #ga-talk{right:calc(min(440px,94vw) + clamp(8px,2vw,28px) + 12px)}}
+@media(max-width:700px){body:has(#ga-talk) #ga-teamcard{display:none}}
+#e1-toasts .e1-toast:nth-last-child(n+5){display:none}
+@media(max-width:700px){
+  #ga-talk{flex-direction:column;align-items:flex-start;left:6px;right:6px;bottom:6px}
+  .ga-talk-art{height:24vh;max-width:46vw;margin:0 0 -14px 6px;position:relative;z-index:0}
+  .ga-talk-box{margin:0;width:100%;max-width:none;position:relative;z-index:1}
+  .ga-talk-head{flex-wrap:wrap}
+  .ga-voice-state{white-space:normal}
+}
+
+/* ---------- Ses: diyalog ekleri ---------- */
+.ga-talk-figure{position:relative;flex:none;pointer-events:none;display:flex;align-items:flex-end}
+.ga-talk-figure .ga-talk-art{display:block}
+#ga-talk.speaking .ga-talk-figure:after{content:'';position:absolute;left:12%;right:12%;bottom:6px;height:10px;border-radius:50%;background:radial-gradient(#e4b45f88,transparent 70%);animation:gaPulse 1.2s ease-in-out infinite}
+@keyframes gaPulse{50%{opacity:.35}}
+#ga-talk.speaking .ga-talk-head b{color:var(--ga-kehribar)}
+.ga-talk-nosub{display:none;margin:6px 0 12px;color:#c9d6d2;font-style:italic}
+#ga-talk.ga-nosubs .ga-talk-text{display:none}
+#ga-talk.ga-nosubs .ga-talk-nosub{display:block}
+#ga-talk.ga-paused .ga-talk-art{animation-play-state:paused}
+#ga-talk.ga-paused .ga-talk-text:after{content:' ‖';animation:none;opacity:.8}
+.ga-voice-state{white-space:nowrap;opacity:.8}
+
+/* Göz kırpma ve ağız kareleri: yalnızca görsel katmanlar varsa eklenir */
+.ga-face{position:relative}
+.ga-face-eyes,.ga-face-mouth{position:absolute;inset:0;background-repeat:no-repeat;background-size:300% 100%;pointer-events:none}
+.ga-face [data-f="0"]{background-position:0 0}
+.ga-face [data-f="1"]{background-position:50% 0}
+.ga-face [data-f="2"]{background-position:100% 0}
+
+/* ---------- Ses ayarları (mikser) ---------- */
+.ga-mixer{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 18px;margin:10px 0}
+.ga-mixer label{display:grid;grid-template-columns:130px 1fr 38px;align-items:center;gap:8px}
+.ga-mixer input[type=range]{width:100%;accent-color:var(--ga-okyanus)}
+.ga-mixer output{text-align:right;font-variant-numeric:tabular-nums;color:var(--ga-kehribar)}
+
+/* ---------- Sinematik konuşma ---------- */
+#ga-cine{position:fixed;inset:0;z-index:2600;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(#0b1a20cc,#0b1a2066 40%,#0b1a20ee);animation:e1in .3s ease-out}
+.ga-cine-bar{position:absolute;left:0;right:0;height:7vh;background:#05090b}
+.ga-cine-bar.top{top:0}.ga-cine-bar.bottom{bottom:0}
+.ga-cine-cast{display:flex;justify-content:center;align-items:flex-end;gap:clamp(4px,2vw,26px);padding:0 2vw;flex:1;min-height:0;position:relative;z-index:1;margin-top:8vh}
+.ga-cine-cast figure{margin:0;display:flex;flex-direction:column;align-items:center;transition:opacity .3s,transform .3s,filter .3s;opacity:.45;filter:saturate(.55) brightness(.75);transform:translateY(10px) scale(.94)}
+.ga-cine-cast figure img{height:min(46vh,400px);max-width:20vw;object-fit:contain;object-position:bottom;filter:drop-shadow(8px 10px 12px #000a)}
+.ga-cine-cast figure.on{opacity:1;filter:none;transform:none}
+.ga-cine-cast figure.speaking img{animation:gaSpeak .9s ease-in-out infinite;transform-origin:50% 92%}
+.ga-cine-cast figcaption{font-size:12px;padding:2px 8px;border-radius:10px;background:#142b35cc;margin-top:4px}
+.ga-cine-cast figure.on figcaption{background:var(--ga-kehribar);color:#1b2a30;font-weight:600}
+.ga-cine-noart{width:90px;height:200px;border-radius:40px 40px 8px 8px;background:#2c4a55}
+.ga-cine-sub{position:relative;z-index:2;width:min(820px,calc(100% - 20px));margin:0 auto 9vh;background:#203c49f7;border:1px solid #92ae9a88;border-radius:12px;padding:14px 18px;box-shadow:0 14px 40px #0008}
+.ga-cine-sub b[data-cname]{font:500 20px Georgia;color:var(--ga-kehribar)}
+#ga-cine.ga-nosubs .ga-cine-sub [data-ctext]{visibility:hidden}
+.ga-cine-prog{height:4px;background:#ffffff22;border-radius:2px;margin:0 0 10px;overflow:hidden}
+.ga-cine-prog span{display:block;height:100%;width:0;background:var(--ga-kehribar)}
+
+/* ---------- Seslendirme stüdyosu (geliştirici) ---------- */
+#ga-studio{position:fixed;inset:0;z-index:2550;background:#0b1a20cc;display:flex;justify-content:center;align-items:flex-start;padding:2vh 1vw;overflow:auto}
+#ga-studio[hidden]{display:none}
+.ga-studio-box{width:min(1180px,100%);background:var(--ga-panel);border:1px solid #78949a88;border-radius:12px;padding:18px 20px;box-shadow:0 20px 70px #000a}
+.ga-studio-box>header{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.ga-studio-box>header h2{margin:0;font:500 26px Georgia}
+.ga-studio-box>nav{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0;border-bottom:1px solid #78949a55;padding-bottom:10px}
+.ga-studio-box>nav button[aria-pressed="true"]{background:var(--ga-okyanus);border-color:#a9d0d6;color:#fff}
+.ga-studio-box h3{font:500 18px Georgia;margin:16px 0 6px}
+.ga-studio-note{border-left:3px solid var(--ga-kehribar);padding-left:10px;color:#f3e3c0;font-size:14px;line-height:1.5}
+.ga-studio-warn{color:#f1b4a6;font-size:13px}
+.ga-studio-chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.ga-studio-char{display:grid;grid-template-columns:96px 1fr;gap:12px;background:#0e212acc;border:1px solid #78949a55;border-radius:10px;padding:12px}
+.ga-studio-char img{width:96px;height:140px;object-fit:cover;object-position:top;border-radius:8px}
+.ga-studio-char b{font:500 18px Georgia;display:block}
+.ga-studio-char p{font-size:13px;line-height:1.45;margin:6px 0}
+.ga-studio-field{display:grid;gap:3px;margin:8px 0;font-size:12px}
+.ga-studio-field input,.ga-studio-field textarea,.ga-studio-field select{width:100%;box-sizing:border-box}
+.ga-player{background:#203c49;border:1px solid #92ae9a66;border-radius:8px;padding:8px;display:grid;gap:6px}
+.ga-player.playing{border-color:var(--ga-kehribar);box-shadow:0 0 0 2px #e4b45f44}
+.ga-player-missing{opacity:.6}
+.ga-player-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.ga-player-row button{padding:6px 10px;font-size:13px}
+.ga-player-row input[type=range]{flex:1;min-width:90px;accent-color:var(--ga-kehribar)}
+.ga-player-vol{display:flex;align-items:center;gap:6px;flex:1;font-size:12px}
+.ga-player-note{font-size:11px;color:#f3e3c0}
+.ga-studio-cinehead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.ga-studio-cinehead small{display:block}
+.ga-studio-mark,.ga-studio-paste{background:#0e212acc;border:1px solid #78949a55;border-radius:8px;padding:8px 12px;margin:10px 0}
+.ga-studio-mark summary,.ga-studio-paste summary{cursor:pointer;font-weight:600}
+.ga-studio-paste textarea{width:100%;box-sizing:border-box}
+.ga-studio-who{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.ga-studio-who button{padding:10px 14px}
+.ga-studio-tablewrap{overflow:auto;max-height:52vh;margin:8px 0}
+.ga-studio-table{width:100%;border-collapse:collapse;font-size:13px}
+.ga-studio-table th{position:sticky;top:0;background:#142b35;text-align:left}
+.ga-studio-table td,.ga-studio-table th{padding:4px 6px;border-bottom:1px solid #78949a33;vertical-align:top}
+.ga-studio-table input[type=number]{width:76px}
+.ga-studio-table input[data-f=metin]{width:100%;min-width:220px;box-sizing:border-box}
+.ga-studio-counts{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.ga-studio-counts>*{padding:5px 10px;border:1px solid #78949a55;border-radius:14px;font-size:13px}
+.ga-studio-counts button[aria-pressed="true"]{background:var(--ga-okyanus)}
+.ga-studio-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.ga-studio-filters input{flex:1;min-width:160px}
+.ga-studio-line{background:#0e212acc;border:1px solid #78949a44;border-radius:8px;padding:10px 12px;margin:8px 0}
+.ga-studio-line header{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ga-studio-line p{margin:6px 0;line-height:1.45}
+.ga-studio-line footer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.ga-studio-line footer label{display:flex;gap:6px;align-items:center;font-size:12px}
+.ga-studio-who-tag{color:var(--ga-kehribar);font-weight:600}
+.ga-studio-file{font-size:11px;padding:1px 7px;border-radius:8px;background:#d77d6844;color:#f1b4a6}
+.ga-studio-file.ok{background:#4aab7844;color:#bfe8cf}
+.ga-studio-el{display:flex;gap:6px;align-items:flex-start;background:#05090b66;border-radius:6px;padding:6px 8px}
+.ga-studio-el code{flex:1;white-space:pre-wrap;font-size:12px}
+.ga-studio-drop{display:block;border:2px dashed #92ae9a88;border-radius:10px;padding:26px;text-align:center;cursor:pointer;margin:10px 0}
+.ga-studio-drop.over{border-color:var(--ga-kehribar);background:#e4b45f22}
+.ga-studio-drop input{display:block;margin:0 auto 8px}
+.ga-studio-mlist{max-height:40vh;overflow:auto;font-size:12px}
+@media(max-width:700px){
+  .ga-cine-cast{gap:0;padding:0 4px}
+  .ga-cine-cast figure{flex:1 1 0;min-width:0}
+  .ga-cine-cast figure img{height:22vh;max-width:100%}
+  .ga-cine-sub{margin-bottom:8vh;padding:10px 12px}
+  .ga-cine-cast figcaption{font-size:10px}
+  .ga-studio-box{padding:12px}
+  .ga-studio-chars{grid-template-columns:1fr}
+  .ga-studio-char{grid-template-columns:70px 1fr}
+  .ga-studio-char img{width:70px;height:100px}
+  .ga-mixer label{grid-template-columns:110px 1fr 34px}
+}

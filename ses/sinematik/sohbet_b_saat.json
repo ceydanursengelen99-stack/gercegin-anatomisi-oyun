@@ -1,0 +1,61 @@
+{
+ "kimlik": "sohbet_b_saat",
+ "baslik": "Ekip sohbeti: Brifing saati",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_saat.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "demir",
+  "atlas",
+  "idil"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 3.3,
+   "konusan": "demir",
+   "metin": "Brifing dokuzda. Saat dokuzu dört geçiyor.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 3.65,
+   "bit": 7.29,
+   "konusan": "atlas",
+   "metin": "Vapur rötar yaptı, Başkomiser. Martıların yüzünden.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 7.64,
+   "bit": 10.29,
+   "konusan": "demir",
+   "metin": "Martılar seni vapura geç mi bindirdi?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 10.64,
+   "bit": 12.99,
+   "konusan": "atlas",
+   "metin": "…Simit aldım. Martılar da istedi.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 13.34,
+   "bit": 16.27,
+   "konusan": "idil",
+   "metin": "En azından dürüst. Bunu bir puan sayalım.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 16.62,
+   "bit": 19.84,
+   "konusan": "demir",
+   "metin": "Sayalım. Yarın sekiz buçukta buradasın Atlas.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Demir Karaca: [firmly] Brifing dokuzda. Saat dokuzu dört geçiyor.\nAtlas Ergin: [playfully] Vapur rötar yaptı, Başkomiser. Martıların yüzünden.\nDemir Karaca: [firmly] Martılar seni vapura geç mi bindirdi?\nAtlas Ergin: [playfully] …Simit aldım. Martılar da istedi.\nİdil Vural: [calmly] En azından dürüst. Bunu bir puan sayalım.\nDemir Karaca: [firmly] Sayalım. Yarın sekiz buçukta buradasın Atlas."
+}

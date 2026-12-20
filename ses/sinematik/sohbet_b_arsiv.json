@@ -1,0 +1,46 @@
+{
+ "kimlik": "sohbet_b_arsiv",
+ "baslik": "Ekip sohbeti: Arşivbaba",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_arsiv.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "atlas",
+  "rauf"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 2.87,
+   "konusan": "atlas",
+   "metin": "Arşivbaba! Bugün hangi kutu konuştu?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 3.22,
+   "bit": 8.58,
+   "konusan": "rauf",
+   "metin": "Bugün senin doğduğun yılın kutusu konuştu, Atlas. Çok gürültülü bir yılmış.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 8.93,
+   "bit": 10.53,
+   "konusan": "atlas",
+   "metin": "Bu bir hakaret miydi?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 10.88,
+   "bit": 12.48,
+   "konusan": "rauf",
+   "metin": "Bir arşiv bilgisiydi.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Atlas Ergin: [playfully] Arşivbaba! Bugün hangi kutu konuştu?\nRauf Taner: [slowly] Bugün senin doğduğun yılın kutusu konuştu, Atlas. Çok gürültülü bir yılmış.\nAtlas Ergin: [playfully] Bu bir hakaret miydi?\nRauf Taner: [slowly] Bir arşiv bilgisiydi."
+}
