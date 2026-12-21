@@ -1,0 +1,54 @@
+{
+ "kimlik": "sohbet_b_simit",
+ "baslik": "Ekip sohbeti: Laboratuvarda simit",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_simit.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "defne",
+  "atlas",
+  "demir"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 2.66,
+   "konusan": "defne",
+   "metin": "Atlas. Laboratuvarda. Simit. Yok.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 3.01,
+   "bit": 7.65,
+   "konusan": "atlas",
+   "metin": "Teknik olarak bu bir simit değil, “susamlı halka biçimli numune”.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 8,
+   "bit": 11.21,
+   "konusan": "defne",
+   "metin": "O zaman numune kodunu yaz ve buzdolabına koy.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 11.56,
+   "bit": 14.28,
+   "konusan": "atlas",
+   "metin": "Buzdolabına mı? Simit soğuk yenmez ki!",
+   "ifade": "notr"
+  },
+  {
+   "bas": 14.63,
+   "bit": 17.34,
+   "konusan": "demir",
+   "metin": "İkiniz de. Brifinge. Simitle birlikte.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Defne Saran: [confidently] Atlas. Laboratuvarda. Simit. Yok.\nAtlas Ergin: [playfully] Teknik olarak bu bir simit değil, “susamlı halka biçimli numune”.\nDefne Saran: [confidently] O zaman numune kodunu yaz ve buzdolabına koy.\nAtlas Ergin: [playfully] Buzdolabına mı? Simit soğuk yenmez ki!\nDemir Karaca: [firmly] İkiniz de. Brifinge. Simitle birlikte."
+}

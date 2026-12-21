@@ -1,0 +1,2 @@
+El yazısı fontları (SIL Open Font License 1.1): Caveat (Impallari Type), Kalam (Indian Type Foundry), Shadows Into Light Two (Kimberly Geswein). Kaynak: @fontsource paketleri.
+Kullanım: Sami = Shadows Into Light Two, Nermin = Caveat, Murat = Kalam.

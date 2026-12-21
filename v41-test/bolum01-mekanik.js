@@ -1,0 +1,672 @@
+// ============================================================================
+// GERÇEĞİN ANATOMİSİ · BÖLÜM 01 — SAHNE İÇİ İNCELEME VE ARAÇLAR
+// Bir nesneye dokununca inceleme doğrudan sahnenin üstünde açılır; oyuncu
+// nesneyi çeker, çevirir, büyüteç ya da UV ile tarar, bulduğunu çantaya atar.
+// Bitince kendiliğinden sahneye döner. Durum s.b1.x / s.b1.obs içinde kalır.
+// window.b1._k (beyoglu) ve window.B1_ZIHIN (zihin) kullanır.
+// ============================================================================
+(function () {
+'use strict';
+if (!window.b1 || !window.b1._k) return;
+const K = window.b1._k, Z = window.B1_ZIHIN, D = K.D, X = D.X, OBS = D.OBS;
+const mek = window.b1.mek = {};
+const E = () => K.E();
+
+// ---------------------------------------------------------------------------
+// Görsel düzen: her inceleme ya bir delil görseli (img) ya da sahneden bir
+// kesit (scene + focus, sahnenin yüzdesi) üzerinde açılır. z: adım bölgeleri
+// (görselin yüzdesi), sp: adıma bağlı katmanlar, back: arka yüz (çevirme).
+// ---------------------------------------------------------------------------
+const AR_CROP = 4 / 3;
+const VIS = {
+  kurban: { img: 'kurban_sami', z: { bak: [10, 20, 80, 60], dugme: [40, 46, 14, 12] },
+    sp: { cuzdan: { img: 'nesne_o_cuzdan', at: [56, 51, 15, 8.4], rot: -8 }, dugme: { img: 'delil_kumas', at: [44, 50, 5, 5], rot: 20, faint: true } } },
+  'ev:cuzdan': { img: 'delil_cuzdan', z: { fis: [8, 30, 36, 46], kimlik: [54, 26, 38, 52] },
+    sp: { foto: { img: 'delil_foto', at: [60, 9, 26, 26], rot: 6, behind: true } } },
+  'ev:foto': { img: 'delil_foto', z: { yazi: [12, 58, 76, 26] }, back: 'foto' },
+  o_sise: { img: 'delil_sise', z: { etiket: [70, 40, 20, 18], al: [55, 0, 45, 100] }, ink: [{ at: [73.5, 44.5, 13, 6], rot: -9, t: 'KESKİN BKL.', cls: 'h-murat tiny' }] },
+  merdiven: { scene: 'sahne_sokak', focus: [50, 52, 22, 29.33], z: { tara: [0, 55, 100, 45] } },
+  oluk: { scene: 'sahne_avlu', focus: [64, 62, 22, 29.33], z: {}, cover: { izgara: [32, 35, 48, 14] } },
+  esik: { scene: 'sahne_avlu', focus: [42, 56, 20, 26.67], z: { uv: [4, 46, 28, 22] }, uvTrace: { uv: { img: 'nesne_esik', at: [2, 48, 34, 12] } } },
+  izler: { scene: 'sahne_avlu', focus: [10, 66, 24, 32], z: { bak: [20, 25, 60, 40] }, sp: { _base: { img: 'nesne_izler', at: [12, 18, 76, 36], faint: true } } },
+  birikinti: { scene: 'sahne_avlu', focus: [20, 72, 22, 29.33], z: { ara: [20, 20, 65, 65] } },
+  'ev:anahtar': { img: 'delil_anahtar', z: { etiket: [55, 50, 38, 34] } },
+  yatak: { scene: 'sahne_depo', focus: [0, 44, 36, 48], z: {}, sp: { defter: { img: 'nesne_o_defter', at: [44, 80, 26, 15], rot: -6, clip: true } } },
+  'ev:defter': { img: 'delil_defter', back: 'defter' },
+  kutu: { img: 'nesne_kutu', ar: 564 / 288, z: { kimlik: [36, 38, 26, 30] }, sp: { kimlik: { img: 'nesne_o_kimlik', at: [37, 40, 20, 26], rot: 14, under: true } } },
+  takvim: { img: 'delil_takvim', z: { bak: [10, 45, 80, 45] } },
+  radyo: { scene: 'sahne_depo', focus: [40, 40, 22, 29.33], z: { tara: [20, 22, 60, 30] }, dust: [26, 30, 48, 18] },
+  sandik: { scene: 'sahne_depo', focus: [60, 52, 36, 48], z: {}, sp: { mektup: { img: 'nesne_o_mektup', at: [26, 14, 34, 26], rot: -6, after: 'kod' }, arsiv: { img: 'nesne_o_arsiv', at: [46, 20, 34, 26], rot: 8, after: 'kod' } } },
+  // Kapı aralığından sızan ışık: depo görüntüsünün kendisi dar bir yarıktan görünür, kilit açılınca yarık genişler
+  kilit: { scene: 'sahne_depo', focus: [28, 8, 44, 58.67], slit: true, title: 'Hamam Han · B-7' },
+};
+// Arka yüzler: gerçek kâğıt dokusu üzerinde karakterlerin el yazısı (fontlar: fontlar/OFL.txt).
+const BACK = {
+  foto: `<div class="ix-paper photo"><p class="h-sami big">Elif, 7 yaşında</p><p class="h-sami">Eminönü, 2005</p><p class="h-nermin num">${D.HAND.target.split('  ').map((x) => x.replace(/ /g, '')).join(' ')}</p></div>`,
+  defter: '<div class="ix-paper cover"><p class="h-sami">Emre’ye bıraktıklarım:</p><p class="h-sami">— radyo</p><p class="h-sami">— daktilo</p><p class="h-sami">— kışlık palto</p></div>',
+};
+// Kısa, karar vermeyen ekip yorumları (diyalog penceresi açmaz, kontrolü almaz).
+const BARK = {
+  kurban: [1, 'Ağzında alkol kokusu yok; koku paltoda. Başın arkasında köşeli bir darbe var. Basamağa bakmadan bir şey söylemeyelim.'],
+  merdiven: [1, 'Bu basamakta tek bir iz bile yok.'],
+  esik: [1, 'UV organik bir şey olabilir der; ne olduğunu laboratuvar söyler.'],
+  izler: [1, 'İki paralel çizgi. Kendin bak; yönleri nereye gidiyor?'],
+  takvim: [3, '18 Mart… Bugün.'],
+  oluk: [2, 'Islak kâğıt. Kurumadan birleştirmeye çalışma, yırtılır.'],
+};
+
+// ---------------------------------------------------------------------------
+// Durum yardımcıları
+// ---------------------------------------------------------------------------
+const known = (k) => (E().obs || []).includes(k);
+function learn(k) {
+  const e = E();
+  if (!e.obs) e.obs = [];
+  if (e.obs.includes(k)) return false;
+  e.obs.push(k); K.xp(3, 'Gözlem', 1); K.logEvent(`Gözlem: ${OBS[k].name}.`);
+  return true;
+}
+// Uzmanlık ek araştırması: isteğe bağlı gözlem (zorunlu sayaca, çelişkiye ve çözüme bağlı değil)
+mek.extra = function (fx) {
+  const x = D.SPX[fx]; if (!x || !GA.sum(fx)) return false;
+  if (!learn(x.obs)) return false;
+  K.xp(4, x.skill, 1); K.persist(); GA.audio?.sfx?.('tik');
+  if (!cur) K.toast(`Yeni gözlem: ${OBS[x.obs].name}`);
+  K.refreshAny?.();
+  return true;
+};
+function areaObj(id) { for (const a of Object.values(K.AREAS)) { const o = a.objects.find((x) => x.id === id); if (o) return o; } return null; }
+function titleOf(id) {
+  if (VIS[id]?.title) return VIS[id].title;
+  if (id.startsWith('ev:')) return K.EV[id.slice(3)].name;
+  const o = areaObj(id); return o ? (o.name || (o.ev ? K.EV[o.ev].name : id)) : id;
+}
+function finish(id) {
+  // Nesne bitti: eski bayraklar (hikâye kilitleri) ve kısa yorum
+  const o = areaObj(id);
+  if (o?.sets && !K.flag(o.sets)) K.setFlag(o.sets);
+  if (BARK[id]) mek.bark(...BARK[id]);
+  if (id === 'kilit') { cur?.root.classList.add('opened'); K.logEvent('Depo B-7 anahtarla açıldı.'); setTimeout(() => K.say(K.DLG[K.AREAS.depo.dlg] || []), 900); }
+  K.persist();
+}
+
+// ---------------------------------------------------------------------------
+// Konuşma satırı (bark): ekranın altında 4 sn, dokunmayı engellemez.
+// ---------------------------------------------------------------------------
+let barkT = 0;
+mek.bark = function (who, text) {
+  let el = document.getElementById('b1-bark');
+  if (!el) { el = document.createElement('div'); el.id = 'b1-bark'; el.setAttribute('role', 'status'); document.body.append(el); }
+  const sp = GA.speakerInfo ? GA.speakerInfo(who) : { name: '' };
+  el.innerHTML = `<b>${K.esc(sp.name || '')}</b> ${K.esc(text)}`;
+  el.classList.add('on');
+  clearTimeout(barkT); barkT = setTimeout(() => el.classList.remove('on'), 2600 + Math.min(4000, text.length * 45));
+};
+// Delil başına konuşma: kontrolü almayan kısa satırlar art arda; hepsi tabletteki günlüğe yazılır.
+let seqT = [];
+mek.barkSeq = function (lines) {
+  seqT.forEach(clearTimeout); seqT = [];
+  let at = 0;
+  lines.forEach(([who, text]) => {
+    const sp = GA.speakerInfo ? GA.speakerInfo(who) : { name: '' };
+    K.logEvent(`${sp.name ? sp.name + ': ' : ''}${text}`);
+    seqT.push(setTimeout(() => mek.bark(who, text), at));
+    at += 2600 + Math.min(4000, text.length * 45);
+  });
+};
+
+// ---------------------------------------------------------------------------
+// İnceleme katmanı
+// ---------------------------------------------------------------------------
+let cur = null; // { id, stack, root, inner, stage, flipped }
+const stack = [];
+function src(id) { return K.art(id); }
+function visHtml(id, v) {
+  let base;
+  if (v.scene) {
+    const f = v.focus, fh = f[2] * 16 / 9 / AR_CROP;
+    base = `<img class="ix-bg" src="${src(v.scene)}" alt="" draggable="false" style="width:${10000 / f[2]}%;left:${-f[0] * 100 / f[2]}%;top:${-f[1] * 100 / fh}%">`;
+  } else base = `<img class="ix-img" src="${src(v.img)}" alt="" draggable="false">`;
+  const sp = Object.entries(v.sp || {}).map(([k, x]) => spHtml(k, x)).join('');
+  const ink = (v.ink || []).map((x) => `<span class="ix-ink ${x.cls || ''}" style="${box(x.at)};transform:rotate(${x.rot || 0}deg)">${K.esc(x.t)}</span>`).join('');
+  const dust = v.dust ? `<span class="ix-dust" style="${box(v.dust)}"></span>` : '';
+  return base + dust + ink + sp;
+}
+const box = (b) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`;
+function spHtml(k, x) {
+  return `<img class="ix-sp${x.after ? ' after' : ''}${x.faint ? ' faint' : ''}${x.behind ? ' behind' : ''}${x.under ? ' under' : ''}${x.clip ? ' clip' : ''}" data-sp="${k}" src="${src(x.img)}" alt="" draggable="false" style="${box(x.at)};--r:${x.rot || 0}deg">`;
+}
+mek.isOpen = () => !!cur;
+mek.inspect = function (id, sub) {
+  if (!X[id]) return false;
+  if (!sub) stack.length = 0;
+  closeDom();
+  const v = VIS[id] || {};
+  const ar = v.scene ? AR_CROP : (v.ar || 1);
+  const root = document.createElement('div');
+  root.id = 'b1-ix'; root.className = 'b1-ix';
+  if (v.slit) root.classList.add('slit');
+  root.innerHTML = `<div class="ix-top"><small>İNCELEME</small><b>${K.esc(titleOf(id))}</b><button class="ix-x" aria-label="Sahneye dön">×</button></div>
+    <div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div></div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div>
+    <div class="ix-bottom"><p class="ix-prompt" aria-live="polite"></p><button class="ix-kb">Uygula</button></div>
+    <div class="ix-note" aria-live="polite"></div>`;
+  document.body.append(root);
+  cur = { id, root, stage: root.querySelector('.ix-stage'), card: root.querySelector('.ix-card'), inner: root.querySelector('.ix-inner'), flipped: false, off: [] };
+  root.querySelector('.ix-x').onclick = () => mek.close();
+  root.addEventListener('pointerdown', (ev) => { if (ev.target === root) mek.close(); });
+  root.querySelector('.ix-kb').onclick = () => kbDo();
+  document.addEventListener('keydown', onKey);
+  // Bitmiş adımların kalıcı izleri (çekilmiş cüzdan, alınmış fotoğraf, çevrilmiş kâğıt)
+  const at = Z.stepOf(E(), id), steps = X[id].steps;
+  steps.forEach((st, i) => { if (at < 0 || i < at) applyDone(st, true); });
+  requestAnimationFrame(() => root.classList.add('on'));
+  if (at < 0) showSummary(); else arm();
+  return true;
+};
+function onKey(ev) { if (ev.key === 'Escape' && cur) mek.close(); else if (ev.key === 'Enter' && cur && document.activeElement === cur.root.querySelector('.ix-kb')) { /* düğmenin kendi tıklaması çalışır */ } }
+function closeDom() {
+  if (!cur) return;
+  cur.off.forEach((f) => f());
+  document.removeEventListener('keydown', onKey);
+  const r = cur.root; cur = null;
+  r.id = ''; // kapanış animasyonu sürerken artık “açık inceleme” sayılmaz
+  r.classList.remove('on'); setTimeout(() => r.remove(), 220);
+}
+mek.close = function () {
+  closeDom();
+  stack.length = 0;
+  K.refreshHud();
+  K.stageToast?.();
+  K.flushSay?.(); // inceleme sırasında bekleyen seçenekli konuşma şimdi gelir
+};
+function back() {
+  // Alt incelemeden (ör. cüzdan) ana incelemeye (kurban) dön
+  const prev = stack.pop();
+  if (prev) mek.inspect(prev, true); else mek.close();
+}
+function curStep() { const at = Z.stepOf(E(), cur.id); return at < 0 ? null : X[cur.id].steps[at]; }
+function prompt(t) { const p = cur.root.querySelector('.ix-prompt'); p.textContent = t; }
+function note(k) {
+  const n = cur?.root.querySelector('.ix-note'); if (!n) return;
+  n.innerHTML = `<small>GÖZLEM</small><b>${K.esc(OBS[k].name)}</b><p>${K.esc(OBS[k].text)}</p>`;
+  n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
+}
+function showSummary() {
+  const found = X[cur.id].steps.map((st) => st.obs).filter((k) => k && known(k));
+  prompt('Bu inceleme tamamlandı.');
+  cur.root.querySelector('.ix-kb').remove();
+  const n = cur.root.querySelector('.ix-note');
+  if (found.length) { n.innerHTML = found.map((k) => `<small>GÖZLEM</small><b>${K.esc(OBS[k].name)}</b><p>${K.esc(OBS[k].text)}</p>`).join(''); n.classList.add('on'); }
+  const sx = Object.entries(D.SPX).find(([fx, x]) => x.obj === cur.id && GA.sum(fx) && !known(x.obs));
+  if (sx) {
+    const b = document.createElement('button'); b.className = 'ix-spx'; b.textContent = sx[1].label + ' · uzmanlık';
+    b.onclick = () => { if (mek.extra(sx[0])) { note(sx[1].obs); b.remove(); } };
+    cur.root.querySelector('.ix-bottom').append(b);
+  }
+  const subs = X[cur.id].steps.filter((st) => st.chain && X[st.chain]).map((st) => st.chain);
+  if (subs.length) {
+    const b = document.createElement('div'); b.className = 'ix-subs';
+    b.innerHTML = subs.map((sid) => `<button data-sub="${sid}">${K.esc(titleOf(sid))}</button>`).join('');
+    b.querySelectorAll('button').forEach((x) => { x.onclick = () => { stack.push(cur.id); mek.inspect(x.dataset.sub, true); }; });
+    cur.root.querySelector('.ix-bottom').append(b);
+  }
+}
+// Adım bitti: durumu ilerlet, görseli güncelle, sıradakine geç ya da kapan
+function complete(st) {
+  const id = cur.id, e = E();
+  const r = Z.advance(e, id, st.id);
+  if (r === 'stale') return;
+  if (st.victim && !e.victim) { e.victim = true; K.xp(15, 'Gözlem', 3); K.gain('victim', 2); K.logEvent('Kurban incelendi: Sami Aydın.'); K.meet('nermin'); }
+  if (st.obs && learn(st.obs)) note(st.obs);
+  if (st.ev && K.collectSilent(st.ev) && K.DLG[st.ev] && !BARK[id]) setTimeout(() => mek.barkSeq(K.DLG[st.ev]), 700); // delilin kısa ekip yorumu, akışı durdurmaz
+  K.persist();
+  applyDone(st, false);
+  GA.audio?.sfx?.(st.ev ? 'yeni_delil' : 'tik');
+  if (st.chain && X[st.chain] && Z.stepOf(e, st.chain) >= 0) {
+    setTimeout(() => { if (!cur || cur.id !== id) return; stack.push(id); mek.inspect(st.chain, true); }, 650);
+    return;
+  }
+  if (r === 'done') {
+    finish(id);
+    const wait = st.obs ? Math.min(5200, 1600 + OBS[st.obs].text.length * 30) : VIS[id]?.slit ? 1800 : 900;
+    prompt('Tamam.');
+    cur.root.querySelector('.ix-kb')?.setAttribute('disabled', '');
+    const t = setTimeout(() => { if (cur && cur.id === id) back(); }, wait);
+    cur.root.addEventListener('pointerdown', () => { clearTimeout(t); if (cur && cur.id === id) back(); }, { once: true });
+    return;
+  }
+  setTimeout(() => { if (cur && cur.id === id) arm(); }, st.obs ? 500 : 250);
+}
+// Bitmiş adımın görünür sonucu (yeniden açınca da aynı görünür)
+function applyDone(st, instant) {
+  const q = (s) => cur.root.querySelector(s);
+  if (st.kind === 'code') cur.root.classList.add('unlocked');
+  if (st.kind === 'rotate') { cur.flipped = true; cur.card.classList.add('flipped'); if (instant) cur.card.classList.add('instant'); }
+  if (st.ev || st.kind === 'drag' || st.kind === 'take') { const sp = q(`[data-sp="${st.id}"]`); if (sp) sp.classList.add('gone'); }
+  if (st.kind === 'drag' && VIS[cur.id]?.cover?.[st.id]) openCover(st.id, true);
+  if (st.kind === 'tool' && st.tool === 'uv' && VIS[cur.id]?.uvTrace?.[st.id]) {
+    // UV ile bulunan iz bir kez bulununca normal ışıkta işaretli kalır (fotoğraflandı)
+    const t = VIS[cur.id].uvTrace[st.id];
+    if (!q('.ix-mark')) q('.ix-inner').insertAdjacentHTML('beforeend', `<span class="ix-mark" style="${box(t.at)}"></span>`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Adım işleyicileri: her biri olayları bağlar, bitince complete(st)
+// ---------------------------------------------------------------------------
+const H = {};
+function arm() {
+  if (!cur) return;
+  cur.off.forEach((f) => f()); cur.off = [];
+  cur.stage.className = 'ix-stage';
+  cur.root.querySelector('.ix-fx').innerHTML = '';
+  const st = curStep();
+  if (!st) { showSummary(); return; }
+  prompt(st.label || '');
+  cur.stage.classList.add('k-' + st.kind);
+  (H[st.kind] || H.look)(st);
+  tut(st.kind);
+  // Saha uzmanlığı: adımda 10 sn ilerleme yoksa etkileşim bölgesi hafifçe belirir (neyin bulunacağını söylemez)
+  if (GA.sum('zoneAid')) {
+    const at = st.id, tm = setTimeout(() => {
+      if (!cur || curStep()?.id !== at || cur.root.querySelector('.ix-aid')) return;
+      cur.inner.insertAdjacentHTML('beforeend', `<span class="ix-aid" style="${box(zoneOf(st))}"></span>`);
+    }, mek._aidMs || 10000);
+    cur.off.push(() => { clearTimeout(tm); cur?.root.querySelector('.ix-aid')?.remove(); });
+  }
+}
+// --- V4.1 hareket öğreticisi: her hareketin ilk kullanımında, yarı saydam bir el izi hareketi bir kez gösterir.
+// Uzman seviyesinde gösterilmez. Dokununca kapanır; görüldüğü kayda geçer. Gizli delili değil, hareketi öğretir.
+const TUT = {
+  look: 'Dikkat çeken yere dokun: görüntü oraya yaklaşır.',
+  drag: 'Parmağınla tut ve çek. İstersen yalnızca dokunman da yeterli.',
+  take: 'Eşyaya dokun: delil torbasına girer.',
+  rotate: 'Yana kaydırarak çevir; ya da bir kez dokun.',
+  tool: 'Alttaki tepsiden aracı seç, sonra yüzeyin üstünde gezdir.',
+  search: 'Parmağınla karıştır; ya da aynı yere birkaç kez dokun.',
+  use: 'Çantadaki eşyayı hedefe sürükle; ya da önce eşyaya, sonra hedefe dokun.',
+  code: 'Çarkları ▲ ▼ ile çevir, sonra kilidi çek.',
+};
+function tut(kind) {
+  const c = E();
+  if (!cur || !TUT[kind] || GA.help() === 'uzman' || (c.tut || []).includes(kind)) return;
+  const el = document.createElement('div');
+  el.className = 'ix-tut g-' + kind;
+  el.innerHTML = `<div class="ix-tut-hand" aria-hidden="true"><i></i></div><p>${K.esc(TUT[kind])}</p><small>Devam etmek için dokun</small>`;
+  cur.root.append(el);
+  const close = (ev) => { ev.preventDefault(); ev.stopPropagation(); el.remove(); if (!(c.tut || []).includes(kind)) { c.tut = (c.tut || []).concat(kind); K.persist(); } };
+  el.addEventListener('pointerdown', close, { once: true });
+}
+mek.tut = tut;
+// Görsel içindeki yüzde konum
+function pct(ev) {
+  const r = (cur.flipped ? cur.root.querySelector('.ix-back') : cur.inner).getBoundingClientRect();
+  return [(ev.clientX - r.left) / r.width * 100, (ev.clientY - r.top) / r.height * 100];
+}
+const inZone = (p, z) => !!z && p[0] >= z[0] && p[0] <= z[0] + z[2] && p[1] >= z[1] && p[1] <= z[1] + z[3];
+function on(el, type, fn, opt) { el.addEventListener(type, fn, opt); cur.off.push(() => el.removeEventListener(type, fn, opt)); }
+function zoneOf(st) { return VIS[cur.id]?.z?.[st.id] || [0, 0, 100, 100]; }
+
+// Bak: bölgeye dokun → görüntü oraya yaklaşır, gözlem notu düşer
+H.look = function (st) {
+  const z = zoneOf(st);
+  on(cur.stage, 'click', (ev) => {
+    const p = pct(ev);
+    if (!inZone(p, z)) { cur.stage.classList.remove('nope'); void cur.stage.offsetWidth; cur.stage.classList.add('nope'); return; }
+    focusOn(z);
+    complete(st);
+  });
+};
+function focusOn(z) {
+  const cx = z[0] + z[2] / 2, cy = z[1] + z[3] / 2, k = Math.min(2.2, 70 / Math.max(z[2], z[3]));
+  if (k <= 1.05) return;
+  cur.inner.style.transformOrigin = `${cx}% ${cy}%`;
+  cur.inner.style.transform = `scale(${k})`;
+  setTimeout(() => { if (cur) cur.inner.style.transform = ''; }, 1500);
+}
+
+// Çek / kaldır: katman parmağı izler; yeterince uzağa gidince bırakılır
+H.drag = function (st) {
+  const v = VIS[cur.id] || {};
+  let el = cur.root.querySelector(`[data-sp="${st.id}"]`);
+  if (!el && v.cover?.[st.id]) el = makeCover(st.id);
+  if (!el) { H.look(st); return; }
+  el.classList.add('grab');
+  dragEl(el, st, () => {
+    if (v.cover?.[st.id]) openCover(st.id, false);
+    if (st.ev) flyFrom(el);
+    complete(st);
+  });
+};
+function dragEl(el, st, done) {
+  let d = null;
+  const need = st.heavy ? 0.3 : 0.24;
+  on(el, 'pointerdown', (ev) => { ev.preventDefault(); ev.stopPropagation(); el.setPointerCapture?.(ev.pointerId); d = { x: ev.clientX, y: ev.clientY, t: performance.now(), far: 0 }; el.classList.add('held'); });
+  on(el, 'pointermove', (ev) => {
+    if (!d) return;
+    let dx = ev.clientX - d.x, dy = ev.clientY - d.y;
+    d.far = Math.max(d.far, Math.hypot(dx, dy));
+    if (st.dir === 'up') { dx *= 0.15; dy = Math.min(0, dy); }
+    if (st.heavy) { dx *= 0.6; dy *= 0.7; }
+    el.style.translate = `${dx}px ${dy}px`;
+    const r = cur.stage.getBoundingClientRect();
+    if (Math.hypot(dx, dy) > need * Math.min(r.width, r.height)) { d = null; el.classList.remove('held'); el.classList.add('free'); done(); }
+  });
+  // Dokunma karşılığı: sürüklemeden kısa bir dokunuş, çekme hareketini canlandırarak tamamlar
+  const up = () => { if (!d) return; const tap = d.far < 10 && performance.now() - d.t < 450; d = null; el.classList.remove('held'); el.style.translate = '';
+    if (tap) { el.classList.add('tapped'); setTimeout(() => { el.classList.add('free'); done(); }, 260); } };
+  on(el, 'pointerup', up); on(el, 'pointercancel', up);
+  // Klavye/erişilebilir yol: düğmeyle doğrudan
+  cur.kb = () => { el.classList.add('free'); done(); };
+}
+function makeCover(k) {
+  // Sahne görüntüsünün bir parçası (ör. ızgara) gerçek katman olarak ayrılır; altı karanlık oluk
+  const c = VIS[cur.id].cover[k];
+  const inner = cur.inner;
+  inner.insertAdjacentHTML('beforeend', `<div class="ix-hole" style="${box(c)}"></div><div class="ix-cover" data-cover="${k}" style="${box(c)}"><div class="ix-cover-in"></div></div>`);
+  const cov = inner.querySelector(`[data-cover="${k}"]`), ci = cov.querySelector('.ix-cover-in');
+  // Katmanın içi, ana görselin aynısı; konumu kapağın yerine hizalanır
+  const bg = inner.querySelector('.ix-bg').cloneNode();
+  bg.style.width = `${10000 / c[2] * parseFloat(inner.querySelector('.ix-bg').style.width) / 100}%`;
+  bg.style.left = `${(-c[0] * 100 / c[2]) + parseFloat(inner.querySelector('.ix-bg').style.left) * 100 / c[2]}%`;
+  bg.style.top = `${(-c[1] * 100 / c[3]) + parseFloat(inner.querySelector('.ix-bg').style.top) * 100 / c[3]}%`;
+  ci.append(bg);
+  return cov;
+}
+function openCover(k, instant) {
+  let cov = cur.root.querySelector(`[data-cover="${k}"]`);
+  if (!cov) { cov = makeCover(k); }
+  cov.classList.add('free'); if (instant) cov.classList.add('instant');
+  cur.root.querySelector('.ix-hole')?.classList.add('open');
+}
+
+// Al: görünen eşyaya dokun ya da çek → çantaya uçar
+H.take = function (st) {
+  const el = cur.root.querySelector(`[data-sp="${st.id}"]`);
+  const z = zoneOf(st);
+  const done = (from) => { if (from) flyFrom(from); complete(st); };
+  if (el) {
+    el.classList.add('grab');
+    if (st.drag) { dragEl(el, { ...st, dir: 'out' }, () => done(el)); return; }
+    on(el, 'click', (ev) => { ev.stopPropagation(); el.classList.add('free'); done(el); });
+    cur.kb = () => { el.classList.add('free'); done(el); };
+    return;
+  }
+  on(cur.stage, 'click', (ev) => { if (!inZone(pct(ev), z)) return; done(cur.inner); });
+  cur.kb = () => done(cur.inner);
+};
+function flyFrom(el) {
+  const to = document.getElementById('e1-evbar'); if (!el || !to) return;
+  const a = el.getBoundingClientRect(), b = to.getBoundingClientRect();
+  const c = el.cloneNode(true); c.className = 'ix-fly'; c.removeAttribute('data-sp');
+  Object.assign(c.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', translate: '', transform: '' });
+  document.body.append(c);
+  requestAnimationFrame(() => { Object.assign(c.style, { left: (b.left + b.width / 2 - 20) + 'px', top: (b.top + 4) + 'px', width: '40px', height: '40px', opacity: '0.2' }); });
+  setTimeout(() => c.remove(), 700);
+}
+
+// Çevir: kartı yana sürükle (ya da dokun) → arka yüz
+H.rotate = function (st) {
+  let d = null, ang = 0;
+  const card = cur.card;
+  const flip = () => { card.style.transform = ''; complete(st); };
+  on(cur.stage, 'pointerdown', (ev) => { d = { x: ev.clientX, t: Date.now() }; card.classList.add('turning'); cur.stage.setPointerCapture?.(ev.pointerId); });
+  on(cur.stage, 'pointermove', (ev) => {
+    if (!d) return;
+    const r = cur.stage.getBoundingClientRect();
+    ang = Math.max(-180, Math.min(180, (ev.clientX - d.x) / r.width * 260));
+    card.style.transform = `rotateY(${ang}deg)`;
+  });
+  on(cur.stage, 'pointerup', () => {
+    if (!d) return;
+    const quick = Date.now() - d.t < 260 && Math.abs(ang) < 8;
+    d = null; card.classList.remove('turning');
+    if (Math.abs(ang) > 70 || quick) flip(); else card.style.transform = '';
+    ang = 0;
+  });
+  cur.kb = flip;
+};
+
+// Araçlar: büyüteç merceği ve UV lambası. Bölge gösterilmez; oyuncu tarar.
+const TOOLS = [['buyutec', 'Büyüteç'], ['uv', 'UV lambası']];
+H.tool = function (st) {
+  // V4.1: araç tepsiden seçilir; doğru araç seçilmeden tarama başlamaz. Yanlış araç cezasız, nazik bir not.
+  const tray = document.createElement('div'); tray.className = 'ix-tray';
+  tray.innerHTML = TOOLS.map(([k, n]) => `<button data-tool="${k}"><i class="ix-ti ti-${k}" aria-hidden="true"></i>${n}</button>`).join('');
+  cur.root.querySelector('.ix-bottom').after(tray);
+  cur.off.push(() => tray.remove());
+  const stepId = st.id;
+  tray.querySelectorAll('[data-tool]').forEach((b) => on(b, 'click', (ev) => {
+    ev.stopPropagation();
+    if (!cur || curStep()?.id !== stepId) return;
+    tray.querySelectorAll('.on').forEach((x) => x.classList.remove('on'));
+    if (b.dataset.tool !== st.tool) { b.classList.add('no'); prompt(`${b.textContent.trim()}: bu yüzeyde bir şey göstermiyor. Başka bir araç dene.`); return; }
+    b.classList.add('on'); tray.classList.add('picked'); prompt(st.label || '');
+    if (!cur.toolOn) { cur.toolOn = true; toolScan(st); }
+  }));
+  cur.toolOn = false;
+  cur.kb = () => { complete(st); };
+};
+function toolScan(st) {
+  const z = zoneOf(st), uv = st.tool === 'uv';
+  const fx = cur.root.querySelector('.ix-fx');
+  const face = cur.flipped ? cur.root.querySelector('.ix-back') : cur.inner;
+  cur.stage.classList.add(uv ? 'uv' : 'lens');
+  let lens;
+  if (uv) {
+    fx.innerHTML = '<div class="ix-dark"></div><div class="ix-uv"><div class="ix-uv-in"></div></div>';
+    const uin = fx.querySelector('.ix-uv-in');
+    uin.append(face.cloneNode(true));
+    const t = VIS[cur.id]?.uvTrace?.[st.id];
+    if (t) uin.firstChild.insertAdjacentHTML('beforeend', `<img class="ix-trace" src="${src(t.img)}" alt="" style="${box(t.at)}">`);
+    lens = fx.querySelector('.ix-uv');
+  } else {
+    fx.innerHTML = '<div class="ix-lens"><div class="ix-lens-in"></div></div>';
+    lens = fx.querySelector('.ix-lens');
+    const li = lens.firstChild, cl = face.cloneNode(true);
+    cl.style.transform = ''; li.append(cl);
+  }
+  let held = 0, last = 0, done = false, touch = false;
+  const R = () => cur.stage.getBoundingClientRect();
+  const move = (ev) => {
+    if (done) return;
+    touch = ev.pointerType === 'touch';
+    if (touch && ev.buttons === 0 && ev.type === 'pointermove') return;
+    const r = R(), x = ev.clientX - r.left, y = ev.clientY - r.top - (touch ? 70 : 0);
+    const p = [x / r.width * 100, y / r.height * 100];
+    if (uv) { lens.style.setProperty('--x', x + 'px'); lens.style.setProperty('--y', y + 'px'); lens.classList.add('lit'); }
+    else {
+      const L = lens.offsetWidth / 2, k = 2.4, li = lens.firstChild;
+      lens.style.left = (x - L) + 'px'; lens.style.top = (y - L) + 'px'; lens.classList.add('lit');
+      li.style.width = r.width + 'px'; li.style.height = r.height + 'px';
+      li.style.transform = `translate(${L - x * k}px,${L - y * k}px) scale(${k})`;
+    }
+    const now = performance.now(), ins = inZone(p, z);
+    lens.classList.toggle('focus', ins);
+    if (ins) { held += last ? Math.min(80, now - last) : 0; last = now; } else { held = Math.max(0, held - 30); last = 0; }
+    if (held > (uv ? 900 : 650)) { done = true; lens.classList.add('found'); setTimeout(() => complete(st), uv ? 500 : 300); }
+  };
+  on(cur.stage, 'pointermove', move); on(cur.stage, 'pointerdown', move);
+  on(cur.stage, 'pointerleave', () => { lens.classList.remove('lit'); last = 0; });
+  cur.kb = () => { if (!done) { done = true; complete(st); } };
+}
+
+// Ara: parçaları topla (oluk) ya da bulanık suyu karıştır (birikinti)
+H.search = function (st) {
+  if (st.pieces) return pieces(st);
+  const z = zoneOf(st), fx = cur.root.querySelector('.ix-fx');
+  fx.innerHTML = '<div class="ix-murk"></div><div class="ix-ripples"></div>';
+  const murk = fx.querySelector('.ix-murk'), rip = fx.querySelector('.ix-ripples');
+  let path = 0, lp = null, out = false, lastRip = 0;
+  const reveal = () => {
+    if (out) return; out = true;
+    cur.off.forEach((f) => f()); cur.off = [];
+    murk.classList.add('clear');
+    const v = VIS[cur.id];
+    cur.inner.insertAdjacentHTML('beforeend', `<img class="ix-sp rise wet" data-sp="${st.id}" src="${src('delil_' + st.ev)}" alt="" style="left:${z[0] + z[2] / 2 - 8}%;top:${z[1] + z[3] / 2 - 10}%;width:16%;height:22%;--r:-24deg">`);
+    const el = cur.root.querySelector(`[data-sp="${st.id}"]`);
+    prompt('Bir şey parladı. Çıkar.');
+    on(el, 'click', (ev) => { ev.stopPropagation(); el.classList.add('free'); flyFrom(el); complete(st); });
+    cur.kb = () => { flyFrom(el); complete(st); };
+    void v;
+  };
+  const move = (ev) => {
+    if (out || !(ev.buttons || ev.pointerType === 'mouse')) { lp = null; return; }
+    const r = cur.stage.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+    const p = [x / r.width * 100, y / r.height * 100];
+    if (!inZone(p, z)) { lp = null; return; }
+    if (lp) path += Math.hypot(x - lp[0], y - lp[1]) * (ev.pointerType === 'mouse' && !ev.buttons ? 0.5 : 1);
+    lp = [x, y];
+    murk.style.opacity = String(Math.max(0.15, 1 - path / st.stir));
+    const now = performance.now();
+    if (now - lastRip > 120) { lastRip = now; const c = document.createElement('i'); c.style.left = x + 'px'; c.style.top = y + 'px'; rip.append(c); setTimeout(() => c.remove(), 900); }
+    if (path > st.stir) reveal();
+  };
+  // Dokunma karşılığı: bölgeye üç dokunuş ya da basılı tutma (karıştırmak zorunlu değil)
+  let taps = 0, hold = 0;
+  on(cur.stage, 'pointermove', move);
+  on(cur.stage, 'pointerdown', (ev) => {
+    cur.stage.setPointerCapture?.(ev.pointerId); lp = null; move(ev);
+    const r = cur.stage.getBoundingClientRect();
+    if (inZone([(ev.clientX - r.left) / r.width * 100, (ev.clientY - r.top) / r.height * 100], z)) {
+      taps++; murk.style.opacity = String(Math.max(0.15, 1 - taps / 3)); if (taps >= 3) reveal();
+      clearTimeout(hold); hold = setTimeout(() => reveal(), 700);
+    }
+  });
+  on(cur.stage, 'pointerup', () => clearTimeout(hold)); on(cur.stage, 'pointercancel', () => clearTimeout(hold));
+  cur.off.push(() => clearTimeout(hold));
+  cur.kb = () => reveal();
+};
+function pieces(st) {
+  const n = st.pieces, got = new Set();
+  const spots = [[38, 40, -20], [47, 45, 15], [56, 39, -8], [65, 44, 24], [74, 39, 32], [58, 50, -30]];
+  cur.inner.insertAdjacentHTML('beforeend', spots.slice(0, n).map((p, i) => `<img class="ix-piece" data-i="${i}" src="${src('bulmaca_senet_parca_' + (i + 1))}" alt="Kâğıt parçası" style="left:${p[0]}%;top:${p[1]}%;--r:${p[2]}deg">`).join(''));
+  const take = (el) => {
+    const i = el.dataset.i; if (got.has(i)) return;
+    got.add(i); el.classList.add('free'); flyFrom(el);
+    prompt(`${st.label} · ${got.size}/${n}`);
+    if (got.size >= n) complete(st);
+  };
+  cur.root.querySelectorAll('.ix-piece').forEach((el) => {
+    on(el, 'pointerdown', (ev) => { ev.stopPropagation(); take(el); });
+  });
+  prompt(`${st.label} · 0/${n}`);
+  cur.kb = () => cur.root.querySelectorAll('.ix-piece').forEach(take);
+}
+
+// Kullan: çantadaki bir eşyayı hedefe sürükle (ya da eşyaya, sonra hedefe dokun). Yanlış eşya reddedilir, çantadan düşmez.
+H.use = function (st) {
+  const bag = document.createElement('div'); bag.className = 'ix-bag';
+  bag.innerHTML = E().ev.map((k) => `<button data-k="${k}" aria-label="${K.esc(K.EV[k].name)}"><img src="${src('delil_' + k)}" alt="" draggable="false"></button>`).join('');
+  cur.root.querySelector('.ix-bottom').after(bag);
+  cur.off.push(() => bag.remove());
+  let pick = null;
+  const tryK = (k) => {
+    if (!cur) return;
+    if (k === st.item) { bag.querySelectorAll('button').forEach((b) => { b.disabled = true; }); prompt(st.ok || ''); complete(st); return; }
+    K.lose('use:' + cur.id + ':' + k, 1);
+    prompt(`${K.EV[k].name}: ${st.wrong}`);
+    cur.stage.classList.remove('nope'); void cur.stage.offsetWidth; cur.stage.classList.add('nope');
+    bag.querySelector(`[data-k="${k}"]`)?.classList.add('no');
+    pick = null; bag.querySelectorAll('.on').forEach((b) => b.classList.remove('on'));
+  };
+  bag.querySelectorAll('button').forEach((b) => {
+    let g = null, sx = 0, sy = 0;
+    on(b, 'pointerdown', (ev) => { ev.preventDefault(); b.setPointerCapture?.(ev.pointerId); sx = ev.clientX; sy = ev.clientY; g = null; });
+    on(b, 'pointermove', (ev) => {
+      if (!b.hasPointerCapture?.(ev.pointerId) && !ev.buttons) return;
+      if (!g && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 8) { g = b.querySelector('img').cloneNode(); g.className = 'ix-ghost'; document.body.append(g); }
+      if (g) { g.style.left = ev.clientX + 'px'; g.style.top = ev.clientY + 'px'; }
+    });
+    on(b, 'pointerup', (ev) => {
+      if (g) {
+        g.remove(); g = null;
+        const r = cur.stage.getBoundingClientRect();
+        if (ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom) tryK(b.dataset.k);
+        return;
+      }
+      pick = b.dataset.k; bag.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      prompt(`${K.EV[pick].name} elinde. Hedefe dokun.`);
+    });
+  });
+  on(cur.stage, 'click', () => { if (pick) tryK(pick); });
+  cur.kb = () => tryK(st.item);
+};
+
+// Şifre: dört çarklı valiz kilidi. Çarkı yukarı/aşağı sürükle ya da oklara dokun; "Kilidi çek" dener.
+H.code = function (st) {
+  const d = (cur.code = cur.code || Array(st.len).fill(0));
+  const pan = document.createElement('div'); pan.className = 'ix-lock';
+  pan.innerHTML = `<div class="ix-plate"><div class="ix-wheels">${d.map((n, i) => `<div class="ix-wheel" data-i="${i}"><button class="up" aria-label="${i + 1}. çarkı artır">▲</button><span class="dg" aria-live="polite">${n}</span><button class="dn" aria-label="${i + 1}. çarkı azalt">▼</button></div>`).join('')}</div><button class="ix-pull">Kilidi çek</button></div>`;
+  cur.stage.append(pan); cur.off.push(() => pan.remove());
+  const show = () => pan.querySelectorAll('.ix-wheel').forEach((w, i) => { w.querySelector('.dg').textContent = d[i]; });
+  const turn = (i, k) => { d[i] = (d[i] + k + 10) % 10; show(); GA.audio?.sfx?.('tik'); };
+  pan.querySelectorAll('.ix-wheel').forEach((w) => {
+    const i = +w.dataset.i;
+    on(w.querySelector('.up'), 'click', (ev) => { ev.stopPropagation(); turn(i, 1); });
+    on(w.querySelector('.dn'), 'click', (ev) => { ev.stopPropagation(); turn(i, -1); });
+    let y0 = null;
+    const dg = w.querySelector('.dg');
+    on(dg, 'pointerdown', (ev) => { ev.stopPropagation(); dg.setPointerCapture?.(ev.pointerId); y0 = ev.clientY; });
+    on(dg, 'pointermove', (ev) => { if (y0 == null) return; const dy = ev.clientY - y0; if (Math.abs(dy) > 22) { turn(i, dy < 0 ? 1 : -1); y0 = ev.clientY; } });
+    on(dg, 'pointerup', () => { y0 = null; });
+  });
+  on(pan.querySelector('.ix-pull'), 'click', (ev) => {
+    ev.stopPropagation();
+    const c = d.join('');
+    if (c === st.answer) { pan.classList.add('open'); prompt('Kilit açıldı.'); setTimeout(() => complete(st), 500); return; }
+    K.lose('code:' + cur.id + ':' + c, 1);
+    pan.classList.remove('nope'); void pan.offsetWidth; pan.classList.add('nope');
+    prompt(`${c}: kilit açılmadı. Sami bu sandığı neyle kilitlemiş olabilir?`);
+  });
+  cur.kb = null;
+};
+
+// Z8 · Kamera kaydı (Bilişim · D1): oyuncu zaman çubuğunda kaydı tarar, giriş/çıkış ve kart kaydını kendisi işaretler.
+const hm = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+const tm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+mek.camera = function () {
+  const C = D.CAM, a = hm(C.from), b = hm(C.to), e = E();
+  const marks = { enter: null, leave: null, pos: null };
+  K.modal(`<div class="tag">BİLİŞİM · ATLAS ERGİN</div><h3>Çukurcuma · kapı kamerası · 18.03.2026</h3>
+    <p><small>Emre’nin dükkânının kapı kamerası ve kasa kaydı. Çubuğu sürükle; kayıt satırları çentiklerde görünür. Emre’nin dükkâna girdiği, çıktığı ve kartlı satışın yapıldığı anı kendin işaretle.</small></p>
+    <div class="b1-cam"><div class="b1-cam-view"><span class="b1-cam-rec">● KAYIT · KAM-1 ÖN KAPI</span><b class="b1-cam-t">${C.from}:00</b><p class="b1-cam-log">—</p></div>
+      <div class="b1-cam-bar"><input type="range" min="${a}" max="${b}" value="${a}" step="1" aria-label="Kayıt zamanı" id="b1-camr"><div class="b1-cam-ticks">${C.marks.map((t) => `<i style="left:${(hm(t) - a) / (b - a) * 100}%"></i>`).join('')}</div>${GA.sum('camLane') ? `<div class="b1-cam-lane" title="Hareket yoğunluğu">${C.marks.map((t) => `<i style="left:${(hm(t) - a) / (b - a) * 100}%"></i>`).join('')}</div><div class="b1-cam-jump"><button data-j="-1">‹ önceki hareket</button><button data-j="1">sonraki hareket ›</button></div>` : ''}</div>
+      <div class="b1-cam-marks">${[['enter', 'Giriş'], ['leave', 'Çıkış'], ['pos', 'Kart satışı']].map(([k, n]) => `<button data-m="${k}">${n}: <b>--:--</b></button>`).join('')}</div></div>
+    <p class="e1-msg"></p><div class="e1-actions"><button class="e1-primary" id="b1-camok">Zaman çizelgesini doğrula</button></div>`, (root) => {
+    const r = root.querySelector('#b1-camr'), tEl = root.querySelector('.b1-cam-t'), lEl = root.querySelector('.b1-cam-log'), msg = root.querySelector('.e1-msg');
+    const near = (m) => C.marks.find((t) => Math.abs(hm(t) - m) <= 1);
+    const upd = () => { const m = +r.value, n = near(m); tEl.textContent = tm(m) + ':00'; lEl.textContent = n ? `${n} · ${C.log[n]}` : '—'; root.querySelector('.b1-cam-view').classList.toggle('ev', !!n); };
+    r.addEventListener('input', upd); upd();
+    // Dijital uzmanlık: çubuğu bir sonraki/önceki hareket anına atlatır (hangi anın ne olduğunu söylemez)
+    root.querySelectorAll('[data-j]').forEach((bt) => bt.addEventListener('click', () => {
+      const m = +r.value, d = +bt.dataset.j, ts = C.marks.map(hm), nx = d > 0 ? ts.find((x) => x > m + 1) : [...ts].reverse().find((x) => x < m - 1);
+      if (nx != null) { r.value = nx; upd(); }
+    }));
+    root.querySelectorAll('[data-m]').forEach((bt) => bt.addEventListener('click', () => { marks[bt.dataset.m] = +r.value; bt.querySelector('b').textContent = tm(+r.value); bt.classList.add('set'); }));
+    root.querySelector('#b1-camok').addEventListener('click', () => {
+      const want = { enter: C.enter, leave: C.leave, pos: C.pos }, name = { enter: 'Giriş', leave: 'Çıkış', pos: 'Kart satışı' };
+      const miss = Object.keys(marks).filter((k) => marks[k] == null);
+      if (miss.length) { msg.textContent = `Önce ${miss.map((k) => name[k]).join(', ')} işaretini koy.`; return; }
+      const bad = Object.keys(marks).find((k) => Math.abs(marks[k] - hm(want[k])) > 1);
+      if (bad) {
+        K.lose('cam:' + bad + ':' + marks[bad], 1);
+        const n = near(marks[bad]);
+        msg.textContent = n ? `${name[bad]} işaretin ${tm(marks[bad])}: o anki kayıt “${C.log[n]}”. Bu satır ${bad === 'pos' ? 'bir kart ödemesi' : 'Emre’nin kapıdan geçişi'} mi?` : `${name[bad]} işaretin ${tm(marks[bad])}: o dakikada kayıtta hiçbir şey yok.`;
+        return;
+      }
+      const j = e.jobs.D1; j.read = true; K.xp(10, 'Dijital araştırma', 3); K.gain('cam', 2);
+      ['cam0741', 'pos0758', 'cam0840'].forEach(learn);
+      K.logEvent('Kamera kaydı tarandı: giriş 07:41, kart 07:58, çıkış 08:40.'); K.persist();
+      msg.textContent = 'Zaman çizelgesi kayda geçti: 07:41 giriş · 07:58 kart satışı · 08:40 çıkış.';
+      root.querySelector('#b1-camok').disabled = true;
+      setTimeout(() => { K.closeModal(); mek.bark(2, 'Saatleri sen koydun. Neyi kanıtladığına Zihin’de bak.'); K.refreshAny(); K.stageToast?.(); }, 1600);
+    });
+  }, 'wide');
+};
+// Klavye: sıradaki adımı doğrudan uygula (erişilebilirlik; fare/dokunma şart değil)
+function kbDo() { if (cur?.kb) { const f = cur.kb; cur.kb = null; f(); } else { const st = cur && curStep(); if (st && (st.kind === 'look')) { focusOn(zoneOf(st)); complete(st); } } }
+// Henüz bağlanmamış türler (kullan, şifre) sonraki katmanlarda tanımlanır
+mek.H = H;
+mek._t = { complete, arm, curStep, VIS, known, learn, prompt, note, cur: () => cur, on, flyFrom, box, src, back };
+})();
