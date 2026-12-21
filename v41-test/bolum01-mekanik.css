@@ -45,7 +45,7 @@
 .ix-front .ix-img{z-index:1}
 .ix-front [data-sp="foto"].grab{z-index:2;clip-path:inset(0 0 55% 0)}
 .ix-front [data-sp="foto"].held,.ix-front [data-sp="foto"].free{clip-path:inset(0 0 0 0)}
-.ix-ink{position:absolute;display:flex;align-items:center;justify-content:center;font-size:clamp(5px,1.3vw,9px);line-height:1;opacity:.82;mix-blend-mode:multiply;filter:blur(.15px);pointer-events:none;white-space:nowrap}
+.ix-ink{position:absolute;display:flex;align-items:center;justify-content:center;font-size:clamp(5px,1.3vw,9px);line-height:1;opacity:.82;mix-blend-mode:multiply;filter:blur(.15px);pointer-events:none;white-space:nowrap;z-index:2}
 .ix-dust{position:absolute;border:2px solid rgba(214,196,160,.18);box-shadow:inset 0 0 18px rgba(214,196,160,.12);border-radius:2px;pointer-events:none}
 .ix-piece{position:absolute;width:9%;transform:translate(-50%,-50%) rotate(var(--r));filter:brightness(.5) sepia(.45) contrast(.9) blur(.25px) drop-shadow(0 2px 3px rgba(0,0,0,.8));-webkit-mask-image:linear-gradient(160deg,#000 55%,rgba(0,0,0,.55));mask-image:linear-gradient(160deg,#000 55%,rgba(0,0,0,.55));cursor:pointer;transition:opacity .3s,transform .3s;z-index:3;touch-action:none}
 .ix-piece:hover{filter:brightness(.72) sepia(.35) drop-shadow(0 4px 6px rgba(0,0,0,.8))}

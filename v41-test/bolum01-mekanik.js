@@ -24,7 +24,7 @@ const VIS = {
   'ev:cuzdan': { img: 'delil_cuzdan', z: { fis: [8, 30, 36, 46], kimlik: [54, 26, 38, 52] },
     sp: { foto: { img: 'delil_foto', at: [60, 9, 26, 26], rot: 6, behind: true } } },
   'ev:foto': { img: 'delil_foto', z: { yazi: [12, 58, 76, 26] }, back: 'foto' },
-  o_sise: { img: 'delil_sise', z: { etiket: [70, 40, 20, 18], al: [55, 0, 45, 100] }, ink: [{ at: [73.5, 44.5, 13, 6], rot: -9, t: 'KESKİN BKL.', cls: 'h-murat tiny' }] },
+  o_sise: { img: 'delil_sise', z: { etiket: [47, 41, 19, 17], al: [33, 4, 34, 94] }, ink: [{ at: [52, 47.5, 9, 4.5], rot: -9, t: 'KESKİN BKL.', cls: 'h-murat tiny' }] },
   merdiven: { scene: 'sahne_sokak', focus: [50, 52, 22, 29.33], z: { tara: [0, 55, 100, 45] } },
   oluk: { scene: 'sahne_avlu', focus: [64, 62, 22, 29.33], z: {}, cover: { izgara: [32, 35, 48, 14] } },
   esik: { scene: 'sahne_avlu', focus: [42, 56, 20, 26.67], z: { uv: [4, 46, 28, 22] }, uvTrace: { uv: { img: 'nesne_esik', at: [2, 48, 34, 12] } } },
