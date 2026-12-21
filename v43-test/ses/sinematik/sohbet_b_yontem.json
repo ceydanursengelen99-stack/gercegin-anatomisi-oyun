@@ -1,0 +1,60 @@
+{
+ "kimlik": "sohbet_b_yontem",
+ "baslik": "Ekip sohbeti: Eski yöntem, yeni yöntem",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_yontem.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "atlas",
+  "rauf"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 6.44,
+   "konusan": "atlas",
+   "metin": "Rauf Bey, o kartları hâlâ elle mi dosyalıyorsunuz? Tarayıcıya koysak bir saatte biter.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 6.79,
+   "bit": 10.29,
+   "konusan": "rauf",
+   "metin": "Biter. Ama kenara düşülen notlar taranmaz, evlat.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 10.64,
+   "bit": 12.93,
+   "konusan": "atlas",
+   "metin": "Notlar da taranır, yazılım okur.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 13.28,
+   "bit": 18.71,
+   "konusan": "rauf",
+   "metin": "Yazılım kimin kızgınken yazdığını okur mu? Kalem bastırmış, kâğıt yırtılmış.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 19.06,
+   "bit": 21.99,
+   "konusan": "atlas",
+   "metin": "…Tamam, bu iyiydi. Ama yine de tarayalım.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 22.34,
+   "bit": 24.98,
+   "konusan": "rauf",
+   "metin": "Tarayalım. Kartlar da yerinde kalsın.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Atlas Ergin: [playfully] Rauf Bey, o kartları hâlâ elle mi dosyalıyorsunuz? Tarayıcıya koysak bir saatte biter.\nRauf Taner: [slowly] Biter. Ama kenara düşülen notlar taranmaz, evlat.\nAtlas Ergin: [playfully] Notlar da taranır, yazılım okur.\nRauf Taner: [slowly] Yazılım kimin kızgınken yazdığını okur mu? Kalem bastırmış, kâğıt yırtılmış.\nAtlas Ergin: [playfully] …Tamam, bu iyiydi. Ama yine de tarayalım.\nRauf Taner: [slowly] Tarayalım. Kartlar da yerinde kalsın."
+}
