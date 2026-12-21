@@ -1,0 +1,55 @@
+{
+ "kimlik": "sohbet_b_yeni",
+ "baslik": "Ekip sohbeti: Yeni gelen",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_yeni.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "atlas",
+  "defne",
+  "idil",
+  "demir"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 5.44,
+   "konusan": "atlas",
+   "metin": "Yeni araştırmacı hakkında bahis açtım: ilk hafta Defne’den kaç azar yer?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 5.79,
+   "bit": 9.29,
+   "konusan": "defne",
+   "metin": "Sıfır. Çünkü eldivenlerini giyiyor. Senin aksine.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 9.64,
+   "bit": 11.71,
+   "konusan": "idil",
+   "metin": "Bahis kumar sayılır mı Demir?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 12.06,
+   "bit": 13.85,
+   "konusan": "demir",
+   "metin": "Sayılır. Kapat onu Atlas.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 14.2,
+   "bit": 17.2,
+   "konusan": "atlas",
+   "metin": "Kapattım. Ama tahminim üçtü, kayda geçsin.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Atlas Ergin: [playfully] Yeni araştırmacı hakkında bahis açtım: ilk hafta Defne’den kaç azar yer?\nDefne Saran: [confidently] Sıfır. Çünkü eldivenlerini giyiyor. Senin aksine.\nİdil Vural: [calmly] Bahis kumar sayılır mı Demir?\nDemir Karaca: [firmly] Sayılır. Kapat onu Atlas.\nAtlas Ergin: [playfully] Kapattım. Ama tahminim üçtü, kayda geçsin."
+}
