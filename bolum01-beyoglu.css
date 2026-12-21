@@ -419,3 +419,13 @@ body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-
 .b1-decoys b{display:block;color:#f3efe5;margin-bottom:2px}
 .b1-open li{margin-bottom:6px;line-height:1.5}
 @media(max-width:600px){.b1-reshero{flex-direction:column;align-items:flex-start;gap:16px}.b1-ring{width:120px;height:120px}.b1-ring b{font-size:32px}}
+
+.b1-chr-inc{margin:0;padding:2px 8px;min-height:28px;border-radius:6px;border:1px solid #78949a77;background:transparent;color:var(--e1-kehribar);font:inherit;font-size:11px;cursor:pointer}
+.b1-card .b1-chr-d{grid-column:1/-1;margin:2px 0 4px;padding:8px 10px;border-radius:8px;background:#16262e;font-size:13px;line-height:1.45}
+.b1-chr-d p{margin:0 0 6px}.b1-chr-d p:last-child{margin:0}
+.b1-chr-no{color:var(--e1-adacayi);font-style:italic}
+
+.b1-lensbtn,.b1-sortbtn{min-height:34px;padding:5px 12px;border-radius:8px;border:1px solid #78949a99;background:transparent;color:var(--e1-kehribar);cursor:pointer;font-size:12px;letter-spacing:0;text-transform:none}
+.b1-lensbtn[aria-pressed=true],.b1-sortbtn[aria-pressed=true]{background:#203c49}
+.b1-fabwrap .b1-sw{overflow:hidden}
+.b1-fabwrap.lens .b1-sw img,.b1-fabwrap.lens .b1-sw i{transform:scale(2.4);transition:transform .3s}

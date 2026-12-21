@@ -38,7 +38,7 @@ function fresh() {
   return { v: 2, intro: false, started: false, area: 'sokak', areas: [], ev: [], seen: [], details: [], photos: [], flags: [], met: [], victim: false,
     lab: {}, jobs: {}, puz: {}, talk: {}, contra: [], marks: [], reads: [], grace: [], perf: 40, got: [], bad: [], wrong: 0, hints: 0, extra: [],
     board: { person: null, motive: null, support: [] }, solved: false, confronted: false, ending: false, rewarded: false,
-    notes: '', scans: {}, finalChecks: 0, freeUsed: [], p1: null, p4: [], p5: null, fq: {}, notified: [], log: [], news: [], newsN: 0, avail: null };
+    notes: '', scans: {}, finalChecks: 0, freeUsed: [], p1: null, p4: [], p5: null, fq: {}, notified: [], log: [], news: [], newsN: 0, avail: null, tut: [], helpPicked: false };
 }
 function ensure() {
   if (!s) return;
@@ -58,6 +58,7 @@ function ensure() {
   cur.ev = cur.ev.filter((k) => EV[k]);
   if (!AREAS[cur.area]) cur.area = 'sokak';
   repairMet(cur);
+  window.B1_ZIHIN.migrateV4(cur); // v4: etkileşim, gözlem ve zihin durumu (idempotent, veri silmez)
   s.b1 = cur;
   if (cur.rewarded && !s.completedCases.includes('0:0')) s.completedCases.push('0:0');
 }
@@ -114,7 +115,19 @@ function condText(c) {
   return 'Soruşturma ilerleyince açılır';
 }
 const PNAME = { p1: 'Bulmaca 1 · Yırtılmış belge', p2: 'Bulmaca 2 · Kumaş eşleştirme', p3: 'Bulmaca 3 · Kayıp para', p4: 'Bulmaca 4 · Çelişen ifadeler', p5: 'Bulmaca 5 · Kronoloji' };
-function say(lines, opts = {}) { GA.dlg.say(lines, Object.assign({ id: CTX }, opts)); }
+// V4.1: diyalog açık incelemeyi, bulmacayı ya da Zihin’i kapatmaz. Seçeneksiz konuşma kısa altyazı olarak akar
+// (ve günlüğe yazılır); seçenekli ya da devamı olan konuşma pencere kapanınca oynar.
+const busy = () => !!(document.getElementById('b1-ix') || document.getElementById('e1-modal') || document.getElementById('b1-zihin'));
+const pendingSay = [];
+function say(lines, opts = {}) {
+  if (!lines || !lines.length) { opts.done?.(); return; }
+  if (busy()) {
+    if (!opts.choices && !opts.done && window.b1?.mek?.barkSeq) { window.b1.mek.barkSeq(lines); return; }
+    pendingSay.push([lines, opts]); return;
+  }
+  GA.dlg.say(lines, Object.assign({ id: CTX }, opts));
+}
+function flushSay() { setTimeout(() => { if (busy() || !pendingSay.length) return; const [l, o] = pendingSay.shift(); say(l, o); }, 120); }
 const toast = (t, k) => GA.toast(t, k);
 // Bölüm içi deneyim küçük tutulur (×0,3): bölümün asıl ödülü sonda verilen 100 XP’dir; beceri puanları tam işlenir.
 function xp(n, sk, sn) { GA.addXp(Math.max(1, Math.round(n * 0.3)), sk, sn); }
@@ -122,10 +135,10 @@ function xp(n, sk, sn) { GA.addXp(Math.max(1, Math.round(n * 0.3)), sk, sn); }
 function gain(key, n) { const e = E(); if (e.got.includes(key)) return false; e.got.push(key); e.perf = Math.min(100, e.perf + n); return true; }
 function lose(key, n) {
   const e = E();
-  e.wrong++;
+  e.wrong++; bumpReveal(key);
   if (e.bad.includes(key)) { persist(); return false; }
   e.bad.push(key);
-  e.perf = Math.max(0, e.perf - Math.round(n * (GA.sum('wrongHalf') ? 0.5 : 1)));
+  e.perf = Math.max(0, e.perf - (GA.sum('wrongHalf') && e.wrong % 2 ? 0 : Math.min(1, n))); // her yanlış en fazla 1 puan
   persist(); window.tone && tone(180);
   return true;
 }
@@ -184,35 +197,51 @@ function stageToast() { if (!s?.b1) return; const n = currentStage().name; if (l
 // ---------------------------------------------------------------------------
 const REQ_Q = { hasan: ['h1', 'h2'], ece: ['c2', 'c3', 'c4', 'c5'], nermin: ['n1', 'n2'], mkeskin: ['m2', 'm3', 'm5'], emre: ['e3'] };
 const REQ_FLAGS = ['esik', 'surukleme', 'takvim', 'yatak', 'kutu'];
+// Bölge düzeyi yer tarifi (nesne adı vermez): kutunun merkezine göre
+function region(o) { const host = o.in ? AREAS[E().area]?.objects.find((x) => x.id === o.in) || o : o, b = host.box, cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
+  return `${cy < 40 ? 'üst' : cy > 66 ? 'alt' : 'orta'} ${cx < 34 ? 'sol' : cx > 66 ? 'sağ' : 'orta'} bölge`.replace('orta orta', 'orta'); }
+const AREA_DIR = { sokak: 'kurbanın çevresi ve merdivenin dibi henüz tükenmedi.', avlu: 'suyun götüremediği yerlere ve kapının önüne bak.', depo: 'Sami’nin sakladığı şeyler burada; kimsenin bakmadığı yerlere bak.' };
 const AREA_IN = { sokak: 'Asmalı Merdiven’de', avlu: 'Keskin Bakkal’ın arka avlusunda', depo: 'Sami’nin deposunda' };
 // Dar ekranda bir adıma basınca görev paneli kapanır: sahne ve hedef görünür kalsın.
 function run(js) { try { closeModal(); if (matchMedia('(max-width:1000px)').matches) taskOpen = false; Function(js)(); } catch (x) { console.error(x); } }
 function areaTodo(a) {
-  return AREAS[a].objects.filter((o) => visible(o) && ((o.ev && !has(o.ev)) || (o.sets && REQ_FLAGS.includes(o.sets) && !flag(o.sets))));
+  return AREAS[a].objects.filter((o) => visible(o) && (X[o.id] ? xPending(o) : ((o.ev && !has(o.ev)) || (o.sets && REQ_FLAGS.includes(o.sets) && !flag(o.sets)))));
+}
+// V4.2: bir nesnede sıradaki işin türü (görev metni için; neyin bulunacağını söylemez)
+const KIND_TXT = { look: 'bir ayrıntıya yakından bak', drag: 'bir şeyi çekip aç', take: 'bir delili topla', rotate: 'bir şeyi çevirip arkasına bak', buyutec: 'bir yüzeyi büyüteçle tara', uv: 'bir yüzeyi UV lambasıyla tara', search: 'bir yeri karıştır', use: 'çantandaki bir eşyayı kullan', code: 'bir kilidin şifresini çöz' };
+function workKind(o) {
+  const x = X[o.id], e = E();
+  if (!x) return o.ev && !e.seen.includes(o.id) ? 'gözden kaçan bir delili bul' : o.ev ? 'bir delili topla' : 'bir ayrıntıya yakından bak';
+  const at = ZH.stepOf(e, o.id), st = at >= 0 ? x.steps[at] : x.steps.find((y) => y.chain && X[y.chain] && needsWork(y.chain));
+  if (!st) return 'bir ayrıntıya yakından bak';
+  if (at < 0 && st.chain) return 'açtığın bir eşyanın içine yeniden bak';
+  return KIND_TXT[st.kind === 'tool' ? st.tool : st.kind] || KIND_TXT.look;
 }
 function plan() {
   if (!s?.b1) return [];
   const e = E(), S = [], add = (x) => S.push(x);
   if (!e.intro && !e.started) add({ k: 'intro', t: 'Merkezde Demir’in brifingini dinle.', dir: 'Ekip seni merkezde bekliyor.', loc: 'Merkez · Demir Karaca', where: 'Merkez', act: 'b1.playIntro()', btn: 'Demir ile görüş' });
   if (!e.started) { add({ k: 'start', t: 'Soruşturma haritasında Beyoğlu dosyasını aç ve olay yerine git.', dir: 'Dosya açıldı; olay yerine gitme zamanı.', loc: 'Soruşturmalar · Beyoğlu', where: 'Harita', act: 'b1.startCase()', btn: 'Beyoğlu’na git' }); return S; }
-  if (!e.victim) add({ k: 'victim', t: 'Asmalı Merdiven’de kurbana dokun ve “Defne ile incele”yi seç.', dir: 'Olay yerinde her şey kurbanla başlar.', loc: 'Sokak · merdivenin dibindeki kurban', where: 'Sokak', area: 'sokak', obj: 'kurban', act: "b1.goObj('sokak','kurban')", btn: 'Kurbana git' });
+  if (!e.victim) add({ k: 'victim', t: 'Asmalı Merdiven’de merdivenin dibindeki kurbanı yakından incele.', hereBtn: 'Kurbanı incele', dir: 'Olay yerinde her şey kurbanla başlar.', loc: 'Sokak · merdivenin dibindeki kurban', where: 'Sokak', area: 'sokak', obj: 'kurban', act: "b1.goObj('sokak','kurban')", btn: 'Kurbana git' });
   const areaStep = (a) => {
     if (!areaOpen(a)) return;
     const todo = areaTodo(a);
     if (!e.areas.includes(a) && a !== 'sokak') { add({ k: 'area:' + a, t: `${AREAS[a].name} artık açık: oraya geç.`, dir: 'Yeni bir mekân açıldı.', loc: AREAS[a].name, where: AREAS[a].short, act: `b1.toArea('${a}')`, btn: AREAS[a].short + '’a git' }); return; }
     if (!todo.length || (a === 'sokak' && !e.victim)) return;
-    const o = todo[0], n = todo.length;
-    add({ k: 'scene:' + a + ':' + o.id, t: `${AREA_IN[a]} incelenecek ${n} şey kaldı. Sıradaki: ${o.ev ? (e.seen.includes(o.id) ? EV[o.ev].name + ' (topla)' : 'işaretli bölgedeki ayrıntı') : o.name}.`, dir: `${AREA_IN[a]} henüz bakmadığın yerler var.`, loc: `${AREAS[a].short} · ${o.ev ? (o.needs === 'victim' || o.needs === 'ev:cuzdan' ? 'kurbanın paltosu ve yanı' : o.needs ? 'az önce açtığın yerin içi' : 'yerde, dikkatle bak') : o.name}`, where: AREAS[a].short, area: a, obj: o.id, act: `b1.goObj('${a}','${o.id}')`, btn: 'Göster' });
+    const o = todo[0], n = todo.length, kind = workKind(o), started = X[o.id] && ZH.stepOf(e, o.id) > 0;
+    const full = `${AREA_IN[a]} incelenecek ${n} şey kaldı. Sıradaki: ${o.ev ? (e.seen.includes(o.id) ? EV[o.ev].name + ' (topla)' : 'işaretli bölgedeki ayrıntı') : o.name}.`;
+    // V4.2: kaç yer kaldığını değil, sıradaki işin türünü söyler (nesnenin adını vermez); Uzman’da bölge yok
+    add({ k: 'scene:' + a + ':' + o.id, t: `${AREA_IN[a]} ${n > 1 ? n + ' iş' : 'bir iş'} kaldı. Sıradaki: ${GA.help() === 'uzman' ? '' : region(o) + 'de '}${kind}.`, full, hereBtn: started ? 'Kaldığın yerden devam et' : 'Sıradakini incele', dir: `${AREAS[a].short}: ${AREA_DIR[a] || 'gözden kaçan bir yer var.'}`, loc: `${AREAS[a].short} · ${o.ev && o.needs && o.needs !== 'victim' && o.needs !== 'ev:cuzdan' ? 'az önce açtığın yerin çevresi' : region(o)}`, where: AREAS[a].short, area: a, obj: o.id, act: `b1.goObj('${a}','${o.id}')`, btn: AREAS[a].short + '’a git' });
   };
   areaStep('sokak');
-  if (!e.met.includes('hasan')) add({ k: 'meet:hasan', t: 'Sokaktaki çay ocağına dokun: çaycı Hasan Yıldız seni bekliyor.', dir: 'Sokakta bu sabahı görmüş biri var.', loc: 'Sokak · sağdaki çay ocağı', where: 'Sokak', area: 'sokak', obj: 'cayocagi', act: "b1.goObj('sokak','cayocagi')", btn: 'Çay ocağına git' });
-  if (!e.met.includes('ece')) add({ k: 'meet:ece', t: 'Soldaki güvenlik şeridine dokun: tanık Ece Acar orada.', dir: 'Kalabalığın arasında bir tanık var.', loc: 'Sokak · soldaki şerit ve kalabalık', where: 'Sokak', area: 'sokak', obj: 'serit', act: "b1.goObj('sokak','serit')", btn: 'Şeride git' });
+  if (!e.met.includes('hasan')) add({ k: 'meet:hasan', t: 'Sokakta bu sabahı görmüş biri olabilir. Çevrene bak.', full: GA.dv('Sokaktaki çay ocağına dokun: çaycı Hasan Yıldız seni bekliyor.', 'Sokaktaki çay ocağına tıkla: çaycı Hasan Yıldız seni bekliyor.'), hereBtn: 'Çay ocağına bak', dir: 'Sokakta bu sabahı görmüş biri var.', loc: 'Sokak · sağ taraf', where: 'Sokak', area: 'sokak', obj: 'cayocagi', act: "b1.goObj('sokak','cayocagi')", btn: 'Çay ocağına git' });
+  if (!e.met.includes('ece')) add({ k: 'meet:ece', t: 'Kalabalığın arasında konuşmak isteyen biri olabilir.', full: GA.dv('Soldaki güvenlik şeridine dokun: tanık Ece Acar orada.', 'Soldaki güvenlik şeridine tıkla: tanık Ece Acar orada.'), hereBtn: 'Şeride bak', dir: 'Kalabalığın arasında bir tanık var.', loc: 'Sokak · sol taraf', where: 'Sokak', area: 'sokak', obj: 'serit', act: "b1.goObj('sokak','serit')", btn: 'Şeride git' });
   ['hasan', 'ece', 'nermin', 'mkeskin', 'emre'].forEach((k) => {
     if (!e.met.includes(k)) return;
     const q = PEOPLE[k].q.find((x) => REQ_Q[k].includes(x.id) && !asked(k, x.id) && (x.needs || []).every(cond));
     if (q) add({ k: 'talk:' + k + ':' + q.id, t: `${PEOPLE[k].name} ile görüş ve sor: “${q.t}”`, dir: 'Bir tanığın ya da şüphelinin anlatacakları bitmedi.', loc: `Görüşmeler · ${PEOPLE[k].name}`, where: 'Görüşmeler', who: k, act: `b1.talkTo('${k}')`, btn: PEOPLE[k].name + ' ile görüş' });
   });
-  if (asked('nermin', 'n2') && !e.contra.includes('n2') && (has('foto') || has('mektup'))) add({ k: 'contra:n2', t: 'Nermin Aksoy “kimsesi yoktu” dedi. Görüşmede bu ifadeyi aç ve “Bu ifadeye karşı delil göster” ile fotoğrafı ya da mektubu göster.', dir: 'Birinin söylediği, çantandaki bir delille çelişiyor.', loc: 'Görüşmeler · Nermin Aksoy · fotoğrafın arkasındaki numara', where: 'Görüşmeler', who: 'nermin', act: "b1.talkTo('nermin','n2')", btn: 'İfadeyi aç' });
+  if (asked('nermin', 'n2') && !e.contra.includes('n2') && ((e.obs || []).includes('fotoArka') || has('mektup'))) add({ k: 'contra:n2', opt: true, t: 'Nermin Aksoy “kimsesi yoktu” dedi. Bu ifadeyi Analitik Zihin’de bildiklerinle sına.', dir: 'Birinin söylediği, bildiğin bir şeyle uyuşmuyor.', loc: 'Analitik Zihin · Nermin’in ifadesi', where: 'Zihin', act: "b1.zihin.open({sel:'q:n2'})", btn: 'Zihin’i aç' });
   areaStep('avlu');
   [['L1', 'kumas', 'Kumaş parçası'], ['L2', 'sise', 'Rakı şişesi']].forEach(([k, ev, n]) => {
     const j = e.lab[k];
@@ -220,19 +249,21 @@ function plan() {
     else if (j && !j.read) add(tLeft(j) > 0 ? { k: 'labwait:' + k, wait: true, t: `${LAB[k].name} sürüyor (kalan ${fmt(tLeft(j))}). Beklerken diğer işlere devam edebilirsin.`, dir: 'Bir analiz sürüyor.', loc: 'Laboratuvar', where: 'Laboratuvar', act: "go('lab')", btn: 'Laboratuvar' }
       : { k: 'labread:' + k, t: `${LAB[k].name} tamamlandı: Laboratuvar’da “Sonucu incele”ye bas.`, dir: 'Bir analiz sonucu seni bekliyor.', loc: 'Laboratuvar · Defne', where: 'Laboratuvar', act: "go('lab')", btn: 'Sonucu incele' });
   });
+  if (e.lab.L2?.read && e.mind && e.mind.assume.sarhos !== 'curuk') add({ k: 'assume:sarhos', opt: true, t: 'Yeni bir laboratuvar sonucu var. Analitik Zihin’deki varsayımları bu sonuçla sına.', dir: 'Baştan beri kabul edilen bir şey artık sınanabilir.', loc: 'Analitik Zihin · Varsayımlar', where: 'Zihin', act: "b1.zihin.open({sel:'a:sarhos'})", btn: 'Zihin’i aç' });
+  if ((e.obs || []).includes('ikiYazi') && (e.obs || []).includes('makbuzYazi') && e.mind && !e.mind.hand) add({ k: 'hand', opt: true, t: 'Elinde fotoğraftaki numaradan başka el yazısı örnekleri de var. Zihin’de karşılaştır.', dir: 'Numarayı kimin yazdığı artık bulunabilir.', loc: 'Analitik Zihin · İkinci el yazısı kartı', where: 'Zihin', act: 'b1.zihin.open()', btn: 'Zihin’i aç' });
   if (has('belge') && !e.puz.p1) add({ k: 'p1', t: 'Yırtılmış belgenin parçalarını birleştir (Bulmaca 1).', dir: 'Elindeki parçalı bir belge okunmayı bekliyor.', loc: 'Delil çantası · yırtılmış belge', where: 'Bulmaca', act: "b1.puzzle('p1')", btn: 'Parçaları birleştir' });
-  if (has('anahtar') && !flag('kira')) add({ k: 'rauf', t: 'Eski anahtarı Arşiv’de Rauf’a göster: etiketteki “H.H. B-7”yi o çözebilir.', dir: 'Bir anahtarın nereye ait olduğunu bilen biri var.', loc: 'Arşiv · Rauf Taner', where: 'Arşiv', act: "go('archive')", btn: 'Arşive git' });
+  if (has('anahtar') && !flag('kira')) add({ k: 'rauf', t: 'Anahtarın etiketi bir yere ait. Arşivde Rauf’un kayıtlarına bak.', full: 'Arşivde etiketteki “H.H. B-7”ye uyan hanı seç; ipucu etiketin baş harflerinde ve kapı numarasında.', dir: 'Bir anahtarın nereye ait olduğunu bilen biri var.', loc: 'Arşiv · Rauf Taner', where: 'Arşiv', act: "go('archive')", btn: 'Arşive git' });
   areaStep('depo');
   [['F1', 'Mali inceleme'], ['D1', 'Mazeret doğrulama']].forEach(([k]) => {
     const J = JOBS[k], j = e.jobs[k];
     if (!j && cond(J.needs)) add({ k: 'jobgo:' + k, t: `Bilişim masasında “${J.name}” incelemesini başlat.`, dir: 'Atlas’ın inceleyebileceği yeni bir kayıt var.', loc: 'Bilişim · Atlas', where: 'Bilişim', act: "go('digital')", btn: 'Bilişime git' });
     else if (j && !j.read) add(tLeft(j) > 0 ? { k: 'jobwait:' + k, wait: true, t: `${J.name} sürüyor (kalan ${fmt(tLeft(j))}).`, dir: 'Bir inceleme sürüyor.', loc: 'Bilişim', where: 'Bilişim', act: "go('digital')", btn: 'Bilişim' }
-      : { k: 'jobread:' + k, t: `${J.name} tamamlandı: Bilişim masasında “Sonucu incele”ye bas.`, dir: 'Atlas bir sonuç buldu.', loc: 'Bilişim · Atlas', where: 'Bilişim', act: "go('digital')", btn: 'Sonucu incele' });
+      : { k: 'jobread:' + k, t: `${J.name} tamamlandı: Bilişim masasında ${k === 'D1' ? 'kamera kaydını tara' : 'sonucu incele'}.`, dir: 'Atlas bir sonuç buldu.', loc: 'Bilişim · Atlas', where: 'Bilişim', act: "go('digital')", btn: 'Sonucu incele' });
   });
   [['p2', 'Laboratuvar', 'lab'], ['p3', 'Bilişim', 'digital'], ['p4', 'Görüşmeler', 'suspects'], ['p5', 'Bilişim', 'digital']].forEach(([k, w]) => {
     if (!e.puz[k] && !puzMissing(k).length) add({ k, t: `${PNAME[k]}: gerekenlerin hepsi hazır, bulmacayı çöz.`, dir: 'Elindeki parçalar bir çıkarıma hazır.', loc: `${w} · ${PNAME[k]}`, where: w, act: `b1.puzzle('${k}')`, btn: 'Bulmacayı aç' });
   });
-  e.extra.filter((x) => !x.done).forEach((x) => add({ k: 'extra:' + x.k, t: EXTRA_NAME[x.k] || 'Ek inceleme', dir: 'Demir teorini yeniden gözden geçirmeni istedi.', loc: 'Tablet · Sorgulama geçmişi', where: 'Tablet', act: "openTablet('ifadeler')", btn: 'Tableti aç' }));
+  e.extra.filter((x) => !x.done).forEach((x) => add({ k: 'extra:' + x.k, opt: true, t: EXTRA_NAME[x.k] || 'Ek inceleme', dir: 'Demir teorini yeniden gözden geçirmeni istedi.', loc: 'Tablet · Sorgulama geçmişi', where: 'Tablet', act: "openTablet('ifadeler')", btn: 'Tableti aç' }));
   if (!e.solved && !boardReady().length) add({ k: 'board', t: 'Gerçeklik Panosu’nda sorumlu kişiyi, nedeni ve destekleyen delilleri yerleştir; teoriyi Demir’e sun.', dir: 'Bütün parçalar elinde: teoriyi kurma zamanı.', loc: 'Gerçeklik Panosu', where: 'Pano', act: "go('b1board')", btn: 'Panoya git' });
   if (e.solved && !e.confronted) add({ k: 'final', t: 'Son sorguda Murat Keskin’e soruları delillere dayanarak cevapla ve hükmü açıkla.', dir: 'Teori kabul edildi; son sorgu bekliyor.', loc: 'Görüşme odası · Murat Keskin', where: 'Son sorgu', act: "go('b1final')", btn: 'Son sorguya geç' });
   if (e.confronted && !e.ending) add({ k: 'end', t: 'Merkeze dön: ekip seni bekliyor.', dir: 'Dosya kapanmak üzere.', loc: 'Merkez', where: 'Merkez', act: 'b1.raufFinal()', btn: 'Merkeze dön' });
@@ -241,10 +272,25 @@ function plan() {
 }
 // Önce yapılabilecek adımlar; hepsi süre bekliyorsa bekleyen adım. Liste asla boş kalmaz.
 function nextSteps(n = 3) { const S = plan(), ready = S.filter((x) => !x.wait); return (ready.length ? ready.concat(S.filter((x) => x.wait)) : S).slice(0, n); }
-function stepHtml(x, cls = '') { return `<li class="b1-step${x.wait ? ' wait' : ''} ${cls}"><div><small>${esc(x.where)}</small><p>${esc(x.t)}</p></div><button class="${x.wait ? '' : 'e1-primary'}" onclick="b1.run(${esc(JSON.stringify(x.act))})">${esc(x.btn)}</button></li>`; }
+function stepHtml(x, cls = '') {
+  // Zaten o mekândaysan götürecek yer yok: düğme bunu açıkça söyler (çalışmıyormuş gibi görünmez)
+  // Uzman seviyesinde zaten o mekândaysan görev düğmesi ipucu ister (çıkmaz yok); diğer seviyelerde etkileşimi açar
+  const here = x.area && /^scene:/.test(x.k) && page === 'b1scene' && E().area === x.area && GA.help() === 'uzman';
+  const b = here ? '<button onclick="b1.closeDrawer();b1.hint()" title="Bu mekândasın: sahnede ara ya da ipucu iste">İpucu iste</button>' : `<button class="${x.wait ? '' : 'e1-primary'}" onclick="b1.closeDrawer();b1.run(${esc(JSON.stringify(x.act))})">${esc(btnLabel(x))}</button>`;
+  return `<li class="b1-step${x.wait ? ' wait' : ''} ${cls}"><div><small>${esc(x.where)}</small><p>${esc(x.t)}</p></div>${b}</li>`;
+}
+// Görev düğmesi yalnız mekâna götürür; nesneyi yalnız 3. kademe ipucundaki “Beni oraya götür” işaretler.
+let markNext = false;
+const hostOf = (a, id) => AREAS[a].objects.find((x) => x.id === id)?.in || id;
 function goObj(a, id) {
+  id = hostOf(a, id); const mark = markNext; markNext = false;
   if (page !== 'b1scene' || E().area !== a) toArea(a);
-  setTimeout(() => { hintAt = { target: id, lv: 2 }; if (page === 'b1scene') { refreshHud(); panTo(id); const b = document.querySelector(`[data-obj="${id}"]`); b?.focus({ preventScroll: true }); } }, 120);
+  // V4.1: Çaylak ve Araştırmacı seviyesinde görev düğmesi doğrudan etkileşimi, yarım kaldıysa kaldığı adımdan açar.
+  // Uzman seviyesinde yalnız mekâna götürür (nesneyi oyuncu bulur). 3. kademe ipucunun “Beni oraya götür”ü her seviyede açar.
+  if (GA.help() === 'uzman' && !mark) return;
+  const open = () => { if (page !== 'b1scene' || E().area !== a || window.b1.mek?.isOpen?.()) return; panTo(id); pickObj(id, true); };
+  if (depoLocked() && a === 'depo') return; // kilit incelemesi toArea içinde açılır
+  setTimeout(open, 380);
 }
 
 // --- Yenilikler: yeni mekân, kişi, soru, analiz, bulmaca açıldığında kalıcı ama sessiz bildirim
@@ -267,7 +313,7 @@ function scanNews() {
   const fresh = keys.filter((k) => !e.avail.includes(k));
   if (!fresh.length) return;
   e.avail = e.avail.concat(fresh);
-  fresh.forEach((k) => e.news.unshift({ t: A[k], at: Date.now() }));
+  fresh.forEach((k) => e.news.unshift({ k, t: A[k], at: Date.now() }));
   e.news = e.news.slice(0, 40);
   // Rozet sessizce artar; yalnızca büyük gelişmeler (bulmaca, pano) kısa bir bildirimle duyurulur.
   e.newsN = Math.min(99, (e.newsN || 0) + fresh.filter((k) => !/^kisi:/.test(k)).length);
@@ -338,54 +384,221 @@ function startCase() {
   if (!e.started) { e.started = true; xp(10); logEvent('Beyoğlu’na varıldı.'); }
   persist();
   toArea(e.area || 'sokak', true);
+  if (!e.helpPicked) setTimeout(helpPick, 80);
 }
+// V4.1: bölüm başında yardım seviyesi (uzmanlıktan bağımsız; puanı ve ödülü değiştirmez). Sonradan Dosya’dan değişir.
+function helpPick() {
+  if (E().helpPicked) return;
+  modal(`<div id="b1-helppick"><div class="tag">YARDIM SEVİYESİ</div><h2>Nasıl oynamak istersin?</h2>
+    <p>Bu seçim puanını, ödülünü ve uzmanlığını değiştirmez. İstediğin zaman Dosya’dan değiştirebilirsin.</p>
+    <div class="b1-help">${['caylak', 'arastirmaci', 'uzman'].map((k) => `<button data-help="${k}" class="${GA.help() === k ? 'on' : ''}"><b>${GA.HELP_NAMES[k]}</b><small>${HELP_TXT[k]}</small></button>`).join('')}</div></div>`, (m) => {
+    m.querySelectorAll('[data-help]').forEach((b) => b.addEventListener('click', () => { GA.setHelp(b.dataset.help); E().helpPicked = true; persist(); closeModal(); refreshAny(); }));
+    m.querySelector('.e1-x').addEventListener('click', () => { E().helpPicked = true; persist(); });
+  });
+}
+// V4.1 Çaylak: sahnede hareketsiz kalınca yön oku. Gizli delili değil, bölgeyi (3×3 ızgara hücresi) ya da
+// kullanılacak düğmeyi gösterir. Herhangi bir dokunuşta kalkar.
+let idleT = 0;
+function idleReset() {
+  clearTimeout(idleT); document.querySelectorAll('.b1-arrow').forEach((a) => a.remove());
+  if (!s?.b1 || GA.help() !== 'caylak' || !isPlay()) return;
+  idleT = setTimeout(idleArrow, window.b1?._idleMs || 25000);
+}
+function idleArrow() {
+  if (GA.help() !== 'caylak' || !isPlay() || busy() || document.getElementById('ga-talk') || document.getElementById('b1-drawer') || $('#e1-closeup .e1-close')) { idleReset(); return; }
+  const x = mainGoal(), e = E(); if (!x) return;
+  const a = document.createElement('div'); a.className = 'b1-arrow'; a.setAttribute('aria-hidden', 'true');
+  if (page === 'b1scene' && x.area === e.area && x.obj) {
+    const o = AREAS[e.area].objects.find((y) => y.id === hostOf(e.area, x.obj)), b = o.box;
+    const cx = (Math.min(2, Math.floor((b[0] + b[2] / 2) / 33.34)) + 0.5) * 33.34, cy = (Math.min(2, Math.floor((b[1] + b[3] / 2) / 33.34)) + 0.5) * 33.34;
+    a.dataset.at = 'bolge'; a.classList.add('in-world'); a.style.left = cx + '%'; a.style.top = cy + '%';
+    $('#e1-world')?.append(a);
+  } else {
+    const t = $('#b1-top .b1-go') || $('#b1-bar [data-bar=dosya]'); if (!t) return;
+    const r = t.getBoundingClientRect(); a.dataset.at = t.classList.contains('b1-go') ? 'gorev' : 'dosya';
+    Object.assign(a.style, { position: 'fixed', left: r.left + r.width / 2 + 'px', top: (t.closest('#b1-top') ? r.bottom + 8 : r.top - 52) + 'px' });
+    if (t.closest('#b1-top')) a.classList.add('up');
+    document.body.append(a);
+  }
+}
+['pointerdown', 'keydown'].forEach((k) => window.addEventListener(k, idleReset, true));
+
+// V4.2 TAKILMA YARDIMI: oyuncu bir süre ilerleyemezse (yeni delil, gözlem, adım ya da görev yok) ilgili ekip üyesi
+// kısa bir satırla yardım eder. Üç kademe: 1) yön, 2) yer (bölgeyi hafifçe işaretler), 3) tarif (nesneyi ya da
+// görev düğmesini gösterir). Cevabı söylemez; diyalog penceresi açmaz, oyunu durdurmaz. Uzman seviyesinde kapalı.
+// Dokunuşlar sıradaki kademeyi erteler ama sıfırlamaz; yalnız ilerleme sıfırlar.
+let stuckT = 0, stuckSig = '';
+const stuck = { lv: 0 };
+const STUCK_MS = { caylak: 45000, arastirmaci: 75000, uzman: 0 };
+const WHO_AT = { Sokak: 1, Avlu: 1, Depo: 1, Laboratuvar: 1, Bilişim: 2, Arşiv: 4, Görüşmeler: 3, 'Son sorgu': 3 };
+function stuckMs() { const m = window.b1?._stuckMs; return m !== undefined && m !== null ? m : STUCK_MS[GA.help()] || 0; }
+function progSig() {
+  if (!s?.b1) return '';
+  const e = E(), x = mainGoal();
+  return [x?.k, progress(), e.ev.length, (e.obs || []).length, Object.values(e.x || {}).map((v) => v.at + (v.done ? 'd' : '')).join(''), Object.keys(e.talk || {}).map((k) => e.talk[k].length).join('')].join('|');
+}
+function stuckReset(poke) {
+  clearTimeout(stuckT);
+  const sig = progSig();
+  if (sig !== stuckSig) { stuckSig = sig; stuck.lv = 0; }
+  if (!poke && !sig) return;
+  const ms = stuckMs();
+  if (!ms || !s?.b1 || !isPlay()) return;
+  stuckT = setTimeout(stuckTick, ms);
+}
+function stuckTick() {
+  if (!s?.b1 || !stuckMs() || !isPlay()) return;
+  if (progSig() !== stuckSig) { stuckReset(); return; }
+  // Konuşma, çekmece ya da pencere açıkken araya girmez; biraz sonra yeniden bakar
+  if (document.getElementById('ga-talk') || document.getElementById('b1-drawer') || $('.e1-modal')) { stuckT = setTimeout(stuckTick, 4000); return; }
+  stuck.lv = Math.min(3, stuck.lv + 1);
+  const mk = window.b1.mek, ic = mk?.isOpen?.() && mk._t.cur(), st = ic && mk._t.curStep();
+  if (st) {
+    // İnceleme açık: nasıl yapılacağını söyler; 2. kademede etkileşim bölgesi hafifçe belirir
+    const txt = stuck.lv === 1 ? `${st.label}. ${mk._t.why(st)}` : stuck.lv === 2 ? 'Hafifçe işaretlediğim yere bak.' : `${st.label}: işaretli yerde dene. ${mk._t.why(st)}`;
+    if (stuck.lv >= 2 && !ic.root.querySelector('.ix-aid')) ic.inner.insertAdjacentHTML('beforeend', `<span class="ix-aid" style="${mk._t.box(mk._t.zoneOf(st))}"></span>`);
+    mk.bark(1, txt);
+  } else {
+    const x = mainGoal(); if (!x) return;
+    const who = WHO_AT[x.where] ?? 0, here = x.obj && page === 'b1scene' && E().area === x.area;
+    let txt;
+    if (stuck.lv === 1) txt = x.dir;
+    else if (stuck.lv === 2) { txt = `Bak: ${x.loc}.${here ? ' Bölgeyi hafifçe işaretledim.' : ''}`; if (here) { hintAt = { target: hostOf(x.area, x.obj), lv: 2 }; refreshHud(); } }
+    else {
+      txt = x.full || x.t;
+      if (here) { hintAt = { target: hostOf(x.area, x.obj), lv: 3 }; refreshHud(); }
+      const g = $('#b1-top .b1-go'); if (g) { g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse'); }
+    }
+    window.b1.mek?.bark(who, txt);
+  }
+  if (stuck.lv < 3) stuckT = setTimeout(stuckTick, stuckMs());
+}
+// Dokunuş: kademeyi sıfırlamaz, yalnız sıradakini erteler. İlerleme varsa sıfırlanır.
+['pointerdown', 'keydown'].forEach((k) => window.addEventListener(k, () => setTimeout(() => stuckReset(true), 0), true));
 
 // ---------------------------------------------------------------------------
 // 7) OLAY YERİ: üç mekân, yakın inceleme, delil toplama, tarama, ipucu
 // ---------------------------------------------------------------------------
 function areaOpen(k) { const a = AREAS[k]; return E().started && (!a.need || cond(a.need)); }
-function visible(o) { return !o.needs || cond(o.needs); }
-let objListOpen = false, sel = null, zoom = 1, panX = 0, panY = 0, miss = [], lockUntil = 0, hintAt = {}, scanUntil = 0, taskOpen = !matchMedia('(max-width:700px)').matches;
+function visible(o) { return !o.in && (!o.needs || cond(o.needs)); }
+// v4: kapsayıcının içindeki delil (o.in) kendi düğmesini almaz; görseli sahnede durur (gizli olanlar hariç).
+function drawn(o) { return o.in ? !o.hide : visible(o); }
+const X = D.X, ZH = window.B1_ZIHIN;
+function depoLocked() { return !!X.kilit && ZH.stepOf(E(), 'kilit') >= 0; }
+function xPending(o) { const x = X[o.id]; return !!x && !ZH.objDone(E(), o.id) && (needsWork(o.id) || REQ_FLAGS.includes(o.sets)); }
+// Zincirde (kurban → cüzdan → fotoğraf) henüz alınmamış delil ya da zorunlu gözlem var mı
+function needsWork(id) { const e = E(), x = X[id]; if (!x) return false; if (ZH.stepOf(e, id) >= 0 && x.steps.some((st) => !st.opt && (st.ev || st.obs))) return true; return x.steps.some((st) => st.chain && X[st.chain] && needsWork(st.chain)); }
+let objListOpen = false, sel = null, zoom = 1, panX = 0, panY = 0, miss = [], lockUntil = 0, hintAt = {}, scanUntil = 0, taskOpen = false;
 function sceneView() {
   const e = E(), A1 = AREAS[e.area], bg = art(A1.img);
-  const evs = A1.objects.filter((o) => o.ev);
-  const st = currentStage();
-  return `<div class="e1-scene b1-scene ${bg ? 'has-art' : 'no-art'} light-${A1.light} b1-area-${e.area}" id="e1-scene">
+  return `<div class="e1-scene b1-scene ${bg ? 'has-art' : 'no-art'} light-${A1.light} b1-area-${e.area}${e.area === 'depo' && depoLocked() ? ' b1-locked' : ''}" id="e1-scene">
     ${A1.light === 'rain' ? '<div class="b1-rain b1-rain-out"></div>' : ''}
     <div class="b1-stage" id="b1-stage"><div class="e1-world" id="e1-world" style="transform:translate(${panX}px,${panY}px) scale(${zoom})">
       ${bg ? `<img class="e1-bg" src="${bg}" alt="${esc(A1.name)}" draggable="false">` : `<div class="b1-noart"><div class="b1-noart-shapes"></div><div class="b1-noart-label"><b>Sahne görseli bekleniyor</b><small>${ART}${esc(ASSET[A1.img]?.dosya || A1.img + '.webp')}</small></div></div>`}
       ${A1.light === 'rain' ? '<div class="b1-rain"></div><div class="b1-rain far"></div>' : '<div class="e1-ambient"></div>'}
-      ${A1.objects.filter(visible).map((o) => {
+      ${A1.objects.filter(drawn).map((o) => {
         const sp = layerArt(o);
         return sp && !(o.ev && has(o.ev)) ? `<img class="b1-sprite" src="${sp}" alt="" draggable="false" style="left:${o.box[0]}%;top:${o.box[1]}%;width:${o.box[2]}%;height:${o.box[3]}%">` : '';
       }).join('')}
       ${A1.objects.filter((o) => visible(o) && !(o.ev && has(o.ev))).sort((a, b) => (a.ev ? 1 : 0) - (b.ev ? 1 : 0) || b.box[2] * b.box[3] - a.box[2] * a.box[3]).map((o) => {
-        const done = o.ev ? has(o.ev) : e.seen.includes(o.id);
-        const hint = (hintAt.target === o.id && hintAt.lv >= 2) || (scanUntil > Date.now() && o.ev && !has(o.ev));
+        const done = X[o.id] ? ZH.objDone(e, o.id) : o.ev ? has(o.ev) : e.seen.includes(o.id);
+        const hint = (hintAt.target === o.id && hintAt.lv >= 3) || (scanUntil > Date.now() && o.ev && !has(o.ev));
         const noimg = bg && ASSET['nesne_' + o.id] && !layerArt(o);
         return `<button class="e1-obj${noimg ? ' b1-noimg' : ''}${sel === o.id ? ' sel' : ''}${done ? ' done' : ''}${hint ? ' hint' : ''}${o.ev ? ' b1-evobj' : ''}" style="left:${o.box[0] + o.box[2] / 2}%;top:${o.box[1] + o.box[3] / 2}%;width:${o.box[2]}%;height:${o.box[3]}%" data-obj="${o.id}" aria-label="${esc(objName(o))}"><span>${esc(objName(o))}</span></button>`;
       }).join('')}
-    </div></div>
-    <div class="e1-scene-title"><small>BEYOĞLU · BÖLÜM 01</small><b>${esc(A1.name)}</b>${perfBar()}</div>
-    <div class="e1-tasks${taskOpen ? '' : ' closed'}">
-      <button class="e1-tasks-head" onclick="b1.toggleTasks()" aria-expanded="${taskOpen}">Görevler · ${esc(st.name)} <span>${e.newsN ? `<b class="b1-newsn">${e.newsN > 9 ? '9+' : e.newsN} yeni</b> ` : ''}%${progress()}</span></button>
-      ${!taskOpen ? `<p class="b1-next1">${esc(nextSteps(1)[0]?.t || '')}</p>` : ''}
-      ${taskOpen ? `<ol class="b1-steps">${nextSteps(3).map((x) => stepHtml(x)).join('')}</ol>
-      <details class="b1-stagelist"><summary>Aşama: ${esc(st.name)} · ${st.items.filter((t) => t.done).length}/${st.items.length}</summary><ul>${st.items.map((t) => `<li class="${t.done ? 'done' : ''}">${esc(t.name)}</li>`).join('')}</ul></details>
-      <div class="e1-findlist"><small>Bu mekândaki deliller ${evs.filter((o) => has(o.ev)).length}/${evs.length}</small>${evs.map((o) => `<span class="${has(o.ev) ? 'ok' : ''}">${has(o.ev) ? esc(EV[o.ev].name) : '?'}</span>`).join('')}</div>
-      <details class="b1-objlist"${objListOpen ? ' open' : ''} ontoggle="b1.objList(this.open)"><summary>Nesne listesi (erişilebilir seçim)</summary>${A1.objects.filter(visible).map((o) => `<button onclick="b1.pick('${o.id}')" class="${(o.ev ? has(o.ev) : e.seen.includes(o.id)) ? 'done' : ''}">${esc(objName(o))}${o.ev && has(o.ev) ? ' · toplandı' : ''}</button>`).join('')}</details>
-      <div class="e1-scenes">${Object.keys(AREAS).map((k) => `<button ${areaOpen(k) ? '' : 'disabled'} class="${e.area === k ? 'active' : ''}" onclick="b1.toArea('${k}')">${esc(AREAS[k].short)}${areaOpen(k) ? '' : ' · kilitli'}</button>`).join('')}</div>` : ''}
-    </div>
-    <nav class="e1-quick" aria-label="Hızlı erişim">
-      ${[['center', 'Merkez'], ['tablet', 'Tablet'], ['lab', 'Laboratuvar'], ['digital', 'Bilişim'], ['suspects', 'Görüşmeler'], ['archive', 'Arşiv'], ['b1board', 'Pano']].map(([p, t]) => `<button onclick="go('${p}')">${t}${(p === 'lab' && labReady()) || (p === 'digital' && jobReady()) ? '<i class="e1-dot"></i>' : ''}</button>`).join('')}
-      <button onclick="b1.hint()">İpucu</button>
-      ${GA.sum('scan') ? `<button onclick="b1.scan()" ${(e.scans[e.area] || 0) >= GA.sum('scan') ? 'disabled' : ''}>Alan taraması ${GA.sum('scan') - (e.scans[e.area] || 0)}</button>` : ''}
-    </nav>
-    <div class="e1-zoom"><button onclick="b1.zoomBy(1.25)" aria-label="Yakınlaştır">+</button><button onclick="b1.zoomBy(0.8)" aria-label="Uzaklaştır">−</button><button onclick="b1.zoomReset()">Ortala</button></div>
-    <div class="e1-evbar" id="e1-evbar">${e.ev.length ? e.ev.map((k) => `<button onclick="b1.evInfo('${k}')" title="${esc(EV[k].name)}">${evThumb(k)}</button>`).join('') : '<small>Toplanan deliller burada görünecek.</small>'}</div>
+      ${hintAt.lv === 2 ? (() => { const o = A1.objects.find((x) => x.id === hintAt.target); if (!o) return ''; const r = Math.max(o.box[2], o.box[3]) * 1.6 + 14, cx = o.box[0] + o.box[2] / 2 + (o.box[1] % 7) - 3, cy = o.box[1] + o.box[3] / 2 + (o.box[0] % 5) - 2; return `<div class="b1-hintzone" style="left:${cx}%;top:${cy}%;width:${r}%;height:${r * 1.3}%"></div>`; })() : ''}
+    </div><button class="b1-pan l" aria-label="Sahneyi sola kaydır" onclick="b1.panStep(1)">‹</button><button class="b1-pan r" aria-label="Sahneyi sağa kaydır" onclick="b1.panStep(-1)">›</button></div>
+    ${topStrip()}
+    ${bottomBar()}
     <div id="e1-closeup"></div>
   </div>`;
 }
+// ---------------------------------------------------------------------------
+// 7b) V4.1 SORUŞTURMA ARAYÜZÜ: üstte tek satır (mekân · hedef · iki ölçü), altta tek sıra
+// (Çanta · Zihin · Dosya · İpucu). Dünya ekranın geri kalanını kaplar. Yönetim (mağaza, ofis,
+// kariyer) yalnız Merkez’de; soruşturma sayfalarında v26 menüsü gizlenir.
+// ---------------------------------------------------------------------------
+const PLAY = ['b1scene', 'lab', 'digital', 'suspects', 'interview', 'archive', 'evidence', 'b1board', 'b1final'];
+const isPlay = () => !!s?.b1 && active() && E().started && PLAY.includes(page);
+const HELP_TXT = { caylak: 'Oklar ve hareket öğreticileri; takılınca yön gösterilir.', arastirmaci: 'Hareket öğreticileri; ipucu yalnız istersen.', uzman: 'Öğretici ve ok yok; görev düğmesi yalnız mekâna götürür.' };
+// Tek temel hedef: ilk zorunlu, beklemeyen adım (yoksa bekleyen; o da yoksa herhangi biri)
+function mainGoal() { const S = plan(); return S.find((x) => !x.opt && !x.wait) || S.find((x) => !x.opt) || S[0] || null; }
+function btnLabel(x) { return x.area && x.hereBtn && page === 'b1scene' && E().area === x.area ? x.hereBtn : x.btn; }
+function topStrip() {
+  const e = E(), x = mainGoal(), here = page === 'b1scene' ? AREAS[e.area].short : ({ lab: 'Laboratuvar', digital: 'Bilişim', suspects: 'Görüşmeler', interview: 'Görüşmeler', archive: 'Arşiv', evidence: 'Deliller', b1board: 'Pano', b1final: 'Son sorgu', tablet: 'Tablet' })[page] || '';
+  // Zaten hedef ekrandaysan “oraya git” düğmesi gösterilmez (işlevsiz düğme olmasın); Uzman o mekândaysa da gösterilmez
+  // V4.2: hedef mekândaysan düğme “X’e git” demez; doğrudan yapılacak işi söyler (Çaylak/Araştırmacı)
+  const lbl = x ? btnLabel(x) : '';
+  const goBtn = x && x.act !== `go('${page}')` && !(x.area && page === 'b1scene' && e.area === x.area && GA.help() === 'uzman') ? `<button class="b1-go" onclick="b1.run(${esc(JSON.stringify(x.act))})" aria-label="${esc(lbl)}">${esc(lbl)}</button>` : '';
+  return `<div id="b1-top" class="b1-top"><button class="b1-loc" onclick="b1.places()" aria-label="Mekân değiştir">${esc(here)} ▾</button>
+    <div class="b1-goal"><button class="b1-goal-t" onclick="b1.dosya('gorevler')"><small>HEDEF</small><span>${esc(x ? x.t : 'Dosya kapandı.')}</span></button>${goBtn}</div>
+    <div class="b1-metrics"><span class="b1-metric" data-m="dava" title="Dava ilerlemesi: tamamlanan görevler">Dava %${progress()}</span><span class="b1-metric" data-m="dogruluk" title="Çıkarım doğruluğu: doğru çıkarımlar artırır, yanlışlar azaltır. Dava ilerlemesinden ayrıdır.">Doğruluk %${e.perf}</span></div></div>`;
+}
+function bottomBar() {
+  const e = E(), n = e.newsN || 0, ready = labReady() || jobReady();
+  const badge = (t, cls = '') => t ? `<i class="b1-badge ${cls}">${t}</i>` : '';
+  return `<nav id="b1-bar" class="b1-bar" aria-label="Soruşturma">
+    <button data-bar="canta" onclick="b1.canta()">Çanta${badge(e.ev.length)}</button>
+    <button data-bar="zihin" onclick="b1.zihin.open()">Zihin${window.b1?.zihin?.badge?.() || ''}</button>
+    <button data-bar="dosya" onclick="b1.dosya()">Dosya${badge(n ? (n > 9 ? '9+' : n) : ready ? '!' : '', 'new')}</button>
+    <button data-bar="ipucu" onclick="b1.hint()">İpucu</button></nav>`;
+}
+// Çekmece (Çanta / Dosya / Mekânlar): sahnenin üstünde, kapatınca kaldığın yere dönersin
+function drawer(title, body, cls = '') {
+  let el = document.getElementById('b1-drawer');
+  if (!el) { el = document.createElement('div'); el.id = 'b1-drawer'; document.body.append(el); el.addEventListener('click', (ev) => { if (ev.target === el || ev.target.closest('[data-close]')) closeDrawer(); }); }
+  el.className = 'b1-drawer ' + cls;
+  el.innerHTML = `<div class="b1-dr-in" role="dialog" aria-label="${esc(title)}"><header><b>${esc(title)}</b><button class="e1-x" data-close="1" aria-label="Kapat">×</button></header><div class="b1-dr-body">${body}</div></div>`;
+  requestAnimationFrame(() => el.classList.add('on'));
+}
+// Uzmanlık ek araştırması düğmesi (mekân ya da iş için). Yalnız o uzmanlıkta ve gözlem henüz yokken görünür.
+function spxBtn(where, cls = '') {
+  const f = Object.entries(D.SPX).find(([fx, x]) => where(x) && GA.sum(fx) && !E().obs.includes(x.obs));
+  return f ? `<button class="${cls} b1-spx" onclick="b1.closeDrawer();b1.mek.extra('${f[0]}')"><b>${esc(f[1].label)}</b><small>uzmanlık · ek gözlem</small></button>` : '';
+}
+function closeDrawer() { const el = document.getElementById('b1-drawer'); if (el) el.remove(); }
+function canta() {
+  const e = E(), a = e.area, n = ZH.areaCount(e, a), scanN = GA.sum('scan') - (e.scans[a] || 0);
+  const tools = [['Büyüteç', 'İncelemede bir yüzeyi yakından tarar.'], ['UV lambası', 'İncelemede gözle görülmeyen izleri gösterir.']];
+  drawer('Çanta', `<section><h4>Araçlar</h4><div class="b1-tools">${tools.map(([t, d]) => `<div class="b1-tool"><b>${t}</b><small>${d}</small></div>`).join('')}
+      ${GA.sum('scan') && page === 'b1scene' ? `<button class="b1-tool" onclick="b1.closeDrawer();b1.scan()" ${scanN <= 0 ? 'disabled' : ''}><b>Alan taraması</b><small>Bu mekânda ${Math.max(0, scanN)} hak</small></button>` : ''}
+      ${page === 'b1scene' ? spxBtn((x) => x.area === a, 'b1-tool') : ''}</div></section>
+    <section><h4>${esc(AREAS[a].name)}</h4><p class="b1-counts"><span>Deliller ${n.ev[0]}/${n.ev[1]}</span><span>Gözlemler ${n.obs[0]}/${n.obs[1]}</span></p></section>
+    <section><h4>Deliller (${e.ev.length})</h4><div class="b1-dr-ev">${e.ev.length ? e.ev.map((k) => `<button onclick="b1.closeDrawer();b1.evInfo('${k}')" title="${esc(EV[k].name)}">${evThumb(k)}<small>${esc(EV[k].name)}</small></button>`).join('') : '<p><small>Topladığın deliller burada.</small></p>'}</div>
+      <div class="e1-actions"><button onclick="b1.closeDrawer();go('evidence')">Delil envanteri</button></div></section>
+    ${page === 'b1scene' ? `<details class="b1-objlist"><summary>Nesne listesi (erişilebilir seçim)</summary>${AREAS[a].objects.filter(visible).map((o) => `<button onclick="b1.closeDrawer();b1.pick('${o.id}')">${esc(objName(o))}</button>`).join('')}</details>` : ''}`, 'canta');
+}
+function dosya(tab) {
+  seenNews();
+  const e = E(), S = plan(), x = mainGoal(), opt = S.filter((y) => y.opt && y !== x), st = currentStage();
+  const news = (e.news || []).filter((m) => !m.k || newsLive(m.k)).slice(0, 5);
+  const rooms = [['center', 'Merkez'], ['lab', 'Laboratuvar'], ['digital', 'Bilişim'], ['suspects', 'Görüşmeler'], ['archive', 'Arşiv'], ['b1board', 'Gerçeklik Panosu'], ['tablet', 'Tablet']];
+  drawer('Dosya', `<section><h4>Şimdi</h4><ol class="b1-steps">${x ? stepHtml(x) : '<li>Dosya kapandı.</li>'}</ol>
+      ${opt.length ? `<h4>İsteğe bağlı</h4><ol class="b1-steps opt">${opt.map((y) => stepHtml(y)).join('')}</ol>` : ''}
+      <details class="b1-stagelist"><summary>Aşama: ${esc(st.name)} · ${st.items.filter((t) => t.done).length}/${st.items.length}</summary><ul>${st.items.map((t) => `<li class="${t.done ? 'done' : ''}">${esc(t.name)}</li>`).join('')}</ul></details>
+      ${news.length ? `<h4>Yenilikler</h4><ul class="b1-news">${news.map((m) => `<li>${esc(m.t)}</li>`).join('')}</ul>` : ''}</section>
+    <section><h4>Ekip ve odalar</h4><div class="b1-rooms">${rooms.map(([p, t]) => `<button onclick="b1.closeDrawer();go('${p}')">${t}${(p === 'lab' && labReady()) || (p === 'digital' && jobReady()) ? '<i class="e1-dot"></i>' : ''}</button>`).join('')}</div></section>
+    <section><h4>Yardım seviyesi</h4><div class="b1-help">${['caylak', 'arastirmaci', 'uzman'].map((k) => `<button class="${GA.help() === k ? 'on' : ''}" onclick="b1.setHelp('${k}')" aria-pressed="${GA.help() === k}"><b>${GA.HELP_NAMES[k]}</b><small>${HELP_TXT[k]}</small></button>`).join('')}</div>
+      <p><small>Yardım seviyesi puanı ve ödülü değiştirmez; uzmanlığından bağımsızdır.</small></p></section>`, 'dosya');
+}
+function places() {
+  const e = E();
+  drawer('Mekânlar', `<div class="b1-rooms">${Object.keys(AREAS).map((k) => `<button ${areaOpen(k) ? '' : 'disabled'} class="${page === 'b1scene' && e.area === k ? 'on' : ''}" onclick="b1.closeDrawer();b1.toArea('${k}')">${esc(AREAS[k].name)}${areaOpen(k) ? '' : ' · kilitli'}</button>`).join('')}
+    <button onclick="b1.closeDrawer();go('center')">Merkez</button></div>`, 'yer');
+}
+// Artık geçerli olmayan bildirim listeden düşer (başlatılmış analiz için "başlatılabilir" gibi)
+function newsLive(k) {
+  const e = E(), [t, v] = k.split(':');
+  if (t === 'lab') return !e.lab[v];
+  if (t === 'labok') return !e.lab[v]?.read;
+  if (t === 'job') return !e.jobs[v];
+  if (t === 'jobok') return !e.jobs[v]?.read;
+  if (t === 'puz') return !e.puz[v];
+  if (k === 'pano') return !e.solved;
+  if (t === 'alan') return !e.areas.includes(v);
+  return true;
+}
+
 // Sahne katmanı: önce nesne_<id>; delil için yoksa delilin yakın çekim görseli (ayrı sahne katmanı üretmek isteğe bağlı).
 function layerArt(o) { return art('nesne_' + o.id) || (o.ev ? art('delil_' + o.ev) : null); }
 function objName(o) { return o.ev ? (has(o.ev) || E().seen.includes(o.id) ? EV[o.ev].name : 'Dikkat çeken bir şey') : o.name; }
@@ -395,7 +608,7 @@ function bindScene() {
   let drag = null;
   // Sürükleme nesnelerin üstünden de başlayabilir (telefonda sahnenin çoğu nesneyle kaplı); sürüklemeden sonra gelen tıklama yok sayılır.
   let dragged = 0;
-  sc.addEventListener('pointerdown', (ev) => { if (ev.target.closest('#e1-closeup,.e1-tasks,.e1-evbar,.e1-quick,.e1-zoom') || (ev.target.closest('button') && !ev.target.closest('.e1-obj'))) return; drag = { x: ev.clientX, y: ev.clientY, px: panX, py: panY, moved: false }; });
+  sc.addEventListener('pointerdown', (ev) => { if (ev.target.closest('#e1-closeup,#b1-top,#b1-bar') || (ev.target.closest('button') && !ev.target.closest('.e1-obj'))) return; drag = { x: ev.clientX, y: ev.clientY, px: panX, py: panY, moved: false }; });
   sc.addEventListener('pointermove', (ev) => {
     if (!drag) return;
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
@@ -404,8 +617,10 @@ function bindScene() {
   });
   sc.addEventListener('pointerup', (ev) => { if (drag && drag.moved) dragged = Date.now(); else if (drag && ev.target.closest('.e1-world') && !ev.target.closest('.e1-obj')) misClick(); drag = null; });
   sc.addEventListener('pointercancel', () => { drag = null; });
+  sc.addEventListener('dblclick', (ev) => { if (ev.target.closest('#b1-top,#b1-bar,#e1-closeup')) return; if (zoom > 1.05) zoomReset(); else zoomBy(1.8); });
   sc.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0 ? 1.1 : 0.9); }, { passive: false });
   sc.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); if (Date.now() - dragged < 300) return; pickObj(b.dataset.obj); }));
+  requestAnimationFrame(panEdges);
 }
 // Kaydırma sınırı: dünya sahneden genişse (telefonda dikey) yakınlaştırmadan da yatay kaydırılabilir.
 function setPan(x, y) {
@@ -413,6 +628,7 @@ function setPan(x, y) {
   if (!sc || !w) { panX = panY = 0; return; }
   const mx = Math.max(0, (w.offsetWidth * zoom - sc.clientWidth) / 2), my = Math.max(0, (w.offsetHeight * zoom - sc.clientHeight) / 2);
   panX = Math.max(-mx, Math.min(mx, x)); panY = Math.max(-my, Math.min(my, y));
+  panEdges();
 }
 // Nesneyi görüş alanının ortasına getirir (ipucu, “Göster”, nesne listesi)
 function panTo(id) {
@@ -423,6 +639,18 @@ function panTo(id) {
   w.style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`;
 }
 function zoomBy(k) { zoom = Math.max(1, Math.min(2.4, zoom * k)); setPan(panX, panY); const w = $('#e1-world'); if (w) w.style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`; }
+// V4.2: sürüklemenin dokunma karşılığı: ‹ › düğmeleri sahneyi görüş genişliğinin yarısı kadar kaydırır
+function panStep(d) {
+  const sc = $('#b1-stage'), w = $('#e1-world'); if (!sc || !w) return;
+  setPan(panX + d * sc.clientWidth * 0.55, panY);
+  w.classList.add('glide'); w.style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`;
+  setTimeout(() => w.classList.remove('glide'), 400); panEdges();
+}
+function panEdges() {
+  const sc = $('#b1-stage'), w = $('#e1-world'); if (!sc || !w) return;
+  const mx = Math.max(0, (w.offsetWidth * zoom - sc.clientWidth) / 2);
+  sc.classList.toggle('can-l', panX < mx - 2); sc.classList.toggle('can-r', panX > -mx + 2);
+}
 function zoomReset() { zoom = 1; panX = panY = 0; zoomBy(1); }
 function misClick() {
   const now = Date.now();
@@ -430,14 +658,16 @@ function misClick() {
   const L = GA.lock();
   if (miss.length >= L.at) { lockUntil = now + L.ms; miss = []; toast('Dikkatini topla. Rastgele dokunmak yerine ortamı incele.', 'warn'); }
 }
-function pickObj(id) {
-  if (Date.now() < lockUntil) { toast('Birkaç saniye bekle ve ortama yeniden bak.', 'warn'); return; }
+function pickObj(id, force) {
+  if (!force && Date.now() < lockUntil) { toast('Birkaç saniye bekle ve ortama yeniden bak.', 'warn'); return; }
   const e = E(), o = AREAS[e.area].objects.find((x) => x.id === id);
   if (!o || !visible(o)) return;
   sel = id;
   if (hintAt.target === id) hintAt = {};
   const first = !e.seen.includes(id);
   if (first) { e.seen.push(id); xp(2, 'Gözlem', 1); }
+  if (depoLocked() && e.area === 'depo' && window.b1.mek?.inspect) { window.b1.mek.inspect('kilit'); return; }
+  if (X[o.id] && window.b1.mek?.inspect) { persist(); document.querySelectorAll('.e1-obj').forEach((b) => b.classList.toggle('sel', b.dataset.obj === id)); const tg = ZH.resume(e, id); window.b1.mek.inspect(tg, tg !== id); return; }
   if (o.sets && !flag(o.sets)) { setFlag(o.sets); if (o.sets === 'yatak' || o.sets === 'kutu') setTimeout(() => toast('Yakından bakınca yeni bir şey fark ettin.'), 300); }
   if (o.meet) meet(o.meet);
   persist();
@@ -493,6 +723,17 @@ function verifyVictim() {
   refreshHud(); stageToast();
   setTimeout(() => toast('Paltonun cebinde, düğmesinde ve basamağın kenarında incelenecek yeni ayrıntılar var.'), 600);
 }
+// Çantaya ekleme (diyalogsuz): inceleme katmanı kullanır. Zaten varsa false.
+function collectSilent(k) {
+  const e = E();
+  if (has(k)) return false;
+  e.ev.push(k);
+  if (!e.details.includes(k)) e.details.push(k);
+  xp(10, 'Gözlem', 2); gain('ev:' + k, 2); logEvent(`Delil toplandı: ${EV[k].name}.`);
+  if (k === 'kimlik') setFlag('sirket');
+  persist(); GA.audio.sfx('yeni_delil');
+  return true;
+}
 function collect(k) {
   const e = E();
   if (has(k)) { toast('Bu delil zaten çantanda.'); return; }
@@ -504,13 +745,13 @@ function collect(k) {
   flyToBar();
   GA.audio.sfx('yeni_delil');
   toast(`${EV[k].name} delil çantasına eklendi`);
-  if (DLG[k]) say(DLG[k]);
+  if (DLG[k]) { if (window.b1.mek?.barkSeq) window.b1.mek.barkSeq(DLG[k]); else say(DLG[k]); }
   reopen();
   setTimeout(refreshHud, 650);
   stageToast();
 }
 function flyToBar() {
-  const from = $('#e1-close-art'), to = $('#e1-evbar');
+  const from = $('#e1-close-art'), to = $('#b1-bar [data-bar=canta]');
   if (!from || !to) return;
   const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(), c = from.cloneNode(true);
   c.className = 'e1-fly';
@@ -540,12 +781,15 @@ function toArea(k, force) {
   if (first && k === 'avlu') meet('mkeskin');
   persist();
   go('b1scene');
+  // v4: depo kapısı kilitliyse önce anahtar kullanılır (konuşma kapı açılınca gelir)
+  if (depoLocked() && k === 'depo') { setTimeout(() => window.b1.mek?.inspect('kilit'), 350); return; }
   if (first || force) {
     const lines = DLG[AREAS[k].dlg];
     if (first && lines) setTimeout(() => say(lines, k === 'depo' ? { choices: [['Eşyalarına dikkatle dokunacağım.', () => say(DLG.depo_secim)], ['Hemen aramaya başlayalım.', () => {}]] } : {}), 450);
   }
 }
 function evInfo(k) {
+  if (X['ev:' + k] && window.b1.mek?.inspect) { window.b1.mek.inspect('ev:' + k); return; }
   const d = item(k), box = $('#e1-closeup');
   if (!box) return;
   box.innerHTML = `<div class="e1-close"><button class="e1-x" onclick="b1.closeCloseup()" aria-label="Kapat">×</button><div class="tag">DELİL</div><h3>${esc(d.name)}</h3>
@@ -584,13 +828,15 @@ function hint() {
   const lv = hintSt.k === x.k ? Math.min(3, hintSt.lv + 1) : 1;
   hintSt = { k: x.k, lv };
   e.hints++; persist();
-  if (lv === 1) { say([[0, `İpucu 1/3 · ${x.dir} Bir daha istersen nereye bakacağını söylerim.`, 'dusunme']]); return; }
+  // V4.2: ilk iki kademe oyunu durdurmayan kısa satır; o işin ekip üyesi söyler. 3. kademe “Beni oraya götür” seçeneği sunar.
+  const who = WHO_AT[x.where] ?? 0, bark = (t) => (window.b1.mek?.bark ? window.b1.mek.bark(who, t) : say([[who, t, 'dusunme']]));
+  if (lv === 1) { bark(`İpucu 1/3 · ${x.dir} Bir daha istersen nereye bakacağını söylerim.`); return; }
   if (lv === 2) {
-    if (x.obj && page === 'b1scene' && e.area === x.area) { hintAt = { target: x.obj, lv: 2 }; if (matchMedia('(max-width:1000px)').matches) taskOpen = false; refreshHud(); panTo(x.obj); }
-    say([[0, `İpucu 2/3 · Bak: ${x.loc}.${x.obj && (page !== 'b1scene' || e.area !== x.area) ? ' Oraya gidince bölgeyi işaretleyeceğim.' : x.obj ? ' Bölgeyi işaretledim.' : ''}`, 'dusunme']]);
+    if (x.obj && page === 'b1scene' && e.area === x.area) { hintAt = { target: hostOf(x.area, x.obj), lv: 2 }; if (matchMedia('(max-width:1000px)').matches) taskOpen = false; refreshHud(); }
+    bark(`İpucu 2/3 · Bak: ${x.loc}.${x.obj && page === 'b1scene' && e.area === x.area ? ' Bölgeyi hafifçe işaretledim.' : ''}`);
     return;
   }
-  say([[0, `İpucu 3/3 · ${x.t}`, 'ciddi']], { choices: [['Beni oraya götür', () => run(x.act)], ['Kendim yapacağım', () => {}]] });
+  say([[who, `İpucu 3/3 · ${x.full || x.t}`, 'ciddi']], { choices: [['Beni oraya götür', () => { markNext = true; run(x.act); }], ['Kendim yapacağım', () => {}]] });
 }
 
 // ---------------------------------------------------------------------------
@@ -623,7 +869,7 @@ function labView() {
     }).join('')}
     <article class="e1-labcard${p2open && !e.puz.p2 ? ' ready' : ''}"><small>BULMACA 2 · MİKROSKOP</small><h3>Kumaş eşleştirme</h3>${e.puz.p2 ? '<p class="e1-okline">Eşleşti: Murat Keskin’in iş önlüğü</p><button onclick="b1.puzzle(\'p2\')">Karşılaştırmayı aç</button>' : p2open ? '<button class="e1-primary" onclick="b1.puzzle(\'p2\')">Örnekleri karşılaştır</button>' : '<small>Kumaş analizi tamamlanınca açılır.</small>'}</article></div>
     <p><small>Kriminal kredi: ${s.credit} · Hızlandırma isteğe bağlıdır; beklemek ücretsiz.</small></p>
-    <div class="e1-actions">${btn('Olay yerine dön', 'b1scene')}${btn('Tablet', 'tablet')}${btn('Merkez', 'center')}</div></section>`;
+    </section>`;
 }
 function labStart(k) {
   const e = E(), L = LAB[k];
@@ -664,11 +910,11 @@ function digitalView() {
       let body;
       if (!j) body = ready ? `<button class="e1-primary" onclick="b1.jobStart('${k}')">İncelemeyi başlat · ${jobSec(k)} sn</button>` : `<small>${esc(J.needText)}</small>`;
       else if (left > 0) body = timerHtml('job', k, j);
-      else if (!j.read) body = `<button class="e1-primary" onclick="b1.jobRead('${k}')">Sonucu incele</button>`;
-      else body = `<p>${esc(J.short)}</p><button onclick="b1.replay('job','${k}')">Atlas’ı yeniden dinle</button>`;
+      else if (!j.read) body = `<button class="e1-primary" onclick="b1.jobRead('${k}')">${k === 'D1' ? 'Kamera kaydını tara' : 'Sonucu incele'}</button>`;
+      else body = `<p>${esc(J.short)}</p><button onclick="b1.replay('job','${k}')">Atlas’ı yeniden dinle</button>${spxBtn((x) => x.job === k)}`;
       return `<article class="e1-labcard${j && left === 0 && !j.read ? ' ready' : ''}"><small>${J.kind === 'digital' ? 'DİJİTAL' : 'MALİ'}</small><h3>${esc(J.name)}</h3>${body}</article>`;
     }).join('')}</div>
-    <div class="e1-actions">${btn('Olay yerine dön', 'b1scene')}${btn('Tablet', 'tablet')}${btn('Merkez', 'center')}</div></section>`;
+    </section>`;
 }
 function jobStart(k) {
   const e = E(), J = JOBS[k];
@@ -679,6 +925,7 @@ function jobStart(k) {
 function jobRead(k) {
   const e = E(), J = JOBS[k];
   if (!e.jobs[k] || tLeft(e.jobs[k]) > 0 || e.jobs[k].read) return;
+  if (k === 'D1' && window.b1.mek?.camera) { window.b1.mek.camera(); return; }
   e.jobs[k].read = true; xp(10, J.skill, 3); logEvent(`${J.name} sonucu okundu.`); persist(); render();
   say(J.result); stageToast();
 }
@@ -711,10 +958,21 @@ function archiveView() {
   const e = E();
   let body;
   if (!has('anahtar')) body = '<p>Rauf: “Eski bir anahtar, eski bir adres… Bulursan getir. Beyoğlu’nun hanlarını hâlâ ezbere bilirim.”</p>';
-  else if (!flag('kira')) body = `<p>Anahtarın karton etiketinde solmuş harfler: “H.H. B-7”.</p><button class="e1-primary" onclick="b1.raufKey()">Anahtarı Rauf’a göster</button>`;
+  else if (!flag('kira')) body = `<p>Anahtarın karton etiketinde solmuş harfler: “H.H. B-7”.</p><p>Rauf: “H.H. ile başlayan üç han bilirim. Hangisinde ‘B-7’ diye bir yer olabilir, sen söyle; ben de o hanın kira defterine bakayım.”</p>
+    <div class="b1-hans">${D.HANS.opts.map(([k, n, t]) => `<button class="b1-han" data-han="${k}" onclick="b1.han('${k}')"><b>${esc(n)}</b><small>${esc(t)}</small></button>`).join('')}</div><p class="e1-msg" id="b1-hanmsg"></p>`;
   else body = `<p class="e1-okline">Hamam Han, bodrum kat, depo B-7. Kirayı her ay elden “N. Aksoy” ödüyor.</p><div class="e1-actions">${areaOpen('depo') ? '<button class="e1-primary" onclick="b1.toArea(\'depo\')">Sami’nin deposuna git</button>' : ''}<button onclick="b1.replay('dlg','rauf_anahtar')">Rauf’u yeniden dinle</button></div>`;
   return `<section class="e1-room b1-room archive"><div class="tag">ARŞİV · RAUF TANER</div><h2>Eski adresler, eski dosyalar</h2>${body}
-    <div class="e1-actions">${btn('Olay yerine dön', 'b1scene')}${btn('Merkez', 'center')}</div></section>${GA.karaArsivHtml()}`;
+    </section>${GA.karaArsivHtml()}`;
+}
+function han(k) {
+  if (!has('anahtar') || flag('kira')) return;
+  const m = $('#b1-hanmsg');
+  if (k !== D.HANS.answer) { lose('han:' + k, 1); if (m) m.textContent = D.HANS.wrong[k]; document.querySelector(`[data-han="${k}"]`)?.classList.add('no'); return; }
+  setFlag('kira'); xp(15, 'Arşiv', 3); gain('kira', 2); GA.rel(4, 2); logEvent('Rauf: Hamam Han B-7; kira defterinde “N. Aksoy”.');
+  const c = E(); if (!c.obs) c.obs = []; if (!c.obs.includes('makbuzYazi')) c.obs.push('makbuzYazi');
+  persist(); meet('nermin');
+  say([[4, 'Hamam Han. Bodrum koridoru B. Kira defterine baktım: B-7 her ay elden ödenmiş, makbuzların altında “N. Aksoy” imzası var. Makbuzların fotoğrafını tablete attım.', 'notr']]);
+  toast('Yeni mekân açıldı: Sami’nin deposu (Hamam Han B-7)', 'stage'); render(); stageToast();
 }
 function raufKey() {
   if (!has('anahtar') || flag('kira')) return;
@@ -743,7 +1001,7 @@ function peopleView() {
     <h3>Tanıklar</h3><div class="e1-susgrid">${['hasan', 'ece'].map(card).join('')}</div>
     <h3>Şüpheliler</h3><div class="e1-susgrid">${['mkeskin', 'nermin', 'emre'].map(card).join('')}</div>
     <div class="e1-diglist b1-mt"><article class="${e.puz.p4 ? 'ok' : ''}"><b>Bulmaca 4 · Çelişen ifadeler</b>${e.puz.p4 ? '<span>Tamamlandı</span><button onclick="b1.puzzle(\'p4\')">Tekrar aç</button>' : p4Missing().length ? lockedRow('p4') : '<button class="e1-primary" onclick="b1.puzzle(\'p4\')">İfadeleri yan yana koy</button>'}</article></div>
-    <div class="e1-actions">${btn('Olay yerine dön', 'b1scene')}${btn('Tablet', 'tablet')}${btn('Merkez', 'center')}</div></section>`;
+    </section>`;
 }
 function interviewView(k) {
   const P = PEOPLE[k], e = E(), q = lastQ && lastQ.k === k ? P.q.find((x) => x.id === lastQ.q) : null;
@@ -751,16 +1009,17 @@ function interviewView(k) {
   return `<section class="e1-interview"><div class="e1-int-suspect">${personArt(k, true)}</div>
     <div class="e1-int-panel"><div class="tag">GÖRÜŞME · ${P.role === 'tanik' ? 'TANIK' : 'ŞÜPHELİ'} · ${esc(P.job.toUpperCase())}</div><h2>${esc(P.name)}, ${P.age}</h2>
     <div class="e1-int-say"><b>${q ? esc(q.t) : 'Not'}</b><p>${q ? '“' + esc(ans) + '”' : esc(P.look) + '.'}</p>
-      ${q && q.claim && !e.contra.includes(q.id) ? '<button class="e1-primary" onclick="b1.showEv()">Bu ifadeye karşı delil göster</button>' : ''}
+      ${q && q.claim && !e.contra.includes(q.id) ? '<button class="e1-primary" onclick="b1.showEv()">Zihin’de sına</button>' : ''}
       ${q && e.contra.includes(q.id) ? '<span class="e1-okline">İfade çürütüldü, kayda geçti</span>' : ''}
       ${q && GA.sum('insight') ? (e.reads.includes(q.id) ? `<p class="ga-insight">${esc(readText(q))}</p>` : `<button onclick="b1.read('${q.id}')">Davranışı oku <small>uzmanlık</small></button>`) : ''}
       ${q ? `<button onclick="b1.reask('${k}','${q.id}')">Yeniden dinle</button>` : ''}</div>
+    ${GA.sum('reask') && P.reask && (e.talk[k] || []).length && !(e.fu || []).includes(k) ? `<p><button onclick="b1.followUp('${k}')">Yeniden sor: tamamlayıcı bir ayrıntı <small>uzmanlık</small></button></p>` : ''}
     ${GA.sum('moneyNote') ? `<p class="ga-insight"><b>Mali profil:</b> ${esc(P.money)}</p>` : ''}
     <div class="e1-qs">${P.q.map((x) => {
       const open = (x.needs || []).every(cond);
       return `<button class="e1-q${asked(k, x.id) ? ' asked' : ''}${e.contra.includes(x.id) ? ' contra' : ''}" ${open ? '' : 'disabled'} onclick="b1.ask('${k}','${x.id}')">${esc(x.t)}${open ? '' : `<small>${esc(condText((x.needs || []).find((c) => !cond(c))))}</small>`}</button>`;
     }).join('')}</div>
-    <div class="e1-actions"><button onclick="b1.talkTo(null)">Listeye dön</button>${btn('Tablet', 'tablet')}${btn('Olay yeri', 'b1scene')}</div></div></section>`;
+    <div class="e1-actions"><button onclick="b1.talkTo(null)">Listeye dön</button></div></div></section>`;
 }
 function talkTo(k, q) { if (k) meet(k); talkWith = k; lastQ = k && q && asked(k, q) ? { k, q } : null; GA.stopVoice(); if (page !== 'suspects') go('suspects'); else render(); }
 function readText(q) {
@@ -769,7 +1028,17 @@ function readText(q) {
   const kinds = [...new Set(q.contra.map((c) => (EV[c] ? 'olay yeri ya da belge delili' : 'analiz bulgusu')))].join(' ya da ');
   return 'Cevap verirken bakışını kaçırdı, cümlesini fazla hızlı bitirdi. Bu bir kanıt değil; ama bu ifade bir delille sınanmalı.' + (GA.sum('insightPlus') ? ` Çürütebilecek kaynak: ${kinds}.` : '');
 }
-function read(qid) { const e = E(); if (!GA.sum('insight') || e.reads.includes(qid)) return; e.reads.push(qid); xp(3, 'Sorgulama', 1); persist(); render(); }
+function read(qid) {
+  const e = E(); if (!GA.sum('insight') || e.reads.includes(qid)) return; e.reads.push(qid); xp(3, 'Sorgulama', 1);
+  // Davranış uzmanlığı: tedirgin iddia Zihin’de “sınanmaya değer” diye işaretlenir (neyle sınanacağını söylemez)
+  if (D.MIND.claims[qid] && !e.contra.includes(qid)) (e.mind.flag ||= {})[qid] = true;
+  persist(); render();
+}
+// Davranış uzmanlığı: kişiye bir kez “yeniden sor” — kısa, tamamlayıcı ayrıntı (cevap değil)
+function followUp(k) {
+  const e = E(), P = PEOPLE[k]; if (!GA.sum('reask') || !P?.reask || (e.fu ||= []).includes(k)) return;
+  e.fu.push(k); xp(3, 'Sorgulama', 1); logEvent(`${P.name}: “${P.reask}”`); persist(); render(); say([[k, P.reask, 'dusunme']]);
+}
 function ask(k, qid) {
   const e = E(), P = PEOPLE[k], q = P.q.find((x) => x.id === qid);
   if (!q || !(q.needs || []).every(cond)) { toast('Bu soruyu sormak için önce ilgili delili ya da bilgiyi bulmalısın.', 'warn'); return; }
@@ -784,6 +1053,7 @@ function ask(k, qid) {
 }
 function reask(k, qid) { const q = PEOPLE[k].q.find((x) => x.id === qid); if (q) say(E().contra.includes(qid) ? q.reveal : q.a); }
 function showEv() {
+  if (window.b1.zihin?.open) { window.b1.zihin.open({ sel: 'q:' + lastQ.q, tab: 'kartlar' }); return; }
   const e = E(), k = lastQ.k, q = PEOPLE[k].q.find((x) => x.id === lastQ.q);
   const first = q.a.find((l) => l[0] === k)[1];
   modal(`<div class="tag">DELİL GÖSTER · ${esc(PEOPLE[k].name)}</div><h2>“${esc(first)}”</h2><p>Bu ifadeyle çelişen delili ya da bulguyu seç.</p>
@@ -814,7 +1084,7 @@ function modal(html, bind, cls) {
   document.body.append(m);
   bind && bind(m);
 }
-function closeModal() { $('#e1-modal')?.remove(); }
+function closeModal() { if ($('#e1-modal')) { $('#e1-modal').remove(); flushSay(); } }
 const phLv = {};
 function hintBtn(key) { return `<button onclick="b1.puzzleHint('${key}')">İpucu</button>`; }
 function puzzleHint(key) {
@@ -828,6 +1098,30 @@ function puzzleHint(key) {
     if (pc) { pc.classList.add('sel'); pc.dispatchEvent(new CustomEvent('b1select')); const c = document.querySelector(`.b1-cell[data-cell="${pc.dataset.p}"]`); c?.classList.add('hl'); setTimeout(() => c?.classList.remove('hl'), 2600); }
   }
 }
+// 3. kademe ipucundan sonra aynı bulmacada 3 yanlış: “Cevabı göster” (−3 gerçeğe yakınlık). Asla kendiliğinden açılmaz.
+const phWrong = {}, REVEALABLE = ['p1', 'p2', 'p3', 'p5'];
+function bumpReveal(key) {
+  const k = String(key).split(':')[0];
+  if (!REVEALABLE.includes(k) || (phLv[k] || 0) < 3) return;
+  phWrong[k] = (phWrong[k] || 0) + 1;
+  const bar = $('#e1-modal .e1-actions');
+  if (phWrong[k] >= 3 && bar && !bar.querySelector('.b1-reveal')) bar.insertAdjacentHTML('beforeend', `<button class="b1-reveal" onclick="b1.reveal('${k}')">Cevabı göster (−3 gerçeğe yakınlık)</button>`);
+}
+function reveal(k) {
+  const e = E(); if (e.puz[k]) return;
+  e.perf = Math.max(0, e.perf - 3); e.revealed = (e.revealed || []).concat(k);
+  const M = D.MONEY, F = D.FABRICS.find((x) => x.match);
+  const ANS = {
+    p1: () => { e.p1.placed = [0, 1, 2, 3, 4, 5]; return `Parçalar yerine oturdu. EMANET SENEDİ · ${D.SENET.body} ${D.SENET.place} · ${D.SENET.sign}`; },
+    p2: () => `Eşleşen örnek: ${F.id} · ${F.who}. Renk, dokuma, dikiş ve toz dördü de tutuyor.`,
+    p3: () => `Kalan ${tl(M.kalan)} TL. Dökümdeki satır: senetten bir gün sonra yatan 42.500 TL.`,
+    p5: () => { e.p5 = D.CHRONO.map((c) => c[0]); return 'Doğru sıra: ' + D.CHRONO.map((c) => c[1].replace(/\.$/, '')).join(' → ') + '.'; },
+  };
+  if (!e.got.includes('puz:' + k)) e.got.push('puz:' + k); // gösterilen cevap gerçeğe yakınlık kazandırmaz
+  const txt = ANS[k](); logEvent(`${PNAME[k]}: cevap gösterildi (−3).`);
+  solved(k, 10, { p1: 'Belge inceleme', p2: 'Adli analiz', p3: 'Mali analiz', p5: 'Dijital araştırma' }[k], 'Cevap gösterildi');
+  closeModal(); say([[0, txt, 'notr'], ...(DLG[k] || [])]); refreshAny();
+}
 function solved(key, x, sk, msg) {
   const e = E();
   if (e.puz[key]) return false;
@@ -838,6 +1132,7 @@ function solved(key, x, sk, msg) {
 function puzzle(key) {
   const miss = puzMissing(key);
   if (miss.length && !E().puz[key]) { lockedModal(PNAME[key], miss); return; }
+  if (key === 'p4' && window.b1.zihin?.open) { window.b1.zihin.open({ tab: 'kartlar' }); return; }
   ({ p1: puzzleDoc, p2: puzzleFabric, p3: puzzleMoney, p4: puzzleContra, p5: puzzleChrono })[key]?.();
 }
 // Kilitli bir şeye basınca: neyin eksik olduğu ve her eksik için doğrudan ilgili göreve giden düğme
@@ -950,9 +1245,11 @@ function puzzleFabric() {
   };
   modal(`<div class="tag">BULMACA 2 · MİKROSKOP · DEFNE SARAN</div><h2>Kumaş eşleştirme</h2>
     <p>Referans parçayı dört örnekle karşılaştır. Renk tek başına yetmez: dokumaya, dikiş ipliğine ve liflerdeki toza bak.</p>
+    ${GA.sum('lensPlus') ? '<p><button class="b1-lensbtn" id="b1-lens" aria-pressed="false">Yakın büyüteç · dokuma ve dikiş</button></p>' : ''}
     <div id="b1-fab" class="b1-fabwrap"></div><p class="e1-msg">${e.puz.p2 ? 'Eşleşme: C · Murat Keskin’in iş önlüğü.' : ''}</p>
     <div class="e1-actions">${e.puz.p2 ? '' : `<button class="e1-primary" id="b1-fabok">Seçili örnek eşleşiyor</button>${hintBtn('p2')}`}</div>`, (root) => {
     draw(root);
+    root.querySelector('#b1-lens')?.addEventListener('click', (ev) => { const on = root.querySelector('#b1-fab').classList.toggle('lens'); ev.currentTarget.setAttribute('aria-pressed', on); });
     root.querySelector('#b1-fabok')?.addEventListener('click', () => {
       const m = root.querySelector('.e1-msg');
       m.classList.remove('hint');
@@ -975,23 +1272,27 @@ function puzzleMoney() {
     <div class="b1-money"><div><h4>Sami’nin emanet defteri · Murat Keskin</h4>${art('delil_defter') ? `<img class="b1-ledger-img" src="${art('delil_defter')}" alt="Emanet defterinin açık sayfaları">` : ''}<table class="e1-log b1-ledger"><tbody>${D.LEDGER.map(([d, t, n, k]) => `<tr class="${note && k === 'out' ? 'b1-mk' : ''}"><td>${d}</td><td>${esc(t)}</td><td class="num">${k === 'note' ? '' : (k === 'out' ? '−' : '') + tl(n)}</td></tr>`).join('')}</tbody></table>
       ${note ? '<p class="ga-insight">Mali uzmanlık: iade satırları vurgulandı.</p>' : ''}
       <p class="b1-senet-mini"><b>Senet (21.01.2026):</b> “bugüne dek elden toplam 42.500 TL emaneten teslim aldım… Geri ödenenler Sami’nin defterindedir.”</p></div>
-    <div><h4>Murat Keskin · hesap dökümü</h4><table class="e1-log b1-bank"><tbody>${D.BANK.map(([d, t, n], i) => `<tr data-r="${i}" tabindex="0" class="${done && i === M.row ? 'ok' : ''}"><td>${d}</td><td>${esc(t)}</td><td class="num">${n > 0 ? '+' : '−'}${tl(Math.abs(n))}</td></tr>`).join('')}</tbody></table>
+    <div><h4>Murat Keskin · hesap dökümü${GA.sum('ledgerSort') ? ' <button class="b1-sortbtn" id="b1-sort" aria-pressed="false">Tutara göre sırala</button>' : ''}</h4><table class="e1-log b1-bank"><tbody>${D.BANK.map(([d, t, n], i) => `<tr data-r="${i}" tabindex="0" class="${done && i === M.row ? 'ok' : ''}"><td>${d}</td><td>${esc(t)}</td><td class="num">${n > 0 ? '+' : '−'}${tl(Math.abs(n))}</td></tr>`).join('')}</tbody></table>
     <p><small>${esc(D.BANK_NOTE)}</small></p>
-    <label class="b1-in">Geri ödenen toplam <input id="b1-iade" inputmode="numeric" placeholder="TL" value="${done ? M.iade : ''}"></label>
     <label class="b1-in">Sami’nin Murat’ta kalan parası <input id="b1-kalan" inputmode="numeric" placeholder="TL" value="${done ? M.kalan : ''}"></label>
     <p><small>Dökümde Sami’nin parasının Murat’ın hesabına girdiği satıra dokun: senetteki tutarla aynı satır.</small></p></div></div>
     <p class="e1-msg"></p><div class="e1-actions">${done ? '' : `<button class="e1-primary" id="b1-mok">Hesabı kontrol et</button>${hintBtn('p3')}`}</div>`, (root) => {
     let row = done ? M.row : null;
     const pickRow = (tr) => { if (done) return; row = +tr.dataset.r; root.querySelectorAll('.b1-bank tr').forEach((x) => x.classList.toggle('pick', x === tr)); };
+    // Finansal uzmanlık: dökümü tutara göre sırala / tarih sırasına döndür (satır kimlikleri aynı kalır)
+    root.querySelector('#b1-sort')?.addEventListener('click', (ev) => {
+      const tb = root.querySelector('.b1-bank tbody'), on = ev.currentTarget.getAttribute('aria-pressed') !== 'true', rows = [...tb.children];
+      rows.sort((x, y) => on ? Math.abs(D.BANK[y.dataset.r][2]) - Math.abs(D.BANK[x.dataset.r][2]) : x.dataset.r - y.dataset.r).forEach((r) => tb.append(r));
+      ev.currentTarget.setAttribute('aria-pressed', on); ev.currentTarget.textContent = on ? 'Tarih sırasına dön' : 'Tutara göre sırala';
+    });
     root.querySelectorAll('.b1-bank tr').forEach((tr) => { tr.onclick = () => pickRow(tr); tr.onkeydown = (k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); pickRow(tr); } }; });
     root.querySelector('#b1-mok')?.addEventListener('click', () => {
       const num = (id) => Number(String(root.querySelector(id).value).replace(/[^\d]/g, ''));
-      const i = num('#b1-iade'), k = num('#b1-kalan'), m = root.querySelector('.e1-msg');
+      const i = M.iade, k = num('#b1-kalan'), m = root.querySelector('.e1-msg');
       m.classList.remove('hint');
-      if (!i || !k || row == null) { m.textContent = 'İki tutarı da yaz ve dökümde bir satır seç.'; return; }
-      if (i !== M.iade) { lose('p3:iade:' + i, 3); m.textContent = `Geri ödenen ${tl(i)} TL değil. Defterdeki üç “kısmi iade” satırını topla.`; return; }
-      if (k !== M.kalan) { lose('p3:kalan:' + k, 3); m.textContent = `İadeler doğru (${tl(M.iade)} TL). Ama kalan ${tl(k)} değil: senetteki toplamdan iadeleri çıkar.`; return; }
-      if (row !== M.row) { lose('p3:satir:' + row, 3); m.textContent = 'Tutarlar doğru. Ama seçtiğin satır senetteki tutarla eşleşmiyor.'; return; }
+      if (!k || row == null) { m.textContent = 'Kalan tutarı yaz ve dökümde bir satır seç.'; return; }
+      if (k !== M.kalan) { lose('p3:kalan:' + k, 1); m.textContent = `Kalan ${tl(k)} değil. Senetteki toplamdan defterdeki “kısmi iade” satırlarının toplamını çıkar.`; return; }
+      if (row !== M.row) { lose('p3:satir:' + row, 1); m.textContent = 'Tutarlar doğru. Ama seçtiğin satır senetteki tutarla eşleşmiyor.'; return; }
       solved('p3', 35, 'Mali analiz', 'Kayıp para bulundu: kalan 30.000 TL');
       m.textContent = `Doğru: ${tl(M.iade)} TL iade edilmiş, ${tl(M.kalan)} TL hâlâ Murat’ta. Senetten bir gün sonra tam 42.500 TL Murat’ın hesabına yatmış ve ertesi gün toptancıya gitmiş. “Kapandı” sözü çöktü.`;
       setTimeout(() => { closeModal(); say(DLG.p3); refreshAny(); }, 2200);
@@ -1038,12 +1339,22 @@ function puzzleContra() {
 // --- Bulmaca 5: kronoloji (sürükle ya da oklarla sırala)
 function puzzleChrono() {
   const e = E(), C = D.CHRONO, done = !!e.puz.p5;
+  const opened = new Set();
+  // Kaynağın kendisi: oyuncu bu cevabı dinlediyse ya da gözlemi bulduysa metin; yoksa nereden öğrenileceği
+  const chronoDetail = (id) => (D.CHRONO_SRC[id] || []).map((src) => {
+    if (src.startsWith('o:')) { const o = D.OBS[src.slice(2)]; return e.obs.includes(src.slice(2)) ? `<p><b>${esc(o.name)}</b> ${esc(o.text)}</p>` : '<p class="b1-chr-no">Bu kaydı henüz bulmadın.</p>'; }
+    const [pk, qid] = src.slice(2).split('.'), P = D.PEOPLE[pk], q = P.q.find((x) => x.id === qid);
+    if (!(e.talk?.[pk] || []).includes(qid)) return `<p class="b1-chr-no">${esc(P.name)} ile bu konuyu henüz konuşmadın.</p>`;
+    const lines = [...q.a, ...((e.contra || []).includes(qid) && q.reveal ? q.reveal : [])].filter((l) => l[0] === pk);
+    return lines.map((l) => `<p><b>${esc(P.name)}:</b> “${esc(l[1])}”</p>`).join('');
+  }).join('');
   if (!Array.isArray(e.p5) || e.p5.length !== C.length) { e.p5 = ['k5', 'k2', 'k7', 'k3', 'k1', 'k6', 'k4']; persist(); }
   const draw = (root) => {
     const list = done ? C.map((c) => c[0]) : e.p5;
     root.querySelector('#b1-chrono').innerHTML = list.map((id, i) => { const c = C.find((x) => x[0] === id); return `<li class="b1-card${done ? ' ok' : ''}" data-id="${id}">
-      <span class="b1-grip" aria-hidden="true">⋮⋮</span><b>${done ? c[3] : i + 1}</b><p>${esc(c[1])}<small>Kaynak: ${esc(c[2])}</small></p>
-      ${done ? '' : `<span class="b1-arrows"><button data-up="${i}" aria-label="Yukarı" ${i ? '' : 'disabled'}>▲</button><button data-dn="${i}" aria-label="Aşağı" ${i < list.length - 1 ? '' : 'disabled'}>▼</button></span>`}</li>`; }).join('');
+      <span class="b1-grip" aria-hidden="true">⋮⋮</span><b>${done ? c[3] : i + 1}</b><p>${esc(c[1])}<small>Kaynak: ${esc(c[2])} · <button class="b1-chr-inc" data-inc="${id}" aria-expanded="${opened.has(id)}">${opened.has(id) ? 'kapat' : 'incele'}</button></small></p>
+      ${done ? '' : `<span class="b1-arrows"><button data-up="${i}" aria-label="Yukarı" ${i ? '' : 'disabled'}>▲</button><button data-dn="${i}" aria-label="Aşağı" ${i < list.length - 1 ? '' : 'disabled'}>▼</button></span>`}${opened.has(id) ? `<div class="b1-chr-d">${chronoDetail(id)}</div>` : ''}</li>`; }).join('');
+    root.querySelectorAll('[data-inc]').forEach((b) => b.onclick = () => { const k = b.dataset.inc; if (opened.has(k)) opened.delete(k); else opened.add(k); draw(root); });
     if (done) return;
     const swap = (a, b) => { [e.p5[a], e.p5[b]] = [e.p5[b], e.p5[a]]; persist(); draw(root); };
     root.querySelectorAll('[data-up]').forEach((b) => b.onclick = () => swap(+b.dataset.up, +b.dataset.up - 1));
@@ -1409,7 +1720,7 @@ function evidenceView() {
     <p>Delil çantası, tablet, laboratuvar ve pano aynı kaydı kullanır. Bir delile dokunarak ayrıntısını aç.</p>
     ${e.ev.length ? `<div class="b1-evgrid">${e.ev.map((k) => `<button class="b1-evcard" onclick="b1.evModal('${k}')">${evThumb(k)}<b>${esc(EV[k].name)}</b><small>${esc(AREAS[EV[k].area].short)} · ${esc(evStatus(k))}</small></button>`).join('')}</div>` : '<p class="ga-note">Henüz delil toplamadın. Olay yerinde kurbanı incele.</p>'}
     ${F.length ? `<h3>Bulgular (analiz ve çıkarımlar)</h3><div class="b1-evgrid">${F.map((k) => `<div class="b1-evcard finding"><b>${esc(FINDINGS[k].name)}</b><small>${esc(FINDINGS[k].sub)}</small></div>`).join('')}</div>` : ''}
-    <div class="e1-actions">${btn('Olay yerine dön', 'b1scene')}${btn('Laboratuvar', 'lab')}${btn('Tablet', 'tablet')}${btn('Pano', 'b1board')}</div></section>`;
+    </section>`;
 }
 function evModal(k) {
   const d = EV[k];
@@ -1445,6 +1756,9 @@ window.render = function () {
   if (!s) return;
   const m = document.getElementById('main');
   document.body.classList.toggle('e1-in-scene', page === 'e1scene' || page === 'b1scene');
+  document.body.classList.toggle('b1-play', isPlay());
+  idleReset();
+  if (!isPlay()) closeDrawer();
   const view = PAGES[page];
   const e = E();
   if (view && (page.startsWith('b1') || (active() && (e.started || ALWAYS.includes(page))))) {
@@ -1456,7 +1770,7 @@ window.render = function () {
     if (page === 'b1scene') m.classList.add('e1-p-e1scene');
     const sceneBg = page === 'b1scene' ? art(AREAS[e.area].img) : '';
     m.style.backgroundImage = sceneBg ? `linear-gradient(#06121ae8,#06121af2),url('${sceneBg}')` : `url('${BGIMG()[page] || A[page] || A.center}')`;
-    m.innerHTML = view() + (CHIP.includes(page) || (page === 'suspects' && !talkWith) ? guideChip() : '');
+    m.innerHTML = page === 'b1scene' ? view() : isPlay() ? topStrip() + view() + bottomBar() : view() + (CHIP.includes(page) || (page === 'suspects' && !talkWith) ? guideChip() : '');
     fitMain();
     if (page === 'b1scene') { bindScene(); window.scrollTo(0, 0); }
     if (page === 'b1board') bindBoard();
@@ -1495,7 +1809,7 @@ function decorateCenter() {
   if (e.confronted) { foot.innerHTML = `<b>${esc(EP.title)}</b> · Murat Keskin gözaltında. Rauf, depodan gelen belgelere bakıyor.`; add('<button class="e1-primary" onclick="b1.raufFinal()">Ekibin yanına git</button>'); return; }
   if (e.solved) { foot.innerHTML = `<b>${esc(EP.title)}</b> · Teori kabul edildi. Son sorgu bekliyor.`; add('<button class="e1-primary" onclick="go(\'b1final\')">Son sorguya geç</button>'); return; }
   const x = nextSteps(1)[0];
-  document.getElementById('main')?.insertAdjacentHTML('beforeend', guideChip(true));
+  // Merkez alt şeridi zaten ilerlemeyi, sıradaki adımı ve İpucu’nu gösterir: ayrıca rehber kutusu çizilmez (alt şeridi örtüyordu)
   foot.innerHTML = `<b>${esc(EP.title)}</b> · Dava ilerlemesi <b>%${progress()}</b><progress class="b1-cprog" max="100" value="${progress()}"></progress><br><small>Sıradaki: ${esc(x?.t || '')}</small>`;
   add(x ? `<button class="e1-primary" onclick="b1.run(${esc(JSON.stringify(x.act))})">${esc(x.btn)}</button>${e.started ? '<button onclick="go(\'b1scene\')">Olay yeri</button>' : ''}<button onclick="b1.hint()">İpucu</button>` : '');
 }
@@ -1505,9 +1819,12 @@ function decorateOffice() {
   else document.querySelector('.office-top20')?.insertAdjacentHTML('beforeend', `<p><small>Bölüm 01 ödülü: çerçeveli İstanbul fotoğrafı kazanıldı. Duvar görseli bekleniyor (${ART}${esc(ASSET.ofis_istanbul_fotografi?.dosya || 'ofis_istanbul_fotografi.webp')}).</small></p>`);
 }
 
-window.b1 = { run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
-  labStart, labRead, speed, jobStart, jobRead, replay, raufKey, talkTo, ask, reask, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
-  _state: () => s?.b1, _data: D, _assets: () => ASSET, _grade: grade };
+window.b1 = { panStep, canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
+  labStart, labRead, speed, jobStart, jobRead, replay, raufKey, talkTo, ask, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
+  _state: () => s?.b1, _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), get _stuck() { return stuck; } };
+// Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).
+window.b1._k = { flushSay, busy, E, has, flag, setFlag, persist, gain, lose, say, toast, xp, logEvent, art, esc, $, collectSilent, refreshAny, refreshHud, toArea, meet, AREAS, EV, DLG, D, PEOPLE, cond, stageToast, closeModal, modal, solved, render: () => render() };
+window.B1_ZIHIN.attach?.(window.b1);
 
 if (s) { ensure(); lastStage = s.b1.started ? currentStage().name : null; render(); }
 })();

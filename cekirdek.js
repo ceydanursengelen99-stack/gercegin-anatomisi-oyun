@@ -38,6 +38,7 @@ pins24.splice(0, pins24.length, ...D.SEASON.map((x) => x.pin));
 // 1) KAYIT GÖÇÜ (v27 → v28). Hiçbir ilerleme silinmez.
 // ---------------------------------------------------------------------------
 const obj = (v, base) => { const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {}; for (const k of Object.keys(base)) if (o[k] === undefined || (Array.isArray(base[k]) && !Array.isArray(o[k]))) o[k] = base[k]; return o; };
+const HELP_LEVELS = ['caylak', 'arastirmaci', 'uzman'];
 GA.migrateCore = function () {
   if (!s || typeof s !== 'object') return;
   const v = Number(s.saveVersion) || 0;
@@ -51,6 +52,9 @@ GA.migrateCore = function () {
   if (s.spec === undefined) s.spec = GA._pendingSpec || null;
   if (s.spec && !D.SPECS[s.spec]) s.spec = null;
   s.career = obj(s.career, { nodes: [], certs: [], exams: {}, rank: 0, level: 0, cases: {}, specChanges: 0 });
+  // V4.1: yardım seviyesi uzmanlıktan bağımsızdır; ikincil uzmanlık alanları ana uzmanlığı değiştirmez.
+  if (!HELP_LEVELS.includes(s.help)) s.help = 'arastirmaci';
+  s.career.second = (Array.isArray(s.career.second) ? s.career.second : []).filter((k, i, a) => D.SPECS[k] && k !== s.spec && a.indexOf(k) === i);
   s.team = obj(s.team, { rel: {}, chapters: [], banter: [], tasks: {}, topics: [] });
   s.met = Array.isArray(s.met) ? s.met : [];
   D.TEAM.forEach((t, i) => { if (!Number.isFinite(s.team.rel[t.key])) s.team.rel[t.key] = s.met.includes(i) ? 5 : 0; });
@@ -81,8 +85,17 @@ function fxList() {
   const sp = D.SPECS[s.spec];
   if (sp) out.push(sp.fx);
   (s.career?.nodes || []).forEach((id) => NODE[id] && out.push(NODE[id].fx));
+  // İkincil alanlar: o uzmanlığın hafif etkisi + dalının ilk düğümü (ana uzmanlığı ve puanları değiştirmez)
+  (s.career?.second || []).forEach((id) => { if (id === s.spec || !D.SPECS[id]) return; out.push(D.SPECS[id].lite || {}); if (D.TREES[id]?.[0]) out.push(D.TREES[id][0].fx); });
   return out;
 }
+GA.secondSlots = () => (GA.level() >= 10 ? 2 : GA.level() >= 6 ? 1 : 0);
+GA.pickSecond = (id) => {
+  if (!s?.career || !D.SPECS[id] || id === s.spec) return false;
+  const sec = s.career.second || (s.career.second = []);
+  if (sec.includes(id) || sec.length >= GA.secondSlots()) return false;
+  sec.push(id); persist(); return true;
+};
 GA.mul = (kind) => fxList().reduce((m, f) => m * (f.mul?.[kind] || 1), 1);
 GA.sum = (key) => fxList().reduce((a, f) => a + (typeof f[key] === 'number' ? f[key] : 0), 0);
 GA.xpMul = (skill) => 1 + fxList().reduce((a, f) => a + (f.xpAll || 0) + ((skill && f.xp?.[skill]) || 0), 0);
@@ -100,6 +113,12 @@ GA.useHint = function (e, key) {
   return null;
 };
 GA.fmtMin = (m) => (Math.round(m * 10) / 10).toLocaleString('tr-TR') + ' dk';
+GA.HELP_NAMES = { caylak: 'Çaylak', arastirmaci: 'Araştırmacı', uzman: 'Uzman' };
+GA.help = () => (HELP_LEVELS.includes(s?.help) ? s.help : 'arastirmaci');
+// V4.2: cihaz diline göre talimat (fare: tıkla, dokunmatik: dokun)
+GA.mouse = () => !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
+GA.dv = (touch, mouse) => (GA.mouse() ? mouse : touch);
+GA.setHelp = (v) => { if (!s || !HELP_LEVELS.includes(v)) return false; s.help = v; persist(); return true; };
 GA.specName = () => D.SPECS[s?.spec]?.name || 'Uzmanlık seçilmedi';
 
 // ---------------------------------------------------------------------------
@@ -207,7 +226,13 @@ function stopVoice() {
   try { audio.pause(); } catch (e) { /* */ }
 }
 function say(lines, opts = {}) {
-  const L = lines.map((l) => ({ who: l[0], text: l[1], emo: l[2] || 'notr', key: GA.lineKey(opts.id, l[0], l[1]), speakerKey: speaker(l[0]).key }));
+  // Aynı kişinin art arda satırları tek kutuda (kayıtlı sesi olan satırlar ayrı kalır: ses dosyası satır başınadır)
+  const src = lines.reduce((a, l) => {
+    const p = a[a.length - 1], solo = (x) => AU.playable(AU.entry(GA.lineKey(opts.id, x[0], x[1])));
+    if (p && p[0] === l[0] && !opts.choices?.length && !solo(p) && !solo(l)) a[a.length - 1] = [p[0], p[1] + ' ' + l[1], p[2]]; else a.push(l);
+    return a;
+  }, []);
+  const L = src.map((l) => ({ who: l[0], text: l[1], emo: l[2] || 'notr', key: GA.lineKey(opts.id, l[0], l[1]), speakerKey: speaker(l[0]).key }));
   if (Q || GA.cine?.active()) {
     // Aynı konuşma zaten sürüyorsa tekrar eklenmez; farklıysa sıraya girer.
     if (Q && Q.lines.length === L.length && Q.lines.every((x, i) => x.key === L[i].key)) return;
@@ -220,14 +245,17 @@ function say(lines, opts = {}) {
   else { AU.ensure(opts.id).finally(() => { if (Q === mine) show(); }); setTimeout(() => { if (Q === mine && !$('#ga-talk')) show(); }, 350); }
 }
 function ctlHtml(last) {
+  // Sade kutu: Devam/Kapat (ya da seçenekler), Atla ve “⋯” (ikincil ayarlar açılır menüde)
   return `${last && Q.opts.choices ? Q.opts.choices.map((c, j) => `<button class="e1-primary" data-c="${j}">${esc(c[0])}</button>`).join('') : `<button class="e1-primary" data-next>${last ? 'Kapat' : 'Devam'}</button>`}
+        ${last ? '' : '<button data-skip title="Konuşmanın sonuna geç">Atla</button>'}
+        <button data-more aria-expanded="false" title="Ses ve altyazı ayarları">⋯</button>
+        <span class="ga-talk-more">
         <button data-replay title="Repliği yeniden dinle">Tekrar dinle</button>
         <button data-pause title="Duraklat / devam">${paused ? 'Devam et' : 'Duraklat'}</button>
-        ${last ? '' : '<button data-skip title="Konuşmanın sonuna geç">Atla</button>'}
         <button data-auto aria-pressed="${dset.auto}" title="Otomatik ilerleme">Otomatik</button>
         <button data-subs aria-pressed="${dset.subtitles}" title="Altyazıyı aç/kapat">Altyazı</button>
         <button data-speed title="Yazı animasyonu hızı">Yazı: ${SPEED_NAMES[dset.speed] || 'Normal'}</button>
-        <button data-log title="Konuşma geçmişi">Geçmiş</button>
+        <button data-log title="Konuşma geçmişi">Geçmiş</button></span>
         <small>${Q.i + 1}/${Q.lines.length}</small>`;
 }
 function show() {
@@ -258,6 +286,7 @@ function show() {
   el.querySelector('.ga-talk-box').addEventListener('click', (ev) => { if (ev.target.closest('button')) return; tap(); });
   el.querySelector('[data-next]')?.addEventListener('click', (ev) => { ev.stopPropagation(); tap(); });
   el.querySelector('[data-skip]')?.addEventListener('click', () => skip());
+  el.querySelector('[data-more]')?.addEventListener('click', (ev) => { const b = ev.currentTarget, box = el.querySelector('.ga-talk-ctl'); box.classList.toggle('more'); b.setAttribute('aria-expanded', box.classList.contains('more')); });
   el.querySelector('[data-replay]').addEventListener('click', () => show());
   el.querySelector('[data-pause]').addEventListener('click', () => pause());
   el.querySelector('[data-auto]').addEventListener('click', (ev) => { dset.auto = !dset.auto; GA.saveDset(); ev.currentTarget.setAttribute('aria-pressed', dset.auto); maybeAuto(my); });
@@ -312,7 +341,7 @@ function voice(my, L, el) {
   const e = AU.temp.get(L.key) || AU.entry(L.key);
   if (!AU.playable(e)) {
     AU.noteMissing(L, Q?.opts.id, e ? (AU.status(e) === 'Revizyon gerekli' ? 'revizyon gerekli' : 'dosya yok') : 'kayıt defterinde yok');
-    st.textContent = e ? `Seslendirme bekliyor · altyazı` : 'Seslendirme kaydı yok · altyazı';
+    st.textContent = ''; // ses dosyası yoksa oyuncuya geliştirme notu gösterilmez (ayrıntı title ve kayıt defterinde)
     st.title = e ? `${e.id} · ${AU.status(e)}` : '';
     voiced = true;
     return;
@@ -416,7 +445,7 @@ document.addEventListener('keydown', (ev) => {
 });
 // v26 sesleri: etkileşim sesi kanal seviyesine bağlanır (konuşma değildir)
 window.tone = function (f = 520, ch = 'sfx') {
-  if (gaStorage.getItem('ga-sound') !== '1' || !AU.vol(ch)) return;
+  if (gaStorage.getItem('ga-sound') === '0' || !AU.vol(ch)) return; // V4.2: etkileşim sesleri varsayılan açık (Ayarlar’dan kapatılır)
   try {
     const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
     o.frequency.value = f; g.gain.setValueAtTime(0.06 * AU.vol(ch), c.currentTime); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.16);
@@ -595,6 +624,14 @@ function trainingOpen(t) {
   if (t.open.spec && !s.spec) return 'Önce bir uzmanlık seç';
   return '';
 }
+// İkincil alanlar: seviye 6’da 1, 10’da 2 yuva. Ana uzmanlığa ve dalına dokunmaz.
+function secondHtml() {
+  const sec = (s.career.second || []).filter((k) => k !== s.spec), n = GA.secondSlots();
+  const pick = n > sec.length ? `<div class="ga-second-pick">${Object.entries(D.SPECS).filter(([k]) => k !== s.spec && !sec.includes(k)).map(([k, v]) => `<button onclick="GA.pickSecond('${k}');render()"><b>${esc(v.short)}</b><small>${esc(v.perks[0])}</small></button>`).join('')}</div>` : '';
+  return `<section class="ga-second"><h4>İkincil yetenekler</h4><p><small>Seviye 6’da bir, seviye 10’da ikinci ikincil alan açılır. İkincil alan o uzmanlığın tek bir hafif yeteneğini ve dalının ilk düğümünü verir; ana uzmanlığın değişmez. Seçim kalıcıdır.</small></p>
+    ${sec.length ? `<ul>${sec.map((k) => `<li><b>${esc(D.SPECS[k].short)}</b> · ${esc(D.SPECS[k].perks[0])} · ${esc(D.TREES[k][0].name)}</li>`).join('')}</ul>` : ''}
+    ${n === 0 ? '<p class="ga-note">İlk ikincil yuva seviye 6’da açılır.</p>' : pick ? `<p><b>${n - sec.length}</b> boş yuvan var:</p>${pick}` : ''}</section>`;
+}
 function careerView() {
   const tab = GA.ctab;
   const lv = GA.level(), xpIn = (s.xp || 0) % 100;
@@ -612,6 +649,7 @@ function careerView() {
     const sp = D.SPECS[s.spec];
     body = sp ? `<h3>${esc(sp.name)}</h3><p>${esc(sp.desc)}</p><ul>${sp.perks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
       <p class="ga-note">Etkin değerler: laboratuvar ×${GA.mul('lab').toFixed(2)} · dijital ×${GA.mul('digital').toFixed(2)} · mali ×${GA.mul('finance').toFixed(2)} süre · ücretsiz ipucu havuzu ${GA.sum('freeHints')}</p>
+      ${secondHtml()}
       <button onclick="GA.specModal(true)">Uzmanlığı değiştir${changeCost() ? ` (${changeCost()} altın)` : ' (ücretsiz)'}</button>`
       : `<p>Henüz bir uzmanlık seçmedin.</p><button class="e1-primary" onclick="GA.specModal()">Uzmanlık seç</button>`;
   } else if (tab === 'agac') {
@@ -765,6 +803,7 @@ window.render = function () {
   if (s && s.saveVersion !== 28) GA.migrateCore();
   baseRender();
   const m = document.getElementById('main');
+  cleanDevText(m);
   m.classList.toggle('ga-career-mode', page === 'career' && !!s);
   // Üst menü: Akademi + Kariyer → Dedektif Kariyerim
   const nav = $('#bar nav');
@@ -785,6 +824,25 @@ window.render = function () {
   if (!['home', 'create'].includes(page) && !s.spec && !specAsked) setTimeout(() => GA.specModal(), 400);
   checkProgressToasts();
 };
+// V4.2: geliştirici araçları yalnız adreste ?dev varken görünür
+GA.devMode = () => /[?&]dev\b/.test(location.search);
+// V4.2: v26’dan kalan geçici geliştirici metinleri oyuncuya gösterilmez (oyuncu diliyle değiştirilir ya da kaldırılır)
+const DEV_TXT = [
+  ['Ekipmanlar tanıtım amaçlıdır; olay yeri kullanımı ilk dava ile açılacak.', 'Büyüteç ve UV lambası olay yeri incelemesinde, alttaki araç tepsisinden seçilir.'],
+  ['Bu prototip tarayıcıda yerel kayıt kullanır.', 'İlerlemen bu cihazda otomatik olarak kaydedilir.'],
+  ['Çevrim içi hesap henüz yok.', ''],
+  ['Gerçeğin Anatomisi · Konsept prototip v0.9', 'Gerçeğin Anatomisi'],
+];
+function cleanDevText(root) {
+  if (!root) return;
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const hit = [];
+  for (let n = tw.nextNode(); n; n = tw.nextNode()) if (DEV_TXT.some(([a]) => n.nodeValue.includes(a))) hit.push(n);
+  hit.forEach((n) => {
+    DEV_TXT.forEach(([a, b]) => { n.nodeValue = n.nodeValue.replace(a, b); });
+    if (!n.nodeValue.trim() && n.parentElement && !n.parentElement.textContent.trim()) n.parentElement.remove();
+  });
+}
 function decorateCenter() {
   const foot = $('.center-footer');
   if (!foot) return;
@@ -795,6 +853,8 @@ function decorateSettings() {
   const sec = $('#main section');
   if (!sec) return;
   const sel = (k, opts) => `<select data-ds="${k}">${opts.map(([v, n]) => `<option value="${v}" ${String(dset[k]) === String(v) ? 'selected' : ''}>${n}</option>`).join('')}</select>`;
+  // V4.2: etkileşim sesleri varsayılan açık; v26 onay kutusu yalnız açıkça '1' olunca işaretliydi
+  const snd = sec.querySelector('input[type=checkbox][onchange*="ga-sound"]'); if (snd) snd.checked = gaStorage.getItem('ga-sound') !== '0';
   const AUc = GA.audio;
   const n = [...AUc.reg.byId.values()].filter((e) => AUc.playable(e)).length, total = AUc.reg.byId.size;
   sec.insertAdjacentHTML('beforeend', `<h3>Ses ve altyazı</h3>
@@ -806,7 +866,7 @@ function decorateSettings() {
     <p><small>Ses dosyası olan repliklerde yazı, sesle birlikte ilerler.</small></p>
     <label><input type="checkbox" data-ds="auto" ${dset.auto ? 'checked' : ''}> Konuşmalar otomatik ilerlesin</label>
     <label>Otomatik bekleme <input type="range" min="0.5" max="4" step="0.5" data-ds="autoDelay" value="${dset.autoDelay}"> <output>${dset.autoDelay} sn</output></label>
-    <div class="e1-actions"><button onclick="GA.showLog()">Konuşma geçmişi</button><button onclick="GA.studio && GA.studio.open('karakter')">Seslendirme stüdyosu (geliştirici)</button></div>`);
+    <div class="e1-actions"><button onclick="GA.showLog()">Konuşma geçmişi</button>${GA.devMode() ? `<button onclick="GA.studio && GA.studio.open('karakter')">Seslendirme stüdyosu (geliştirici)</button>` : ''}</div>`);
   sec.querySelectorAll('[data-ds]').forEach((el) => el.addEventListener(el.type === 'range' ? 'input' : 'change', () => {
     const k = el.dataset.ds;
     dset[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;

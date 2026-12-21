@@ -245,3 +245,11 @@ main.ga-career-mode{padding:24px;display:flex;justify-content:center;align-items
   .ga-studio-char img{width:70px;height:100px}
   .ga-mixer label{grid-template-columns:110px 1fr 34px}
 }
+/* V4.1: sade diyalog kutusu — ikincil ses/altyazı ayarları “⋯” altında */
+.ga-talk-ctl .ga-talk-more{display:none}
+.ga-talk-ctl.more .ga-talk-more{display:contents}
+.ga-second{margin:14px 0;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:10px}
+.ga-second h4{margin:0 0 6px}
+.ga-second-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
+.ga-second-pick button{text-align:left;padding:10px 12px;min-height:44px}
+.ga-second-pick small{display:block;opacity:.8;margin-top:2px}

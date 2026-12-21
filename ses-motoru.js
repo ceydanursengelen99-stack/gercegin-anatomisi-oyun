@@ -169,7 +169,7 @@ A.preload = (e) => { const src = A.playable(e) ? A.srcFor(e) : null; if (src && 
 A.lib = {};
 A.libReady = fetch('ses/kutuphane/kutuphane.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : null)).then((j) => { if (j?.sesler) A.lib = j.sesler; }).catch(() => { /* */ });
 // Dosyası olmayan arayüz efektleri için v26'nın kısa bip sesi (konuşma değildir)
-const BEEP = { yeni_delil: 640, bulmaca_tamam: 760, gorev_tamam: 700, seviye_atlama: 880, tablet_bildirim: 600, bildirim: 560 };
+const BEEP = { tik: 520, bulundu: 820, yanlis: 240, yeni_delil: 640, bulmaca_tamam: 760, gorev_tamam: 700, seviye_atlama: 880, tablet_bildirim: 600, bildirim: 560 };
 A.libSrc = (key) => { const e = A.lib[key]; if (!e) return null; return A.fileSrc(e.dosya) || (e.var ? e.dosya : null); };
 A.sfx = (key) => {
   const e = A.lib[key], ch = e?.kanal || 'sfx', src = A.libSrc(key);
