@@ -1,0 +1,77 @@
+/* V4.6 arayüz katmanı (arayuz-v46.js ile birlikte) */
+
+/* Üst çubuk: marka · bölüm/hedef/ilerleme · oyuncu · Merkez/Tablet/Menü */
+#bar.v46-bar{display:flex;align-items:center;gap:14px;flex-wrap:nowrap;min-height:52px;padding:6px 14px}
+#bar.v46-bar > b{white-space:nowrap;font-size:14px;letter-spacing:.04em}
+#bar.v46-bar nav{display:flex;gap:6px;margin:0 0 0 auto;padding:0;flex:none}
+#bar.v46-bar nav button{padding:7px 12px;font-size:14px}
+#bar.v46-bar .player-header{order:3;margin:0;white-space:nowrap;font-size:13px}
+#bar.v46-bar nav{order:4}
+.v46-status{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto;font-size:13px;color:#d8e3df}
+.v46-ep{font-family:Georgia,serif;color:#f3efe5;white-space:nowrap}
+.v46-goal{min-width:0;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#203c49;border:1px solid #397f9488;border-radius:6px;padding:5px 10px;color:#f3efe5;font-size:13px;text-align:left;max-width:46vw}
+.v46-goal:disabled{opacity:.85;cursor:default}
+.v46-pct{position:relative;white-space:nowrap;padding-bottom:4px;color:#92ae9a;font-weight:600}
+.v46-pct i{position:absolute;left:0;bottom:0;height:2px;background:#4aab78;border-radius:2px}
+@media (max-width:900px){
+  #bar.v46-bar{flex-wrap:wrap;row-gap:4px;padding:6px 10px}
+  #bar.v46-bar .player-header{display:none}
+  .v46-status{order:5;flex-basis:100%}
+  .v46-ep{display:none}
+  .v46-goal{max-width:none;flex:1 1 auto}
+}
+
+/* Menü ve onay penceresi */
+#v46-menu,#v46-confirm{position:fixed;inset:0;z-index:9000;background:#0b171ccc;display:grid;place-items:center;padding:16px}
+.v46-menu-card{position:relative;background:#142b35;border:1px solid #397f9466;border-radius:12px;padding:22px;display:grid;gap:8px;min-width:min(320px,92vw);max-width:440px;box-shadow:0 18px 50px #000a;color:#f3efe5}
+.v46-menu-card small{letter-spacing:.14em;color:#92ae9a}
+.v46-menu-card > button[data-go]{text-align:left;padding:11px 14px}
+.v46-menu-card p{margin:6px 0 0;font-size:13px;color:#b9cbc6}
+.v46-x{position:absolute;right:10px;top:8px;background:none;border:0;font-size:24px;color:#f3efe5;width:36px;height:36px}
+
+/* Ana menü: dikey kaydırma yok; şehir ışıkları ve yağmur */
+#main.v46-home{position:relative;overflow:hidden}
+.v46-lights{position:absolute;inset:0;pointer-events:none;z-index:0}
+.v46-lights i{position:absolute;width:5px;height:5px;border-radius:50%;background:#e4b45f;box-shadow:0 0 10px 3px #e4b45f66;opacity:.55;animation:v46blink 7s ease-in-out infinite}
+@keyframes v46blink{0%,100%{opacity:.55}45%{opacity:.2}55%{opacity:.75}}
+.v46-rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#main.v46-home > section{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.v46-lights i{animation:none}.v46-rain{display:none}}
+
+/* Ekip: arka planda büyük grup görseli yok */
+#main.v46-team{background-image:none!important;background:#10232b}
+
+/* İstanbul haritası: adı yazılmayan noktalar yalnız numara; üstüne gelince ad görünür */
+.casepin23.v46-mini{padding:2px 7px;border-radius:50%}
+.casepin23.v46-mini span{display:none}
+.casepin23.v46-mini:hover,.casepin23.v46-mini:focus-visible{z-index:5}
+.casepin23.v46-mini:hover span,.casepin23.v46-mini:focus-visible span{display:grid}
+
+/* Ofis: Bölüm 01 ödülü — duvarda küçük çerçeve, gölgeli */
+#officeWorld20 img.b1-office-photo{position:absolute;left:46.6%;top:7.5%;width:6.2%;height:auto;border:0;box-shadow:3px 6px 10px #0009;transform:perspective(600px) rotateY(14deg);pointer-events:none}
+.v46-office-note{max-width:300px}
+
+/* Mağaza: görseli hazır olmayan kategoriler */
+.shop-tabs button.v46-soon{opacity:.45;cursor:not-allowed}
+
+/* Merkez: sahne + alt şerit + üst çubuk tek ekrana sığar (dikey kaydırma yok) */
+html[data-page=center] .center-stage{width:min(100%,calc((100svh - 118px) * 1.788))}
+html[data-page=center] .center-footer{max-width:none}
+body:has(#bar.v46-bar) #tabletLauncher{display:none!important}
+@media (max-width:600px){
+  .casepin23.v46-mini{padding:0 4px;min-width:0;font-size:10px;line-height:16px;opacity:.9}
+  .casepin23.v46-mini i{font-size:10px}
+  #bar.v46-bar > b{font-size:12px}
+  #bar.v46-bar nav button{padding:6px 9px;font-size:13px}
+}
+
+/* Türkiye haritası (il sınırları) */
+.turkey23{position:relative}
+.v46-tr path{fill:#3a4c52;stroke:#20343b;stroke-width:.6;transition:fill .2s}
+.v46-tr path.v46-ist{fill:#397f94;stroke:#e4b45f;stroke-width:1.2}
+.v46-tr path:hover{fill:#46595f}
+.v46-tr path.v46-ist:hover{fill:#4a93a8}
+.v46-osm{position:absolute;right:10px;bottom:6px;font-size:10px;color:#9fb4ae;opacity:.8}
+/* Ana menü bir oyun açılış ekranıdır: üst menü ve oyuncu bilgisi yok, kaydırma yok */
+html[data-page=home] #bar nav,html[data-page=home] #bar .player-header,html[data-page=create] #bar nav{display:none!important}
+html[data-page=home],html[data-page=home] body{overflow:hidden}
