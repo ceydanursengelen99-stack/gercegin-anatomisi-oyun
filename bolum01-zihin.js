@@ -115,7 +115,7 @@ Z.cards = function (c) {
   (c.obs || []).forEach((k) => {
     if (!D.OBS[k]) return;
     const op = M.open?.[k], acik = !!op && !met(c, op.by);
-    out.push({ id: 'o:' + k, kind: acik ? 'acik' : 'gercek', name: D.OBS[k].name, text: D.OBS[k].text, q: acik ? op.q : null, time: D.OBS[k].time || null, cat: D.OBS[k].cat });
+    out.push({ id: 'o:' + k, kind: acik ? 'acik' : 'gercek', name: D.OBS[k].name, text: D.OBS[k].text, q: acik ? op.q : null, by: acik ? op.by : null, time: D.OBS[k].time || null, cat: D.OBS[k].cat });
   });
   Object.keys(FACT).forEach((k) => { if (FACT[k](c)) out.push({ id: 'g:' + k, kind: ANALIZ.includes(k) ? 'analiz' : 'gercek', name: M.factText[k][0], text: M.factText[k][1], state: 'yesil' }); });
   return out;
@@ -127,6 +127,7 @@ Z.person = function (c, k) {
     sure: P.sure.map((id) => cs.find((x) => x.id === id)).filter((x) => x && x.kind !== 'acik'),
     claims: Object.keys(M.claims).filter((q) => CLAIM_WHO[q] === k && askedQ(c, q)).map((q) => ({ id: q, state: (c.contra || []).includes(q) ? 'celiski' : 'iddia' })),
     missing: P.missing.filter(([, cond]) => !met(c, cond)).map(([t]) => t),
+    missingAt: P.missing.filter(([, cond]) => !met(c, cond)).map(([, cond]) => cond),
   };
 };
 // Eşleştir: bir ifade ile bir bilgi kartı (gözlem ya da gerçek) çelişiyor mu?
@@ -155,6 +156,8 @@ Z.theoryTest = function (c) {
   return { n, up };
 };
 // Mantık uzmanlığı: kişinin henüz çürütülmemiş iddia sayısı (sorulmamışlar dahil; hangileri olduğunu söylemez)
+// Stratejik Araştırmacı: koşulun araştırılabileceği yer; 'c:' iddiaları Zihin'de sınanır.
+Z.lead = (cond) => !cond ? '' : cond.startsWith('c:') ? `Analitik Zihin · ${D.PEOPLE[CLAIM_WHO[cond.slice(2)]]?.name || ''} ifadesini bir bilgiyle sına` : (M.lead || {})[cond] || '';
 Z.untested = (c, k) => Object.keys(M.claims).filter((q) => CLAIM_WHO[q] === k && !(c.contra || []).includes(q)).length;
 // Teori seçeneği bilinen bir bilgiyle çelişiyor mu (elenebilir mi)?
 Z.optConflict = (c, q, o) => (M.theories[q]?.against?.[o] || []).some((k) => Z.knows(c, k) || (c.ev || []).includes(k));
@@ -164,6 +167,7 @@ Z.p4Done = (c) => ['m2', 'm3'].every((q) => (c.contra || []).includes(q));
 Z.attach = function (b1) {
   const K = b1._k, zi = b1.zihin = {};
   const E = () => K.E(), esc = K.esc;
+  const whereHtml = (cond) => { const w = GA.sum('leads') && Z.lead(cond); return w ? `<small class="b1-where">Nerede: ${esc(w)}</small>` : ''; };
   let tab = 'kartlar', sel = null, msg = '', hand = false;
   const who = (k) => D.PEOPLE[k]?.name || k;
   // HUD rozeti: uyuşmayan teori ya da son açılıştan beri gelen yeni kart
@@ -179,7 +183,7 @@ Z.attach = function (b1) {
     const on = sel === x.id, cls = `b1-mc k-${x.kind}${x.state ? ' s-' + x.state : ''}${on ? ' on' : ''}`;
     const claim = x.kind === 'iddia' || x.kind === 'celiski';
     const head = claim ? `İddia · ${esc(who(x.who))}` : x.kind === 'varsayim' ? `Varsayım · ${esc(x.who)}` : x.kind === 'analiz' ? 'Analiz sonucu' : x.kind === 'acik' ? 'Açık soru' : x.id.startsWith('g:') ? 'Belge · doğrulanmış' : `Gerçek${x.time ? ' · ' + x.time : ''}`;
-    const body = claim ? `“${esc(x.text)}”` : `<b>${esc(x.name || '')}</b> ${esc(x.text)}${x.q ? `<i class="b1-mc-q">${esc(x.q)}</i>` : ''}`;
+    const body = claim ? `“${esc(x.text)}”` : `<b>${esc(x.name || '')}</b> ${esc(x.text)}${x.q ? `<i class="b1-mc-q">${esc(x.q)}</i>${whereHtml(x.by)}` : ''}`;
     const tag = x.kind === 'celiski' ? '<em>çelişki</em>' : x.kind === 'iddia' && E().mind.flag?.[x.id.slice(2)] ? '<em class="flag">sınanmaya değer</em>' : x.kind === 'varsayim' ? `<em>${x.state === 'curuk' ? 'çürütüldü' : 'doğrulanmadı'}</em>` : '';
     const extra = x.id === 'o:ikiYazi' && E().obs.includes('makbuzYazi') && !E().mind.hand ? '<span class="b1-mc-act" data-hand="1">El yazılarını karşılaştır</span>' : '';
     return `<button class="${cls}" data-id="${x.id}"><small>${head}${tag}</small><span>${body}</span>${extra}</button>`;
@@ -210,7 +214,7 @@ Z.attach = function (b1) {
       ${['nermin', 'emre', 'mkeskin'].map((k) => { const p = Z.person(c, k); return `<article class="b1-pp" data-person="${k}"><h4>${esc(who(k))}${GA.sum('missingCount') ? ` <small class="b1-pp-n">sınanmamış iddia: ${Z.untested(c, k)}</small>` : ''}</h4>
         <h5>Kesin bilinenler</h5>${p.sure.length ? `<ul>${p.sure.map((x) => `<li>${esc(x.name)}</li>`).join('')}</ul>` : '<p class="b1-mind-empty">Henüz yok.</p>'}
         <h5>İddiaları</h5>${p.claims.length ? `<ul>${p.claims.map((x) => `<li class="s-${x.state}">“${esc(D.MIND.claims[x.id])}” <em>${x.state === 'celiski' ? 'çelişkili' : 'doğrulanmadı'}</em></li>`).join('')}</ul>` : '<p class="b1-mind-empty">Henüz sorulmadı.</p>'}
-        <h5>Cevapsız sorular</h5>${p.missing.length ? `<ul class="b1-pp-q">${p.missing.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '<p class="b1-mind-empty">Açık soru kalmadı.</p>'}</article>`; }).join('')}`;
+        <h5>Cevapsız sorular</h5>${p.missing.length ? `<ul class="b1-pp-q">${p.missing.map((t, i) => `<li>${esc(t)}${whereHtml(p.missingAt[i])}</li>`).join('')}</ul>` : '<p class="b1-mind-empty">Açık soru kalmadı.</p>'}</article>`; }).join('')}`;
   }
   function zaman(c) {
     const cs = Z.cards(c).filter((x) => x.time).sort((a, b) => a.time.localeCompare(b.time));

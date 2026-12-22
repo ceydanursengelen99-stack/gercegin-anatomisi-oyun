@@ -76,7 +76,27 @@ function repairMet(c) {
   Object.keys(want).forEach((k) => { if (want[k] && !c.met.includes(k)) c.met.push(k); });
 }
 const E = () => s.b1;
-function persist() { try { gaStorage.setItem('ga-save', JSON.stringify(s)); } catch (e) { GA.toast('Kayıt yapılamadı: tarayıcı depolaması kullanılamıyor.', 'warn'); } }
+function persist() { try { gaStorage.setItem('ga-save', JSON.stringify(s)); } catch (e) { GA.toast('Kayıt yapılamadı: tarayıcı depolaması kullanılamıyor.', 'warn'); } teamTalk(); }
+// Yaşayan ekip (V4.3): kayıt anında koşulu sağlanan, henüz söylenmemiş tek bir ekip satırını kısa yorum olarak gösterir.
+// Oyunu durdurmaz; konuşma penceresi/çekmece açıkken ya da başka bir satır ekrandayken bekler; satırlar arası en az 25 sn.
+let teamT = 0, teamLast = 0, TEAM_GAP = 25000;
+function teamTalk() {
+  clearTimeout(teamT);
+  teamT = setTimeout(() => {
+    const e = s?.b1; if (!e || !e.started || e.ending || !isPlay()) return;
+    if (Date.now() - teamLast < TEAM_GAP) { teamT = setTimeout(teamTalk, TEAM_GAP - (Date.now() - teamLast) + 50); return; }
+    if (document.getElementById('ga-talk') || document.getElementById('b1-drawer') || document.querySelector('#b1-bark.on')) { teamT = setTimeout(teamTalk, 3000); return; }
+    // Ekip satırı alanı olmayan (V4.3 öncesi) kayıt: o ana kadar geçerli satırlar gösterilmeden söylenmiş sayılır,
+    // böylece ilerlemiş bir oyunda “İlk delil” gibi başlangıç satırları bağlam dışı çıkmaz.
+    if (!e.said) { e.said = (D.TEAMTALK || []).filter((x) => x.need(e)).map((x) => x.id); if (e.ev.length || e.started && Object.keys(e.lab).length) { try { gaStorage.setItem('ga-save', JSON.stringify(s)); } catch (er) { /* */ } return; } }
+    const said = e.said;
+    const x = (D.TEAMTALK || []).find((x) => !said.includes(x.id) && x.need(e)); if (!x) return;
+    said.push(x.id); teamLast = Date.now();
+    try { gaStorage.setItem('ga-save', JSON.stringify(s)); } catch (er) { /* kayıt uyarısı persist'te */ }
+    let at = 0;
+    x.lines.forEach(([who, t]) => { setTimeout(() => window.b1.mek?.bark(who, t), at); at += 2400 + Math.min(3600, t.length * 40); });
+  }, 900);
+}
 function active() { return !!s && GA.activeCase() === 'b1'; }
 
 // ---------------------------------------------------------------------------
@@ -1255,7 +1275,7 @@ function puzzleFabric() {
       m.classList.remove('hint');
       if (!pick) { m.textContent = 'Önce bir örnek seç.'; return; }
       const f = D.FABRICS.find((x) => x.id === pick);
-      if (!f.match) { lose('p2:' + pick, 3); m.textContent = `Defne: “${D.FABRIC_WHY[pick]}”`; return; }
+      if (!f.match) { lose('p2:' + pick, 1); m.textContent = `Defne: “${D.FABRIC_WHY[pick]}”`; return; }
       solved('p2', 30, 'Adli analiz', 'Kumaş eşleşti: Murat Keskin’in önlüğü');
       m.textContent = 'Haki, bezayağı dokuma, kahverengi dikiş, beyaz toz: dört özellik de tutuyor.';
       setTimeout(() => { closeModal(); say(DLG.p2); refreshAny(); }, 1500);
@@ -1387,7 +1407,7 @@ function puzzleChrono() {
         setTimeout(() => { closeModal(); say(DLG.p5); refreshAny(); }, 300);
         return;
       }
-      lose('p5:' + e.p5.join(','), 2);
+      lose('p5:' + e.p5.join(','), 1);
       m.textContent = `${right}/${C.length} kart doğru yerde. Saati kesin bilinen olaylardan başla.`;
     });
   }, 'wide');
@@ -1821,7 +1841,7 @@ function decorateOffice() {
 
 window.b1 = { panStep, canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
   labStart, labRead, speed, jobStart, jobRead, replay, raufKey, talkTo, ask, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
-  _state: () => s?.b1, _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), get _stuck() { return stuck; } };
+  _state: () => s?.b1, _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), _teamGap: (ms) => { TEAM_GAP = ms; teamLast = 0; }, get _stuck() { return stuck; } };
 // Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).
 window.b1._k = { flushSay, busy, E, has, flag, setFlag, persist, gain, lose, say, toast, xp, logEvent, art, esc, $, collectSilent, refreshAny, refreshHud, toArea, meet, AREAS, EV, DLG, D, PEOPLE, cond, stageToast, closeModal, modal, solved, render: () => render() };
 window.B1_ZIHIN.attach?.(window.b1);

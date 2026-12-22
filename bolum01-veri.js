@@ -662,6 +662,10 @@ const MIND = {
     rafBosluk: { by: 'o:defterListe', q: 'Raftan ne kaldırıldı?' },
     takvim18: { by: 'g:mektup', q: '18 Mart’taki görüşme kiminle, ne için?' },
   },
+  // Stratejik Araştırmacı: bir açık sorunun/cevapsız sorunun düşme koşulunun araştırılabileceği YER (cevap değil).
+  // 'c:' koşulları (çürütülecek iddia) Zihin'de bir bilgiyle eşleştirilerek düşer.
+  lead: { 'o:yaziEslesme': 'Analitik Zihin · el yazısı karşılaştırması', 'g:L1': 'Laboratuvar', 'g:L2': 'Laboratuvar', 'o:defterListe': 'Depo',
+    'g:mektup': 'Depo', 'o:makbuzYazi': 'Arşiv', 'o:cam0741': 'Bilişim', 'g:D1': 'Bilişim', 'g:F1': 'Bilişim', 'g:p1': 'Analitik Zihin', 'g:p2': 'Laboratuvar', 'g:p3': 'Bilişim' },
   // Kişi dosyaları: kesin bilinenler (bilindikçe görünür) ve henüz cevapsız sorular ([soru, düşme koşulu]). "Suçlu" kararı yoktur.
   people: {
     nermin: { sure: ['o:makbuzYazi', 'o:yaziEslesme', 'o:ikiYazi', 'o:fotoArka', 'g:mektup'], missing: [
@@ -711,5 +715,28 @@ const MIND = {
 };
 
 Object.values(MIND.theories).forEach((th) => { const q = FINAL_Q.find((x) => x.id === th.fq); th.t = q.t; th.opts = q.o; th.answer = q.a; });
-return { EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
+// ---------------------------------------------------------------------------
+// YAŞAYAN EKİP (V4.3): oyun durumuna bağlı, bir kez çıkan kısa satırlar. Oyunu durdurmaz, cevap vermez.
+// Konuşmacı: 0 Demir · 1 Defne · 2 Atlas · 3 İdil · 4 Rauf. need(e): bölüm kaydı üzerinde koşul.
+// Karakter kartları: cekirdek-veri.js TEAM (Demir otoriter/korumacı, Defne titiz bilim insanı, Atlas dağınık dâhi,
+// İdil sakin gözlemci, Rauf eski usul arşivci).
+// ---------------------------------------------------------------------------
+const TEAMTALK = [
+  { id: 'ilkDelil', need: (e) => e.ev.length >= 1, lines: [[1, 'İlk delil torbada. Etiketi düzgün yaz; mahkemede ilk bakılan şey etikettir.']] },
+  { id: 'labBekle', need: (e) => Object.keys(e.lab).length >= 1, lines: [[1, 'Numune sırada. Sonucu bekleme; sahada yapacak işin var, laboratuvar seni çağırır.']] },
+  { id: 'avlu', need: (e) => (e.areas || []).includes('avlu') || e.area === 'avlu', lines: [[0, 'Avluda acele etme. Sahne konuşur ama bir kez konuşur.']] },
+  { id: 'notlar', need: (e) => (e.obs || []).length >= 4, lines: [[2, 'Bu kadar not tutuyorsun, sana bir uygulama yazayım mı?'], [1, 'Yazma Atlas. Son uygulaman laboratuvarın yazıcısını kilitledi.']] },
+  { id: 'ilkSonuc', need: (e) => Object.values(e.lab).some((j) => j.read), lines: [[0, 'Sonuç bir veri. Hikâyeyi hâlâ sen kuracaksın.'], [1, 'Ve veriyi hikâyeye uydurmayacaksın.']] },
+  { id: 'bilisim', need: (e) => Object.keys(e.jobs).length >= 1, lines: [[2, 'Kayıtları çekiyorum. Bu arada bana simit almayı düşünebilirsin. Düşünebilirsin diyorum, emir değil.']] },
+  { id: 'ilkCeliski', need: (e) => e.contra.length >= 1, lines: [[3, 'Biri sana yalan söylediğinde öfkelenme. Neden söylediğini merak et.'], [0, 'Merak et ama tutanağa da geçir.']] },
+  { id: 'mazeret', need: (e) => e.contra.length >= 2, lines: [[1, 'Mazeretleri bırak, kanıta bak.'], [3, 'Mazeret de bir veridir Defne. Neyi saklamaya çalıştığını gösterir.'], [1, 'Ölçülemeyen veri, veri değildir.']] },
+  { id: 'yanlis', need: (e) => e.wrong >= 3, lines: [[0, 'Yanlış deneme ayıp değil. Aynı yanlışı ikinci kez yapmak ayıp. Bir adım geri çekil, elindekine yeniden bak.']] },
+  { id: 'teori', need: (e) => !!e.mind && Object.values(e.mind.theory || {}).some(Boolean), lines: [[3, 'Bir teorin var, güzel. Şimdi onu çürütmeye çalış; ayakta kalırsa sağlamdır.'], [2, 'Ben teorilerimi hiç çürütmem.'], [1, 'Biliyoruz Atlas.']] },
+  { id: 'arsiv', need: (e) => Object.keys(e.puz).length >= 2, lines: [[4, 'Bu mahallede kayıtlar hep elden tutulur evlat. Kâğıda güven, söze değil. Kâğıt da yalan söyler ama daha yavaş.']] },
+  { id: 'yedi', need: (e) => e.ev.length >= 7, lines: [[4, 'Eskiden bu kadar delille üç dosya kapatırdık. Sen bir tanesini doğru kapat, yeter.']] },
+  { id: 'ovgu', need: (e) => e.perf >= 65 && e.ev.length >= 5, lines: [[0, 'Defne notlarını okudu, bir şey demedi.'], [1, 'Bu benim dilimde övgüdür. Alışırsın.']] },
+  { id: 'guven', need: (e) => Object.keys(e.puz).length >= 4, lines: [[3, 'Demir sana güveniyor. Bunu ona sorma, söylemez.'], [0, 'İdil.'], [3, 'Gördün mü?']] },
+  { id: 'final', need: (e) => !!e.board?.person, lines: [[0, 'Bir isim koymak kolay. Arkasında durmak zor. Panoyu bir kez daha baştan oku.']] },
+];
+return { TEAMTALK, EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
 })();

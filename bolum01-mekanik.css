@@ -304,3 +304,4 @@ body:has(.ix-bag) .e1-evbar{visibility:hidden}
 @media (prefers-reduced-motion: reduce){.ix-stage.ok::after{animation:none}}
 
 .ix-tut.closing{opacity:0;transition:opacity .15s}
+.b1-where{display:block;margin-top:3px;color:#d8b968;font-size:11.5px;font-style:normal;letter-spacing:.01em}

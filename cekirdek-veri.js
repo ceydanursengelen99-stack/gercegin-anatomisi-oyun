@@ -34,18 +34,25 @@ const SPECS = {
     lite: { insight: 1 },
   },
   saha: {
-    name: 'Saha ve Gözlem Uzmanı', short: 'Saha ve gözlem', skill: 'Gözlem', mentor: 0,
+    name: 'Gözlem Uzmanı', short: 'Gözlem', skill: 'Gözlem', mentor: 0,
     desc: 'Olay yeri senin laboratuvarın. Işığı, gölgeyi ve yerinde durmayan şeyi ilk sen fark edersin.',
     perks: ['Her olay yerinde bir kez “Alan taraması” (delil bölgelerini kısa süre gösterir)', 'Yakın incelemede takılınca etkileşim bölgeleri hafifçe belirir', 'Mekânda “Çevre turu”: ek gözlem kartı', 'Dikkat cezası daha geç ve daha kısa', 'Gözlem deneyimi +%15'],
     fx: { scan: 1, zoneAid: 1, tour: 1, lock: { at: 7, ms: 2000 }, xp: { 'Gözlem': 0.15 } },
     lite: { zoneAid: 1 },
   },
   mantik: {
-    name: 'Mantık ve Strateji Uzmanı', short: 'Mantık ve strateji', skill: 'Mantık', mentor: 0,
-    desc: 'Parçaları birleştirir, teoriyi sınarsın. Demir’in rekonstrüksiyon masasında sana yer var.',
-    perks: ['Analitik Zihin’de “Teoriyi sına”: olası teorilerinden kaçının hâlâ ayakta olduğunu sayar (hangisi olduğunu söylemez)', 'Kişi dosyalarında eksik kanıt sayacı', 'Gerçeklik panosunda desteklenmeyen bağlantılar işaretlenir', 'Final raporundan önce bir kez “Teoriyi gözden geçir”', 'Mantık deneyimi +%15'],
-    fx: { theoryTest: 1, missingCount: 1, boardDetail: 1, finalCheck: 1, freeHint: ['p6', 'p8'], xp: { 'Mantık': 0.15 } },
+    name: 'Mantıksal Analist', short: 'Mantıksal analiz', skill: 'Mantık', mentor: 0,
+    desc: 'Tümdengelim ve eleme. Parçaları birleştirir, teoriyi kendi bildiklerinle sınarsın. Demir’in rekonstrüksiyon masasında sana yer var.',
+    perks: ['Analitik Zihin’de “Teoriyi sına”: olası teorilerinden kaçının hâlâ ayakta olduğunu sayar (hangisi olduğunu söylemez)', 'Gerçeklik panosunda desteklenmeyen bağlantılar işaretlenir', 'Final raporundan önce bir kez “Teoriyi gözden geçir”', 'Mantık deneyimi +%15'],
+    fx: { theoryTest: 1, boardDetail: 1, finalCheck: 1, freeHint: ['p6', 'p8'], xp: { 'Mantık': 0.15 } },
     lite: { theoryTest: 1 },
+  },
+  strateji: {
+    name: 'Stratejik Araştırmacı', short: 'Stratejik araştırma', skill: 'Belge inceleme', mentor: 4,
+    desc: 'Soruşturmayı plan gibi okursun: hangi soru açık, cevabı hangi kapının ardında olabilir? Rauf’un arşiv düzeni sana tanıdık gelir.',
+    perks: ['Açık sorularda ve kişi dosyalarındaki cevapsız sorularda “Nerede:” etiketi: araştırılabilecek mekân ya da yöntem (yalnızca yer; bulunacak şeyi söylemez)', 'Kişi dosyalarında sınanmamış iddia sayacı', 'Belge inceleme deneyimi +%15'],
+    fx: { leads: 1, missingCount: 1, freeHint: ['p1'], xp: { 'Belge inceleme': 0.15 } },
+    lite: { leads: 1 },
   },
   finansal: {
     name: 'Finansal Araştırma Uzmanı', short: 'Finansal araştırma', skill: 'Finansal analiz', mentor: 0,
@@ -95,6 +102,12 @@ const TREES = {
     { id: 'm2', tier: 2, cost: 1, name: 'Kronoloji', desc: 'Davada 1 ek ücretsiz ipucu.', fx: { freeHints: 1 } },
     { id: 'm3', tier: 2, cost: 1, name: 'Tümdengelim', desc: 'Mantık deneyimi ek +%10.', fx: { xp: { 'Mantık': 0.1 } } },
     { id: 'm4', tier: 3, cost: 2, name: 'Stratejist', desc: 'Yanlış çıkarımlar performans puanından yarı yarıya düşer.', fx: { wrongHalf: 1 } },
+  ],
+  strateji: [
+    { id: 's1', tier: 1, cost: 1, name: 'Dosya düzeni', desc: 'Belge inceleme deneyimi ek +%10.', fx: { xp: { 'Belge inceleme': 0.1 } } },
+    { id: 's2', tier: 2, cost: 1, name: 'Öncelik sırası', desc: 'Davada 1 ek ücretsiz ipucu.', fx: { freeHints: 1 } },
+    { id: 's3', tier: 2, cost: 1, name: 'Paralel iş', desc: 'Laboratuvar ve dijital incelemeler ek %5 kısalır.', fx: { mul: { lab: 0.95, digital: 0.95 } } },
+    { id: 's4', tier: 3, cost: 2, name: 'Uzun vadeli plan', desc: 'Yanlış çıkarımlar performans puanından yarı yarıya düşer.', fx: { wrongHalf: 1 } },
   ],
   finansal: [
     { id: 'f1', tier: 1, cost: 1, name: 'Hesap takibi', desc: 'Mali incelemeler ek %10 kısalır.', fx: { mul: { finance: 0.9 } } },
