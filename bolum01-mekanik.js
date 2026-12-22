@@ -36,7 +36,9 @@ const VIS = {
   kutu: { img: 'nesne_kutu', ar: 564 / 288, z: { kimlik: [36, 38, 26, 30] }, sp: { kimlik: { img: 'nesne_o_kimlik', at: [37, 40, 20, 26], rot: 14, under: true } } },
   takvim: { img: 'delil_takvim', z: { bak: [10, 45, 80, 45] } },
   radyo: { scene: 'sahne_depo', focus: [40, 40, 22, 29.33], z: { tara: [20, 22, 60, 30] }, dust: [26, 30, 48, 18] },
-  sandik: { scene: 'sahne_depo', focus: [60, 52, 36, 48], z: {}, openBox: [11, 8, 86, 28] /* geçici açık kapak (A2 görseli gelene kadar) */, sp: { mektup: { img: 'nesne_o_mektup', at: [26, 14, 34, 26], rot: -6, after: 'kod' }, arsiv: { img: 'nesne_o_arsiv', at: [46, 20, 34, 26], rot: 8, after: 'kod' } } },
+  // V4.4b: gerçek kapalı/açık sandık görseli (A2). Açık görselde zarf ve evrak zaten çizili: üstlerine sprite çizilmez,
+  // yalnız görünmez dokunma alanları konur; alınan delilin yeri boşalır ve bir daha dokunulmaz.
+  sandik: { img: 'ix_sandik_kapali', imgOpen: 'ix_sandik_acik', imgTaken: 'ix_sandik_bos', ar: 4 / 3, z: { mektup: [21, 39, 29, 23], arsiv: [47, 40, 26, 27] }, sp: { mektup: { hit: true, fly: 'nesne_o_mektup', at: [21, 39, 29, 23], after: 'kod', name: 'Pullu zarf' }, arsiv: { hit: true, fly: 'nesne_o_arsiv', at: [47, 40, 26, 27], after: 'kod', name: 'İple bağlı evrak' } } },
   // Kapı aralığından sızan ışık: depo görüntüsünün kendisi dar bir yarıktan görünür, kilit açılınca yarık genişler
   kilit: { scene: 'sahne_depo', focus: [28, 8, 44, 58.67], slit: true, title: 'Hamam Han · B-7' },
 };
@@ -126,8 +128,8 @@ function visHtml(id, v) {
   if (v.scene) {
     const f = v.focus, fh = f[2] * 16 / 9 / AR_CROP;
     base = `<img class="ix-bg" src="${src(v.scene)}" alt="" draggable="false" style="width:${10000 / f[2]}%;left:${-f[0] * 100 / f[2]}%;top:${-f[1] * 100 / fh}%">`;
-  } else base = `<img class="ix-img" src="${src(v.img)}" alt="" draggable="false">`;
-  const sp = Object.entries(v.sp || {}).map(([k, x]) => spHtml(k, x)).join('');
+  } else base = `<img class="ix-img" src="${src(v.img)}" alt="" draggable="false">${v.imgOpen ? `<img class="ix-img ix-open" src="${src(v.imgOpen)}" alt="" draggable="false">` : ''}`;
+  const sp = Object.entries(v.sp || {}).map(([k, x]) => spHtml(k, x.hit && v.imgTaken ? { ...x, taken: v.imgTaken } : x)).join('');
   const ink = (v.ink || []).map((x) => `<span class="ix-ink ${x.cls || ''}" style="${box(x.at)};transform:rotate(${x.rot || 0}deg)">${K.esc(x.t)}</span>`).join('');
   const dust = v.dust ? `<span class="ix-dust" style="${box(v.dust)}"></span>` : '';
   const ob = v.openBox ? `<span class="ix-openbox" style="${box(v.openBox)}" aria-hidden="true"><i class="lid"></i><i class="rim"></i><i class="in"></i></span>` : '';
@@ -135,6 +137,9 @@ function visHtml(id, v) {
 }
 const box = (b) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`;
 function spHtml(k, x) {
+  // alındıktan sonra alanda boş sandık katmanının aynı parçası görünür (background konumu görselin tamamına göre)
+  if (x.hit) { const a = x.at, bg = x.taken ? `;--taken:url(${src(x.taken)});background-size:${10000 / a[2]}% ${10000 / a[3]}%;background-position:${a[0] * 100 / (100 - a[2])}% ${a[1] * 100 / (100 - a[3])}%` : '';
+    return `<span class="ix-sp ix-hit${x.after ? ' after' : ''}" data-sp="${k}" data-fly="${x.fly ? src(x.fly) : ''}" role="img" aria-label="${K.esc(x.name || '')}" style="${box(a)}${bg}"></span>`; }
   return `<img class="ix-sp${x.after ? ' after' : ''}${x.faint ? ' faint' : ''}${x.behind ? ' behind' : ''}${x.under ? ' under' : ''}${x.clip ? ' clip' : ''}" data-sp="${k}" src="${src(x.img)}" alt="" draggable="false" style="${box(x.at)};--r:${x.rot || 0}deg">`;
 }
 mek.isOpen = () => !!cur;
@@ -448,7 +453,9 @@ H.take = function (st) {
 function flyFrom(el) {
   const to = document.getElementById('e1-evbar'); if (!el || !to) return;
   const a = el.getBoundingClientRect(), b = to.getBoundingClientRect();
-  const c = el.cloneNode(true); c.className = 'ix-fly'; c.removeAttribute('data-sp');
+  let c = el.cloneNode(true);
+  if (el.dataset.fly) { c = document.createElement('img'); c.src = el.dataset.fly; c.alt = ''; } // görseldeki dokunma alanı: delilin kendi resmi uçar
+  c.className = 'ix-fly'; c.removeAttribute('data-sp');
   Object.assign(c.style, { left: a.left + 'px', top: a.top + 'px', width: a.width + 'px', height: a.height + 'px', translate: '', transform: '' });
   document.body.append(c);
   requestAnimationFrame(() => { Object.assign(c.style, { left: (b.left + b.width / 2 - 20) + 'px', top: (b.top + 4) + 'px', width: '40px', height: '40px', opacity: '0.2' }); });
@@ -657,6 +664,8 @@ H.use = function (st) {
 H.code = function (st) {
   const d = (cur.code = cur.code || Array(st.len).fill(0));
   const pan = document.createElement('div'); pan.className = 'ix-lock';
+  // V4.4b: gerçek kilit görseli (A2) yüklenirse çarklar onun yuvalarına oturur; yüklenemezse eski CSS kilit kalır
+  const li = new Image(); li.onload = () => pan.classList.add('img'); li.src = src('ix_valiz_kilidi');
   pan.innerHTML = `<div class="ix-plate"><div class="ix-wheels">${d.map((n, i) => `<div class="ix-wheel" data-i="${i}"><button class="up" aria-label="${i + 1}. çarkı artır">▲</button><span class="dg" aria-live="polite">${n}</span><button class="dn" aria-label="${i + 1}. çarkı azalt">▼</button></div>`).join('')}</div><button class="ix-pull">Kilidi çek</button></div>`;
   if (st.peek && K.has?.(st.peek.ev)) { // ilgili delile tek dokunuşla bak (bulmaca sırasında)
     pan.insertAdjacentHTML('beforeend', `<button class="ix-peek">${K.esc(st.peek.btn)}</button><div class="ix-peekbox" hidden>${BACK[st.peek.back] || ''}</div>`);
@@ -678,7 +687,7 @@ H.code = function (st) {
   on(pan.querySelector('.ix-pull'), 'click', (ev) => {
     ev.stopPropagation();
     const c = d.join('');
-    if (c === st.answer) { pan.classList.add('open'); prompt('Kilit açıldı.'); setTimeout(() => complete(st), 500); return; }
+    if (c === st.answer) { pan.classList.add('open'); prompt('Kilit açıldı.'); complete(st); return; } // V4.4b: animasyon beklenmeden kayda geçer
     // V4.4 (Bölüm 01): yanlış şifre puan düşürmez; ekip yön gösterir, cevabı söylemez
     cur.codeWrong = (cur.codeWrong || 0) + 1;
     pan.classList.remove('nope'); void pan.offsetWidth; pan.classList.add('nope');
@@ -709,6 +718,13 @@ function camScene(cam, m, ev) {
   const fig = k === 'pos' ? `<span class="fg clerk">${FIG.emre}</span>` : k === 'browse' ? `<span class="fg shopper">${FIG.cust}</span>` : '';
   return `<div class="cs kasa${open ? ' lit' : ''}"><i class="shelf"></i><i class="shelf s2"></i><i class="cnt"></i><i class="pos"><b>${k === 'pos' ? '350,00 TL ✓' : open ? 'HAZIR' : ''}</b></i>${fig}</div>`;
 }
+// V4.4b: gerçek kamera kareleri (A3). Olay anında olay karesi, yoksa dükkânın açık/kapalı boş karesi.
+function camFrame(cam, m, k) {
+  const C = D.CAM, open = m >= hm(C.enter) && m < hm(C.leave), n = cam === 'kapi' ? 1 : 2;
+  const t = k && Object.keys(C.cams[cam].ev).find((x) => C.cams[cam].ev[x][0] === k);
+  return t ? `ix_kam${n}_${t.replace(':', '')}` : `ix_kam${n}_bos_${open ? 'acik' : 'kapali'}`;
+}
+mek.camFrame = camFrame;
 mek.camera = function () {
   const C = D.CAM, a = hm(C.from), b = hm(C.to), e = E();
   // İlerleme kayıtta: seçili kamera, saat ve işaretler (kapatıp açınca korunur)
@@ -718,17 +734,25 @@ mek.camera = function () {
   K.modal(`<div class="tag">BİLİŞİM · ATLAS ERGİN</div><h3>Çukurcuma · Emre’nin dükkânı · 18.03.2026</h3>
     <p><small>İki kamera var: kapı ve kasa. Çubuğu sürükle ya da “sonraki hareket”e bas. Emre’nin dükkâna <b>girdiği</b>, <b>çıktığı</b> ve <b>kartlı satışın</b> yapıldığı anı bul, o an ekrandayken ilgili düğmeye bas.</small></p>
     <div class="b1-cam"><div class="b1-cam-tabs" role="tablist">${Object.entries(C.cams).map(([k, c]) => `<button role="tab" data-cam="${k}">${c.name}</button>`).join('')}</div>
-      <div class="b1-cam-view"><div class="b1-cam-scene"></div><span class="b1-cam-rec"></span><b class="b1-cam-t"></b><span class="b1-cam-tmp">geçici çizim · kamera görüntüsü hazırlanıyor</span></div><p class="b1-cam-log" aria-live="polite"></p>
+      <div class="b1-cam-view"><div class="b1-cam-scene"></div><img class="b1-cam-photo" alt="" draggable="false"><span class="b1-cam-rec"></span><b class="b1-cam-t"></b><span class="b1-cam-tmp">geçici çizim · kamera görüntüsü yüklenemedi</span></div><p class="b1-cam-log" aria-live="polite"></p>
       <div class="b1-cam-bar"><div class="b1-cam-ticks"></div><input type="range" min="${a}" max="${b}" value="${st.t}" step="1" aria-label="Kayıt zamanı" id="b1-camr"><div class="b1-cam-pins"></div>${GA.sum('camLane') ? `<div class="b1-cam-lane" title="İki kameradaki tüm hareketler">${C.marks.map((t) => `<i style="left:${(hm(t) - a) / (b - a) * 100}%"></i>`).join('')}</div>` : ''}</div>
       <div class="b1-cam-jump"><button data-j="-1">‹ önceki hareket</button><button data-j="1">sonraki hareket ›</button></div>
       <div class="b1-cam-marks">${Object.entries(NAME).map(([k, n]) => `<button data-m="${k}">${n}: <b>--:--</b></button>`).join('')}</div></div>
     <p class="e1-msg" aria-live="polite"></p><div class="e1-actions"><button class="b1-cam-help">Atlas’a sor</button><button class="e1-primary" id="b1-camok">Zaman çizelgesini doğrula</button></div>`, (root) => {
     const r = root.querySelector('#b1-camr'), q = (x) => root.querySelector(x), msg = q('.e1-msg');
+    // Bütün kareleri önceden yükle; yüklenemeyen karede çizim yedeği ve “geçici çizim” notu görünür
+    const bad = new Set(), ph0 = q('.b1-cam-photo');
+    ph0.addEventListener('load', () => q('.b1-cam-view').classList.remove('fb'));
+    ph0.addEventListener('error', () => { bad.add(ph0.dataset.k); q('.b1-cam-view').classList.add('fb'); });
+    ['kapi', 'kasa'].forEach((c) => [...Object.values(C.cams[c].ev).map((x) => camFrame(c, hm(C.from), x[0])), camFrame(c, hm(C.from)), camFrame(c, hm(C.enter) + 5)].forEach((id) => { const u = src(id); if (u) { const i = new Image(); i.onerror = () => bad.add(id); i.src = u; } }));
     const pins = () => { q('.b1-cam-pins').innerHTML = Object.entries(st.marks).map(([k, v]) => `<i class="${v.cam === st.cam ? '' : 'other'}" style="left:${(v.t - a) / (b - a) * 100}%">${NAME[k]}</i>`).join('');
       root.querySelectorAll('[data-m]').forEach((bt) => { const v = st.marks[bt.dataset.m]; bt.querySelector('b').textContent = v ? `${tm(v.t)} · ${v.cam === 'kasa' ? 'kasa' : 'kapı'}` : '--:--'; bt.classList.toggle('set', !!v); }); };
     const upd = () => {
       const m = +r.value, ev = evAt(st.cam, m); st.t = m;
       q('.b1-cam-scene').innerHTML = camScene(st.cam, m, ev && ev[1]);
+      const id = camFrame(st.cam, m, ev && ev[1][0]), ph = q('.b1-cam-photo'), u = src(id);
+      if (!u || bad.has(id)) { ph.removeAttribute('src'); ph.dataset.k = ''; q('.b1-cam-view').classList.add('fb'); }
+      else if (ph.dataset.k !== id) { ph.dataset.k = id; ph.alt = `${C.cams[st.cam].name} · ${tm(m)}`; ph.src = u; }
       q('.b1-cam-rec').textContent = '● KAYIT · ' + C.cams[st.cam].name; q('.b1-cam-t').textContent = tm(m) + ':00';
       q('.b1-cam-log').textContent = ev ? `${ev[0]} · ${ev[1][1]}` : 'Hareket yok.';
       q('.b1-cam-log').classList.toggle('ev', !!ev);

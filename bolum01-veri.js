@@ -626,7 +626,7 @@ const X = {
   sandik: { steps: [
     { id: 'kod', kind: 'code', len: 4, answer: '1998', label: 'Sandığın valiz kilidi', peek: { ev: 'foto', back: 'foto', btn: 'Fotoğrafın arkasına bak', near: '2005', nearTxt: '2005, fotoğrafın çekildiği yıl. Arkada Sami için daha önemli bir tarih daha var.', help: 'Sami’nin en değerli günü neydi? Fotoğrafın arkasındaki tarihlere bir daha bak.' } },
     { id: 'mektup', kind: 'take', label: 'Pullu zarfı al', ev: 'mektup' },
-    { id: 'arsiv', kind: 'take', label: 'Altındaki karton dosyayı al', ev: 'arsiv' },
+    { id: 'arsiv', kind: 'take', label: 'İple bağlı evrak demetini al', ev: 'arsiv' },
   ] },
 };
 // [EK] Rauf'un bildiği H.H. baş harfli hanlar (kurgusal). Etiket “B-7”: bodrum, depo.

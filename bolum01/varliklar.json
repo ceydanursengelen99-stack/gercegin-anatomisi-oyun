@@ -406,6 +406,118 @@
    "sahne": "Bulmaca 1 · Yırtılmış belge",
    "hazir": true,
    "ne": "Senedin 4. parçası (2×2, alt sağ). V4.4: mevcut altı parçalık çizimden yeniden kesildi (yeni üretim değil)."
+  },
+  {
+   "kimlik": "ix_sandik_kapali",
+   "dosya": "ix_sandik_kapali.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "İnceleme · sandık",
+   "hazir": true,
+   "ne": "Kapalı sandık, kilit önde (A2). V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_sandik_acik",
+   "dosya": "ix_sandik_acik.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "İnceleme · sandık",
+   "hazir": true,
+   "ne": "Açık sandık; solda pullu zarf, sağda bağlı evrak (A2). V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_valiz_kilidi",
+   "dosya": "ix_valiz_kilidi.png",
+   "tur": "İnceleme görseli",
+   "sahne": "İnceleme · sandık kilidi",
+   "hazir": true,
+   "ne": "Şeffaf, rakamsız dört çarklı pirinç kilit (A2). V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_bos_kapali",
+   "dosya": "ix_kam1_bos_kapali.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "Kapı, kepenk kapalı, boş. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_bos_acik",
+   "dosya": "ix_kam1_bos_acik.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "Kapı, kepenk açık, boş. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_0733",
+   "dosya": "ix_kam1_0733.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "07:33 şemsiyeli yaya. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_0741",
+   "dosya": "ix_kam1_0741.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "07:41 Emre kepengi kaldırıyor (giriş). V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_0826",
+   "dosya": "ix_kam1_0826.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "08:26 kurye paket bırakıyor. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_0840",
+   "dosya": "ix_kam1_0840.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "08:40 Emre çıkıyor, kepengi indiriyor. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam2_bos_kapali",
+   "dosya": "ix_kam2_bos_kapali.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-2",
+   "hazir": true,
+   "ne": "Kasa, dükkân kapalı. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam2_bos_acik",
+   "dosya": "ix_kam2_bos_acik.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-2",
+   "hazir": true,
+   "ne": "Kasa, dükkân açık, boş. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam2_0758",
+   "dosya": "ix_kam2_0758.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-2",
+   "hazir": true,
+   "ne": "07:58 kartlı satış. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam2_0812",
+   "dosya": "ix_kam2_0812.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-2",
+   "hazir": true,
+   "ne": "08:12 kapüşonlu müşteri. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_sandik_bos",
+   "dosya": "ix_sandik_bos.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "İnceleme · sandık",
+   "hazir": true,
+   "ne": "Açık sandık, zarf ve evrak alınmış. Yeni üretim değil: ix_sandik_acik.webp üzerinden nesneler silinip sandık tabanı aynı görselin tahtasıyla dolduruldu (araclar/sandik_bos_katman.py). Alınan delilin yerini boş göstermek için parça parça kullanılır."
   }
  ],
  "alanlar": {
