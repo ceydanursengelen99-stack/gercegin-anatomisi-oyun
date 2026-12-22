@@ -754,5 +754,135 @@ const TEAMTALK = [
   { id: 'guven', need: (e) => Object.keys(e.puz).length >= 4, lines: [[3, 'Demir sana güveniyor. Bunu ona sorma, söylemez.'], [0, 'İdil.'], [3, 'Gördün mü?']] },
   { id: 'final', need: (e) => !!e.board?.person, lines: [[0, 'Bir isim koymak kolay. Arkasında durmak zor. Panoyu bir kez daha baştan oku.']] },
 ];
-return { CHRONO_PUZ, TEACH, TEAMTALK, EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
+// ---------------------------------------------------------------------------
+// V4.5 MİNİ OYUNLAR (isteğe bağlı; ilerlemeyi ve puanı etkilemez, ödül bir kez)
+// yalan: kişinin söylediği üç söz, biri doğru değil. need: hepsi sağlanınca açılır. lie: yanlış sözün sırası.
+// av: mekânda bilmeceyle aranan beş ayrıntı (sahnedeki mevcut nesneler; delil değil).
+// soru: toplanan delil ne söylüyor? Üç seçenek; a: doğru seçenek. Bulmaca cevabını önceden söylememek için
+// ilgili bulmaca ya da analiz bitince açılır.
+// ---------------------------------------------------------------------------
+const MINI = {
+  yalan: {
+    mkeskin: { need: ['q:mkeskin.m2', 'ev:cuzdan'], claim: 'm2', lie: 1, says: ['Sabahları kasayı ben açarım; yardımcım dokuzdan önce gelmez.', 'Kepengi sekiz buçukta açtım; ondan önce aşağı inmedim.', 'Sami’ye arada bir ekmek verirdim.'], why: 'Cüzdandaki fiş: Keskin Bakkal, bu sabah 07:24. Kasayı da kendisi açıyor.' },
+    nermin: { need: ['q:nermin.n2', 'ev:foto'], claim: 'n2', lie: 2, says: ['Sekizi çeyrek geçe Sami’yi yerde buldum.', 'Hemen 112’yi aradım.', 'Sami’nin kimsesi yoktu.'], why: 'Fotoğrafın arkasında “Elif’im doğdu” yazıyor; altına yeni bir numara eklenmiş.' },
+    emre: { need: ['q:emre.e4'], claim: 'e4', lie: 0, says: ['Sami bana hiçbir eşya bırakmadı.', 'Dükkânımı yediyi kırk geçe açarım.', 'Kapıda kamera var.'], why: 'Defterin arka kapağı: “Emre’ye bıraktıklarım: radyo, daktilo, kışlık palto.”' },
+    hasan: { need: ['q:hasan.h3'], claim: 'h3', lie: 2, says: ['Sami her sabah kedilere mama koyardı.', 'Dün akşam Emre’yle Sami burada tartıştı.', 'Sekize on kala bağıran Emre’ydi.'], why: 'Hasan yalnızca bir ses duydu; Ece’nin duyduğu ad “Murat”.' },
+  },
+  av: {
+    sokak: [['kedi', 'Biri burayı bu sabah beslemiş; mama henüz şişmemiş.'], ['serit', 'Şeridin ötesinde meraklılar bekliyor.'], ['afis', 'Yağmur onları duvardan söküyor: vapur, konser.'], ['cayocagi', 'Camı buğulu; içeride biri ellerini ısıtıyor.'], ['merdiven', 'Yüz yaşında taş; ama bir başın düştüğü yer lekesiz.']],
+    avlu: [['pencere', 'Ardında askılar var; hepsi boş.'], ['kasalar', 'Salı günü toptancı gelip götürür.'], ['birikinti', 'Bulanık; dibini göstermiyor.'], ['kapi', 'Kapanınca bütün avlu yankılanır; sokakta bir eşi yok.'], ['oluk', 'Çatıdan inen suyu taşır; ızgarası bir şey tutmuş.']],
+    depo: [['ocak', 'Tek göz; ince belli bardaklar kurumaya bırakılmış.'], ['takvim', 'Bir gün daire içine alınmış.'], ['yatak', 'Battaniye asker düzeninde katlanmış.'], ['radyo', 'Tozda temiz bir dikdörtgen: bir şey yakın zamanda gitmiş.'], ['raflar', 'Sırtlar renk renk; her şeyin bir yeri var.']],
+  },
+  soru: {
+    cuzdan: { need: ['ev:cuzdan'], q: 'Cüzdandaki fiş ne söylüyor?', opts: ['Sami dün akşam alışveriş yapmış.', 'Keskin Bakkal bu sabah 07:24’te açıktı.', 'Fişi Emre kesmiş.'], a: 1, why: 'Fiş: KESKİN BAKKAL · 18.03.2026 · 07:24.' },
+    sise: { need: ['ev:sise'], q: 'Şişe ne anlatıyor?', opts: ['İçki üstüne dökülmüş; biri sahne kurmuş olabilir.', 'Sami sarhoştu.', 'Şişe Sami’nin deposundan.'], a: 0, why: 'Yaka rakı kokuyor ama ağzında koku yok.' },
+    foto: { need: ['ev:foto'], q: 'Fotoğrafın arkası ne söylüyor?', opts: ['Sami İzmir’de yaşıyordu.', 'Fotoğraf Emre’nin dükkânından.', 'Sami’nin bir kızı var; numarayı başka biri eklemiş.'], a: 2, why: '“Elif’im doğdu”; numara yeni mürekkeple, başka bir el yazısıyla.' },
+    kumas: { need: ['ev:kumas', 'lab:L1'], q: 'Kumaş parçası neyin olabilir?', opts: ['Bir iş önlüğünün.', 'Paltonun kendi astarının.', 'Ece’nin parkasının.'], a: 0, why: 'Haki kanvas, bezayağı dokuma, un ve şeker tozu.' },
+    anahtar: { need: ['ev:anahtar'], q: 'Anahtarın etiketi nereyi gösteriyor?', opts: ['Bakkalın arka kapısını.', 'Hamam Han, B-7.', 'Emre’nin dükkânını.'], a: 1, why: 'Etiket: “H.H. B-7”.' },
+    belge: { need: ['ev:belge', 'p1'], q: 'Birleştirdiğin belge ne?', opts: ['Bir kira makbuzu.', 'Bir mektup.', 'Bir emanet senedi.'], a: 2, why: '“…42.500 TL emaneten teslim aldım. Murat Keskin.”' },
+    mektup: { need: ['ev:mektup'], q: 'Mektup ne söylüyor?', opts: ['Sami kızına gitmeye hazırlanıyordu.', 'Sami Murat’ı tehdit ediyordu.', 'Mektup Nermin’e yazılmış.'], a: 0, why: '“Emanet parayı geri alıp yanına gelmek istiyorum.”' },
+    defter: { need: ['ev:defter', 'p3'], q: 'Defter neyi gösteriyor?', opts: ['Murat borcunu kapatmış.', 'Sami Emre’ye borçlu.', 'Kalan emanet 30.000 TL; bugün görüşme var.'], a: 2, why: 'Geri ödenen 12.500, kalan 30.000; “18.03.2026 · görüşme”.' },
+    kimlik: { need: ['ev:kimlik'], q: 'Şirket kimliği bu sabahla bağlantılı mı?', opts: ['Hayır; Sami’nin geçmişini anlatıyor.', 'Evet; katil o şirketten.', 'Kimlik Murat’ın.'], a: 0, why: 'Saraçoğlu Ticaret 2005’te kapanmış; bu sabahla bağı yok.' },
+  },
+};
+// ---------------------------------------------------------------------------
+// V4.5 KISA METİN: oyunda kısa hâl oynar. Tam metin silinmez; seslendirme altyazısı ve tablet arşivi için
+// DLG.<sahne>_tam, PEOPLE soru.aTam / soru.revealTam, LAB/JOBS .resultTam alanlarında korunur.
+// İpucu bilgisi (saat, tutar, ad, yer) kısa hâlde de vardır; olay, saat ve bulmaca cevapları değişmedi.
+// ---------------------------------------------------------------------------
+const KISA_DLG = {
+  merkez_hazir: [['oyuncu', 'Hazırım. Beyoğlu’na gidiyorum.', 'notr'], [0, 'Güzel. Defne ve İdil seninle; Atlas ve Rauf buradan destek verecek.', 'gulumseme']],
+  pano_kaza: [[1, 'Kaza mı? Şişeden içilmemiş, kanda alkol yok, beden taşınmış.', 'ciddi']],
+  merkez_ekipman: [['oyuncu', 'Önce ekipmanımı kontrol edeyim.', 'notr'], [1, 'Eldiven, poşet, büyüteç, kamera. İyi alışkanlık.', 'gulumseme']],
+  sokak: [[1, 'Yağmur izleri siliyor. Önce kurbana bak.', 'ciddi'], [0, 'Takılırsan ipucu iste; bu dosyada ücretsiz.', 'notr']],
+  kurban: [
+    [1, 'Yaka rakı kokuyor ama ağzında koku yok. İçki üstüne dökülmüş.', 'dusunme'],
+    [1, 'Başın arkasında köşeli bir darbe var; ama sahanlık tertemiz. Bu tutmuyor. Cüzdanına bak.', 'ciddi'],
+    [0, 'Cesedi bulan komşu Nermin Aksoy şeridin yanında. Görüşmelere ekledim.', 'notr'],
+  ],
+  kurban_soru: [['oyuncu', 'Yani madde kullanımı değil mi?', 'dusunme'], [1, 'Erken. Deliller karar versin.', 'notr']],
+  cuzdan: [[2, 'Sami Aydın, 1969 doğumlu. Kimliği 2005’ten beri yenilenmemiş; o yıldan sonra hiç kaydı yok.', 'dusunme'], [0, 'Önce bu sabah: fişte 07:24, Keskin Bakkal.', 'ciddi']],
+  esik: [[1, 'Koyu iz, köşeye sinmiş. Örnek alıyorum; kurbandaki yarayla sen karşılaştır.', 'ciddi']],
+  rauf_anahtar: [
+    [4, '“H.H. B-7”: Hamam Han, Şahkulu yokuşunda. Bodrumunda eski depolar var.', 'dusunme'],
+    [4, 'B-7’de bekçi olarak Sami kalıyormuş. Kira her ay elden; defterde “N. Aksoy”. Anahtar sende.', 'ciddi'],
+    [0, 'Nermin Aksoy… Sami’yi bulan komşu. Ona soracağız.', 'dusunme'],
+  ],
+  defter: [[2, 'Emanet defteri! 42.500 emanet, üç kısmi iade; en altta bugün: “18.03.2026 · görüşme”. Murat’la hesap günüymüş.', 'sasirma']],
+  mektup: [[3, 'Gönderilmemiş mektup; pul var, damga yok. “Senin için biriktirdiğim emanet parayı geri alıp yanına gelmek istiyorum.”', 'dusunme']],
+  arsiv: [[1, 'Eski bir şirket tutanağı; “imha edildi” satırı karalanmış, altında “Etmedim. S.A.”', 'dusunme'], [0, 'Dosyaya koy. Bugünle bağı yok; odağımız bu sabah.', 'ciddi']],
+  kimlik: [[2, 'Saraçoğlu Ticaret 2005’te kapanmış. Sami orada arşivdeymiş; izi de o yıl kaybolmuş.', 'dusunme']],
+  lab_ilk: [[1, 'Aldım. Sonuç gelene kadar tanıklarla konuş.', 'gulumseme']],
+  atlas_ilk: [[2, 'Hoş geldin! Gizli sisteme sızmayız; izinli kayıtlara bakarız. Getirdiğini masaya bırak.', 'gulumseme']],
+  idil_ilk: [[3, 'Bir ifade delille çelişiyorsa “delil göster”. Tavır kanıt değildir.', 'dusunme']],
+  p1: [[2, 'Emanet senedi! “Sami Aydın’dan elden 42.500 TL emaneten teslim aldım. 21.01.2026 · Murat Keskin.”', 'sasirma'], [0, 'Atlas, Murat’ın hesap dökümünü iste.', 'ciddi']],
+  p2: [[1, 'C örneği, Murat Keskin’in önlüğü: renk, dokuma, dikiş, toz birebir.', 'ciddi'], [3, 'Önemli ama tek başına yetmez.', 'dusunme']],
+  p3: [[2, 'Senet 42.500; iade 12.500; kalan 30.000. “Kapandı” sözü yalan.', 'ciddi'], [0, 'Sami bu sabah kalan 30.000’i istedi. Murat’ta para yoktu. İşte neden.', 'ciddi']],
+  p4: [[3, 'İki çelişki de delilli: Murat bu sabah Sami’yle arka avluda karşılaştı.', 'ciddi']],
+  p5: [[2, 'Çizelge oturdu: 07:50 Sami avluda, 08:05 Murat önlüksüz, 08:15 Nermin cesedi buluyor.', 'ciddi'], [0, 'Panoya geç; teorini kur.', 'notr']],
+  pano_dogru: [[0, 'Kişi, neden ve üç tür delil. Sağlam. Murat Keskin’i sorguya getirin.', 'ciddi']],
+  pano_eksik: [[0, 'Yön doğru ama tek tür delil yetmez. Fiziksel, mali ve zaman ya da ifade delili birbirini desteklemeli.', 'ciddi']],
+  pano_nermin: [[3, 'Nermin bir iyiliği sakladı. Hangi delil onu avluya koyuyor?', 'dusunme'], [0, 'Teori tutmuyor; Nermin’le ilgili delillere yeniden bak.', 'ciddi']],
+  pano_emre: [[2, 'Emre’nin mazereti var: 07:41–08:40 Çukurcuma’da. Kamera ve kart kaydı.', 'ciddi'], [0, 'Eşya satmak ayıp, cinayet değil. Emre’nin delillerine yeniden bak.', 'ciddi']],
+  pano_neden_esya: [[3, 'Eşya kavgası dün akşam 20:40’taydı. Kişi ile neden aynı hikâyeyi anlatmalı.', 'dusunme']],
+  pano_ilgisiz: [[3, 'Bu delil Sami’nin hayatını anlatıyor, Murat’ın bu sabahını değil. Çıkar.', 'dusunme']],
+  sorgu_giris: [[0, 'Murat Keskin. Bu sabahı önce biz anlatacağız.', 'ciddi'], [3, 'İki inkârınız çöktü: Sami’yle görüşmediniz ve emanet kapandı. Fiş, Ece, senet ve defter aksini söylüyor.', 'ciddi']],
+  itiraf: [
+    ['mkeskin', 'Parayı istedi, hepsini, bu sabah. “Bugün Elif’e gidiyorum” dedi. Bende yoktu.', 'endise'],
+    ['mkeskin', 'Senedi salladı; elinden çekip yırttım. Yakama yapıştı… Yalnızca ittim. Eşiğe düştü, kalkmadı.', 'endise'],
+    ['mkeskin', 'Merdivene sürükledim. Paltosuna rakı döküp yanına bir şişe koydum. Önlük yırtılmıştı; çöpe attım.', 'endise'],
+    [0, 'Yırtık önlüğünüz avludaki çöpten çıktı; düğmedeki parça birebir oturuyor.', 'ciddi'],
+    [0, 'Yardım çağırmak yerine sahne kurdunuz. Bu, bir adamı ikinci kez yok saymak.', 'ciddi'],
+    [0, 'Murat Keskin, ölüme neden olmaktan ve delil karartmaktan gözaltındasınız.', 'ciddi'],
+  ],
+  aciklama: [
+    [3, 'Hasan bağırışı duyup Emre sandı; çarpan kapı bakkalın arka kapısıydı.', 'dusunme'],
+    [2, 'Emre eşyaları satmış; ayıp ama cinayet değil. Daktiloyu Elif’e geri getirecek.', 'notr'],
+    [3, 'Nermin’in sakladığı bir iyilikti: deponun kirası ve dünkü telefon.', 'endise'],
+    [3, 'Elif’e haber verelim. Mektubu da götürelim; babasının ona son yazdığı şey.', 'endise'],
+  ],
+};
+const KISA_Q = {
+  'hasan.h4': { a: [['hasan', 'Sami mi? Tanıdığım üç yılda ağzına koymadı.', 'sasirma']] },
+  'ece.c1': { a: [['ece', 'Adını bilmezdim. Sabahları kedileri beslerdi, selam verirdi.', 'notr']] },
+  'ece.c3': { a: [['ece', '07:45 tramvayıyla geldim. Telefonuma bak: annemle konuşmam 07:58’de başlıyor.', 'notr'], [2, 'Arama kaydı: 07:58–08:05.', 'notr']] },
+  'mkeskin.m2': { a: [['mkeskin', 'Dükkânda yalnızım; kepengi sekiz buçukta açtım. Sami’yi bu sabah görmedim.', 'notr']],
+    reveal: [['mkeskin', 'Tamam, erken indim. Mama aldı, gitti. Konuşmadık.', 'endise'], [3, 'Fiş 07:24’te kesilmiş; dükkânda yalnızdınız.', 'ciddi']] },
+  'mkeskin.m4': { a: [['mkeskin', 'Bizim sattığımız marka. Biri alıp ona vermiştir.', 'endise']] },
+  'mkeskin.m5': { reveal: [['mkeskin', 'Dükkân batıyordu; toptancıya borcum vardı. Kalanını verecektim, yemin ederim.', 'endise']] },
+  'nermin.n3': { a: [['nermin', 'Kimliğinin süresi çoktan dolmuştu. Murat mahallenin esnafıydı; ona güvendi.', 'dusunme']] },
+  'emre.e2': { a: [['emre', 'Laf dalaşıydı. Yanlış anlamıştı; açıkladım, gitti.', 'notr']] },
+  'hasan.h1': { a: [['hasan', 'Her sabah görürüm. Bugün çayı bile içmedi: “Murat’la işim var, bugün hesabı kapatıyoruz” dedi.', 'endise'], ['hasan', 'Cesedi Nermin Hanım buldu; ben fırındaydım.', 'endise']] },
+  'hasan.h2': { a: [['hasan', 'Dün akşam sekiz kırkta Emre’yle Sami burada tartıştı. Radyo, daktilo diyorlardı.', 'dusunme']] },
+  'hasan.h3': { a: [['hasan', 'Sekize on kala bakkal tarafından bir bağırış, sonra gürültü duydum. Emre’ydi, eminim.', 'ciddi'], [3, 'Duymak, görmek değildir. Not edelim.', 'dusunme']],
+    reveal: [['hasan', 'Görmedim aslında; sırtım dönüktü. Bir de demir kapı çarptı. Öyle ağır kapı bir tek bakkalın arka kapısında var.', 'endise']] },
+  'hasan.h5': { a: [['hasan', 'Sami parasını Murat’a emanet ederdi. Ocaktan beri “beni oyalıyor, azar azar veriyor” diyordu.', 'dusunme']] },
+  'ece.c2': { a: [['ece', 'Yedi elli gibi gördüm: bakkalın yan geçidinden arka avluya girdi, göğsünde katlı bir kâğıt.', 'dusunme'], [3, 'Arka avlu. Oraya bakalım.', 'ciddi']] },
+  'ece.c4': { a: [['ece', 'İki erkek sesi: “Bugün dedin Murat, bugün!” “Bağırma!” Sonra demir bir kapı çarptı.', 'dusunme']] },
+  'ece.c5': { a: [['ece', 'Telefonu kapatınca, sekizi beş geçe, Murat Bey’i avlu kapısında gördüm: önlüksüz, sırılsıklam.', 'dusunme']] },
+  'ece.c6': { a: [['ece', '…Gördüm. Biri yerde yatıyordu; sarhoş sandım, inmedim.', 'endise'], [3, 'Doğruyu şimdi söyledin. Bu önemli.', 'gulumseme']] },
+  'mkeskin.m1': { a: [['mkeskin', 'Tanırım; arada ekmek verirdim. İçkiyi bırakamamıştı, yazık.', 'notr']] },
+  'mkeskin.m6': { a: [['mkeskin', 'Önlük her gün bir yere takılır. Bu neyi kanıtlar?', 'endise'], [3, 'Parça kapıda değil, Sami’nin düğmesindeydi.', 'dusunme']] },
+  'nermin.n1': { a: [['nermin', 'Her sabah kahvaltısını götürürdüm. Sekizi çeyrek geçe yerde yatıyordu… Hemen 112’yi aradım.', 'endise']] },
+  'nermin.n2': { reveal: [
+    ['nermin', 'Vardı… Kızı Elif. Numarasını ben buldum, fotoğrafın arkasına ben yazdım. Dün akşam telefonumdan konuştular.', 'endise'],
+    ['nermin', '“Yarın Murat’tan paramı alıp Elif’e gidiyorum” dedi. Kocam bilmesin diye sakladım.', 'endise'],
+    [3, 'Sakladığınız şey, Sami’nin neden Murat’a gittiğini söylüyor.', 'gulumseme']] },
+  'nermin.n4': { a: [['nermin', 'Evet, ayda bin beş yüz lira, el işi paramdan. Sami orada bekçiydi; kazancını Elif için biriktirdi.', 'endise'], [3, 'Bir sırrı saklamak, suç saklamak değildir.', 'dusunme']] },
+  'emre.e3': { a: [['emre', 'Çukurcuma’daki dükkânımdaydım; yediyi kırk geçe açarım. Kapıda kamera var.', 'notr'], [2, 'Kayıtları bilişim masasından isterim.', 'notr']] },
+  'emre.e4': { reveal: [['emre', 'Tamam… Radyoyu, daktiloyu, paltoyu sattım. Dün akşam daktiloyu geri istedi, kızına götürecekti. Kavga ettik.', 'endise'], ['emre', 'Hırsız denmesin diye inkâr ettim. Ama bu sabah dükkânımdaydım.', 'endise']] },
+  'emre.e5': { a: [['emre', 'Radyo her evde var.', 'notr'], [3, 'Gözlerini kaçırdı; ama yazılı kayıt lazım.', 'dusunme']] },
+  'emre.e6': { a: [['emre', 'B-7 bana ait değil; bu etiketi ilk kez görüyorum.', 'notr'], [3, 'Etiketi Rauf çözebilir.', 'dusunme']] },
+};
+const KISA_R = {
+  L1: [[1, 'Haki pamuklu kanvas, sık bezayağı dokuma, kahverengi dikiş. Liflerde un ve şeker tozu; yırtık taze.', 'ciddi'], [1, 'Bir iş önlüğüne benziyor. Şüphelilerin kıyafet örnekleriyle karşılaştıracağız.', 'dusunme']],
+  L2: [[1, 'İçki şişeden içilmemiş, paltoya dökülmüş. Şişe silinmiş; etiket Keskin Bakkal’ın.', 'ciddi'], [1, 'Kanda alkol yok. Ölüm: köşeli taşa çarpma, 07:45–08:15 arası; beden sonra taşınmış.', 'ciddi'], [3, 'Devriyenin notu bununla çelişiyor. Karar senin.', 'dusunme']],
+  F1: [[2, 'Murat’ın hesabı: senetten bir gün sonra 42.500 TL nakit yatmış, ertesi gün toptancıya 38.000 gitmiş.', 'ciddi'], [2, 'Sonra üç ATM çekimi: 5.000 · 2.500 · 5.000. 17 Mart akşamı bakiye eksi 2.340 TL.', 'dusunme']],
+  D1: [[2, 'Emre’nin kapı kamerası: 07:41’de açıyor, 08:40’a kadar çıkmıyor; 07:58’de kartlı satış.', 'ciddi']],
+};
+Object.entries(KISA_DLG).forEach(([k, L]) => { if (!DLG[k + '_tam']) DLG[k + '_tam'] = DLG[k]; DLG[k] = L; });
+Object.entries(KISA_Q).forEach(([id, o]) => { const [pk, qid] = id.split('.'), q = PEOPLE[pk].q.find((x) => x.id === qid);
+  if (o.a) { q.aTam = q.a; q.a = o.a; } if (o.reveal) { q.revealTam = q.reveal; q.reveal = o.reveal; } });
+Object.entries(KISA_R).forEach(([k, L]) => { const X = LAB[k] || JOBS[k]; X.resultTam = X.result; X.result = L; });
+return { MINI, CHRONO_PUZ, TEACH, TEAMTALK, EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
 })();

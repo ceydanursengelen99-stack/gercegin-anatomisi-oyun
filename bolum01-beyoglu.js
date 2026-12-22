@@ -573,7 +573,7 @@ function bottomBar() {
     <button data-bar="canta" onclick="b1.canta()">Çanta${badge(e.ev.length)}</button>
     <button data-bar="zihin" onclick="b1.zihin.open()">Zihin${window.b1?.zihin?.badge?.() || ''}</button>
     <button data-bar="dosya" onclick="b1.dosya()">Dosya${badge(n ? (n > 9 ? '9+' : n) : ready ? '!' : '', 'new')}</button>
-    <button data-bar="ipucu" onclick="b1.hint()">İpucu</button></nav>`;
+    <button data-bar="ipucu" onclick="b1.hint()">İpucu</button>${window.b1?.mini?.avBtn?.() || ''}</nav>`;
 }
 // Çekmece (Çanta / Dosya / Mekânlar): sahnenin üstünde, kapatınca kaldığın yere dönersin
 function drawer(title, body, cls = '') {
@@ -651,7 +651,7 @@ function bindScene() {
   sc.addEventListener('pointercancel', () => { drag = null; });
   sc.addEventListener('dblclick', (ev) => { if (ev.target.closest('#b1-top,#b1-bar,#e1-closeup')) return; if (zoom > 1.05) zoomReset(); else zoomBy(1.8); });
   sc.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0 ? 1.1 : 0.9); }, { passive: false });
-  sc.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); if (Date.now() - dragged < 300) return; pickObj(b.dataset.obj); }));
+  sc.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); if (Date.now() - dragged < 300) return; if (window.b1.mini?.avTap?.(b.dataset.obj)) return; /* V4.5 ayrıntı avı: yalnız sahnedeki doğrudan dokunuş */ pickObj(b.dataset.obj); }));
   requestAnimationFrame(panEdges);
 }
 // Kaydırma sınırı: dünya sahneden genişse (telefonda dikey) yakınlaştırmadan da yatay kaydırılabilir.
@@ -961,7 +961,8 @@ function jobRead(k) {
   e.jobs[k].read = true; xp(10, J.skill, 3); logEvent(`${J.name} sonucu okundu.`); persist(); render();
   say(J.result); stageToast();
 }
-function replay(kind, k) { if (kind === 'lab') say(LAB[k].result); else if (kind === 'job') say(JOBS[k].result); else say(DLG[k]); }
+// V4.5: tabletten yeniden okumada tam metin oynar (oyunda kısa hâl oynamıştı)
+function replay(kind, k) { if (kind === 'lab') say(LAB[k].resultTam || LAB[k].result); else if (kind === 'job') say(JOBS[k].resultTam || JOBS[k].result); else say(DLG[k + '_tam'] || DLG[k]); }
 // Tamamlanma bildirimi: hangi ekranda olursa olsun bir kez
 setInterval(() => {
   if (!s?.b1 || !active()) return;
@@ -1044,7 +1045,7 @@ function interviewView(k) {
       ${q && q.claim && !e.contra.includes(q.id) ? '<button class="e1-primary" onclick="b1.showEv()">Zihin’de sına</button>' : ''}
       ${q && e.contra.includes(q.id) ? '<span class="e1-okline">İfade çürütüldü, kayda geçti</span>' : ''}
       ${q && GA.sum('insight') ? (e.reads.includes(q.id) ? `<p class="ga-insight">${esc(readText(q))}</p>` : `<button onclick="b1.read('${q.id}')">Davranışı oku <small>uzmanlık</small></button>`) : ''}
-      ${q ? `<button onclick="b1.reask('${k}','${q.id}')">Yeniden dinle</button>` : ''}</div>
+      ${q ? `<button onclick="b1.reask('${k}','${q.id}')">Yeniden dinle</button>` : ''}${window.b1?.mini?.lieBtn?.(k) || ''}</div>
     ${GA.sum('reask') && P.reask && (e.talk[k] || []).length && !(e.fu || []).includes(k) ? `<p><button onclick="b1.followUp('${k}')">Yeniden sor: tamamlayıcı bir ayrıntı <small>uzmanlık</small></button></p>` : ''}
     ${GA.sum('moneyNote') ? `<p class="ga-insight"><b>Mali profil:</b> ${esc(P.money)}</p>` : ''}
     <div class="e1-qs">${P.q.map((x) => {
@@ -1083,7 +1084,7 @@ function ask(k, qid) {
   say(e.contra.includes(qid) ? q.reveal : q.a);
   if (first && qid === 'e3') setTimeout(() => toast('Bilişim masasında yeni inceleme açıldı: Emre’nin mazereti.'), 500);
 }
-function reask(k, qid) { const q = PEOPLE[k].q.find((x) => x.id === qid); if (q) say(E().contra.includes(qid) ? q.reveal : q.a); }
+function reask(k, qid) { const q = PEOPLE[k].q.find((x) => x.id === qid); if (q) say(E().contra.includes(qid) ? (q.revealTam || q.reveal) : (q.aTam || q.a)); }
 function showEv() {
   if (window.b1.zihin?.open) { window.b1.zihin.open({ sel: 'q:' + lastQ.q, tab: 'kartlar' }); return; }
   const e = E(), k = lastQ.k, q = PEOPLE[k].q.find((x) => x.id === lastQ.q);
@@ -1684,16 +1685,16 @@ function tabletBody(tab) {
       <div class="tablet-counts">${[['deliller', 'Delil', e.ev.length], ['ifadeler', 'İfade', Object.values(e.talk).flat().length], ['kisiler', 'Kişi', e.met.length]].map(([k, n, c]) => `<button onclick="openTablet('${k}')"><strong>${c}</strong>${n}</button>`).join('')}</div>`
       : `<button class="e1-primary" onclick="closeTablet();b1.openMapCase()">Soruşturma haritasını aç</button>`}`;
   if (tab === 'kurban') { const f = victimFacts(); return `<h3>Kurban</h3>${f.length ? `<div class="b1-vphotos">${victimPhotos()}</div><div class="tablet-record">${f.map(([a, b]) => `<p><b>${a}:</b> ${esc(b)}</p>`).join('')}</div>` : empty('Kimliği bilinmiyor', 'Mahallede “Sami Abi” deniyor. Olay yerinde kurbanı incele.')}`; }
-  if (tab === 'deliller') return `<h3>Deliller · ${EV_ORDER.filter(has).length}/${EV_ORDER.length}</h3>${e.ev.length ? `<div class="e1-tgrid">${e.ev.map((k) => `<article class="tablet-record e1-trec">${evThumb(k)}<div><b>${esc(EV[k].name)}</b><p>${esc(EV[k].desc)}</p>${e.details.includes(k) ? `<p class="e1-detail">${esc(EV[k].detail)}</p>` : ''}<small>${esc(AREAS[EV[k].area].short)} · ${esc(evStatus(k))}</small></div></article>`).join('')}</div>` : empty('Henüz delil yok', 'Olay yerinden topladığın deliller burada görünür.')}
+  if (tab === 'deliller') return `<h3>Deliller · ${EV_ORDER.filter(has).length}/${EV_ORDER.length}</h3>${window.b1?.mini?.quizBanner?.() || ''}${e.ev.length ? `<div class="e1-tgrid">${e.ev.map((k) => `<article class="tablet-record e1-trec">${evThumb(k)}<div><b>${esc(EV[k].name)}</b><p>${esc(EV[k].desc)}</p>${e.details.includes(k) ? `<p class="e1-detail">${esc(EV[k].detail)}</p>` : ''}<small>${esc(AREAS[EV[k].area].short)} · ${esc(evStatus(k))}</small></div></article>`).join('')}</div>` : empty('Henüz delil yok', 'Olay yerinden topladığın deliller burada görünür.')}
     ${Object.keys(FINDINGS).some((k) => cond(FINDINGS[k].need)) ? `<h3>Bulgular</h3>${Object.keys(FINDINGS).filter((k) => cond(FINDINGS[k].need)).map((k) => `<article class="tablet-record"><b>${esc(FINDINGS[k].name)}</b><p>${esc(FINDINGS[k].sub)}</p></article>`).join('')}` : ''}`;
   if (tab === 'kisiler') return `<h3>Şüpheliler ve tanıklar</h3>${e.met.length ? `<div class="e1-tgrid">${e.met.map((k) => { const P = PEOPLE[k]; return `<article class="tablet-record e1-trec">${personArt(k)}<div><b>${esc(P.name)}, ${P.age}</b><p>${P.role === 'tanik' ? 'Tanık' : 'Şüpheli'} · ${esc(P.job)}</p><small>${esc(P.look)}</small>${e.confronted && k === 'mkeskin' ? '<p class="e1-detail">Sorumlu: Sami Aydın’ın ölümü (itiraf etti, gözaltında).</p>' : ''}</div></article>`; }).join('')}</div>` : empty('Henüz kimseyle tanışmadın', 'Olay yerinde çay ocağına, şeride ve çevreye bak.')}<button onclick="closeTablet();go('suspects')">Görüşmelere git</button>`;
   if (tab === 'ifadeler') {
     e.extra.forEach((x) => { if (!x.done) { x.done = true; toast('Ek inceleme tamamlandı.'); } });
     persist();
     const rows = Object.entries(e.talk).flatMap(([k, ids]) => ids.map((id) => {
-      const q = PEOPLE[k].q.find((x) => x.id === id), first = q.a.filter((l) => l[0] === k).map((l) => l[1]).join(' ');
+      const q = PEOPLE[k].q.find((x) => x.id === id), first = (q.aTam || q.a).filter((l) => l[0] === k).map((l) => l[1]).join(' ');
       const isC = e.contra.includes(id), mk = e.marks.includes(id);
-      return `<article class="tablet-record${isC ? ' e1-contra' : ''}"><b>${esc(PEOPLE[k].name)} · ${esc(q.t)}</b><p>“${esc(first)}”</p>${isC ? `<p class="e1-detail">Çürütüldü: “${esc(q.reveal.filter((l) => l[0] === k).map((l) => l[1]).join(' '))}”</p>` : ''}
+      return `<article class="tablet-record${isC ? ' e1-contra' : ''}"><b>${esc(PEOPLE[k].name)} · ${esc(q.t)}</b><p>“${esc(first)}”</p>${isC ? `<p class="e1-detail">Çürütüldü: “${esc((q.revealTam || q.reveal).filter((l) => l[0] === k).map((l) => l[1]).join(' '))}”</p>` : ''}
         <div class="e1-actions"><button onclick="b1.reask('${k}','${id}')">Yeniden oku</button>${isC ? '' : `<button onclick="b1.mark('${id}')">${mk ? 'İşareti kaldır' : 'Çelişki olarak işaretle'}</button>`}${mk && !isC ? '<small>İşaretledin: delille sınanmalı</small>' : ''}</div></article>`;
     }));
     return `<h3>Sorgulama geçmişi</h3><p><small>Çelişki olarak işaretlemek kişisel nottur; ifadeyi resmî olarak çürütmek için görüşmede “delil göster”i kullan.</small></p>${rows.join('') || empty('Henüz ifade yok', 'Tanıklarla ve şüphelilerle görüştükçe ifadeler kaydedilir.')}`;
