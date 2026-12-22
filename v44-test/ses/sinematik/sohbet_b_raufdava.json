@@ -1,0 +1,62 @@
+{
+ "kimlik": "sohbet_b_raufdava",
+ "baslik": "Ekip sohbeti: Eski bir dava",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_raufdava.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "rauf",
+  "atlas",
+  "idil",
+  "demir"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 6.37,
+   "konusan": "rauf",
+   "metin": "1991’de Balat’ta bir saatçi vardı. Dükkânındaki bütün saatler aynı dakikada durmuştu.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 6.72,
+   "bit": 8.32,
+   "konusan": "atlas",
+   "metin": "Bir saniye. Hepsi mi?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 8.67,
+   "bit": 14.03,
+   "konusan": "rauf",
+   "metin": "Hepsi. Biri durdurmuştu ki biz o dakikaya bakalım. Asıl şey başka yerdeydi.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 14.38,
+   "bit": 16.16,
+   "konusan": "idil",
+   "metin": "Dikkati dağıtmak için mi?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 16.51,
+   "bit": 21.37,
+   "konusan": "rauf",
+   "metin": "Dikkati toplamak için. En kolay bakılan yer, en çok saklayan yerdir.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 21.72,
+   "bit": 24.15,
+   "konusan": "demir",
+   "metin": "Yeni gelen bunu ilk günden bilsin.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Rauf Taner: [slowly] 1991’de Balat’ta bir saatçi vardı. Dükkânındaki bütün saatler aynı dakikada durmuştu.\nAtlas Ergin: [playfully] Bir saniye. Hepsi mi?\nRauf Taner: [slowly] Hepsi. Biri durdurmuştu ki biz o dakikaya bakalım. Asıl şey başka yerdeydi.\nİdil Vural: [calmly] Dikkati dağıtmak için mi?\nRauf Taner: [slowly] Dikkati toplamak için. En kolay bakılan yer, en çok saklayan yerdir.\nDemir Karaca: [firmly] Yeni gelen bunu ilk günden bilsin."
+}

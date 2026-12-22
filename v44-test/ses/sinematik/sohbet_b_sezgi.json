@@ -1,0 +1,53 @@
+{
+ "kimlik": "sohbet_b_sezgi",
+ "baslik": "Ekip sohbeti: Sezgi mi veri mi",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_sezgi.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "idil",
+  "defne"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 4.44,
+   "konusan": "idil",
+   "metin": "Şüphelinin ellerini gördün mü? Bardağı bırakırken titredi.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 4.79,
+   "bit": 10.65,
+   "konusan": "defne",
+   "metin": "Titremek bir veri değil İdil. Soğuk olabilir, kahve olabilir, kan şekeri olabilir.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 11,
+   "bit": 17.36,
+   "konusan": "idil",
+   "metin": "Haklısın. Ama bana nereye bakacağını söyledi. Sen de oraya baktığında bir şey bulacaksın.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 17.71,
+   "bit": 20.06,
+   "konusan": "defne",
+   "metin": "…Bulursam bunu kabul etmeyeceğim.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 20.41,
+   "bit": 23.91,
+   "konusan": "idil",
+   "metin": "Biliyorum. Bu yüzden seninle çalışmayı seviyorum.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "İdil Vural: [calmly] Şüphelinin ellerini gördün mü? Bardağı bırakırken titredi.\nDefne Saran: [confidently] Titremek bir veri değil İdil. Soğuk olabilir, kahve olabilir, kan şekeri olabilir.\nİdil Vural: [calmly] Haklısın. Ama bana nereye bakacağını söyledi. Sen de oraya baktığında bir şey bulacaksın.\nDefne Saran: [confidently] …Bulursam bunu kabul etmeyeceğim.\nİdil Vural: [calmly] Biliyorum. Bu yüzden seninle çalışmayı seviyorum."
+}

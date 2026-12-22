@@ -1,0 +1,53 @@
+{
+ "kimlik": "sohbet_b_demir_idil",
+ "baslik": "Ekip sohbeti: Biraz dinlen",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_demir_idil.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "idil",
+  "demir"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 2.3,
+   "konusan": "idil",
+   "metin": "Demir, üç gecedir buradasın.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 2.65,
+   "bit": 4.36,
+   "konusan": "demir",
+   "metin": "Dosya kapanmadan gitmem.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 4.71,
+   "bit": 7,
+   "konusan": "idil",
+   "metin": "Dosya kapandı. Sen hâlâ açıksın.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 7.35,
+   "bit": 8.95,
+   "konusan": "demir",
+   "metin": "…Kahve?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 9.3,
+   "bit": 10.9,
+   "konusan": "idil",
+   "metin": "Çay. Ve sonra eve.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "İdil Vural: [calmly] Demir, üç gecedir buradasın.\nDemir Karaca: [firmly] Dosya kapanmadan gitmem.\nİdil Vural: [calmly] Dosya kapandı. Sen hâlâ açıksın.\nDemir Karaca: [firmly] …Kahve?\nİdil Vural: [calmly] Çay. Ve sonra eve."
+}
