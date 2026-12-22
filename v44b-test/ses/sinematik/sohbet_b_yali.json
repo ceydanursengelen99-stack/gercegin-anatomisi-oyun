@@ -1,0 +1,62 @@
+{
+ "kimlik": "sohbet_b_yali",
+ "baslik": "Ekip sohbeti: Yalıdan sonra",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_yali.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "defne",
+  "idil",
+  "demir",
+  "rauf"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 5.73,
+   "konusan": "defne",
+   "metin": "Murat’ın ceketi geldi. Kumaşın koptuğu yer astarın hemen üstünde. Yüzde yüz.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 6.08,
+   "bit": 10.86,
+   "konusan": "idil",
+   "metin": "Gözaltında bir kez bile Vedat’ın adını söylemedi. Hep “tablo” dedi.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 11.21,
+   "bit": 15.79,
+   "konusan": "demir",
+   "metin": "İnsan bazen kendi yaptığına bakamaz. Ama bakmak zorunda kalacak.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 16.14,
+   "bit": 17.85,
+   "konusan": "rauf",
+   "metin": "Tablo müzeye gidecek mi?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 18.2,
+   "bit": 23.7,
+   "konusan": "demir",
+   "metin": "Gidecek. Önce mührünü inceleyeceğiz. Senin bir şey söyleyeceğin var mı, Rauf?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 24.05,
+   "bit": 25.65,
+   "konusan": "rauf",
+   "metin": "…Henüz değil.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Defne Saran: [confidently] Murat’ın ceketi geldi. Kumaşın koptuğu yer astarın hemen üstünde. Yüzde yüz.\nİdil Vural: [calmly] Gözaltında bir kez bile Vedat’ın adını söylemedi. Hep “tablo” dedi.\nDemir Karaca: [firmly] İnsan bazen kendi yaptığına bakamaz. Ama bakmak zorunda kalacak.\nRauf Taner: [slowly] Tablo müzeye gidecek mi?\nDemir Karaca: [firmly] Gidecek. Önce mührünü inceleyeceğiz. Senin bir şey söyleyeceğin var mı, Rauf?\nRauf Taner: [slowly] …Henüz değil."
+}

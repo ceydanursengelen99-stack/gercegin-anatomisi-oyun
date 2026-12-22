@@ -1,0 +1,723 @@
+{
+ "surum": 2,
+ "bolum": "S01 · B01 · Kimsenin Görmediği Adam",
+ "klasor": "bolum01/",
+ "aciklama": "Görsel eklemek için dosyayı bu klasöre koyun ve kaydın \"hazir\" alanını true yapın. Tıklama alanları \"alanlar\" altında sahne görselinin yüzdesi olarak [x, y, genişlik, yükseklik] biçimindedir; görsel gelince buradan ayarlanır. Kod değişikliği gerekmez.",
+ "gorseller": [
+  {
+   "kimlik": "sahne_sokak",
+   "dosya": "sahne_sokak.webp",
+   "tur": "Arka plan",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "sahne_avlu",
+   "dosya": "sahne_avlu.webp",
+   "tur": "Arka plan",
+   "sahne": "Keskin Bakkal · arka avlu",
+   "hazir": true
+  },
+  {
+   "kimlik": "sahne_depo",
+   "dosya": "sahne_depo.webp",
+   "tur": "Arka plan",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_kurban",
+   "dosya": "nesne_kurban.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_sise",
+   "dosya": "nesne_o_sise.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_cuzdan",
+   "dosya": "nesne_o_cuzdan.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_kumas",
+   "dosya": "nesne_o_kumas.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_foto",
+   "dosya": "nesne_o_foto.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_kedi",
+   "dosya": "nesne_kedi.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_esik",
+   "dosya": "nesne_esik.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Keskin Bakkal · arka avlu",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_anahtar",
+   "dosya": "nesne_o_anahtar.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Keskin Bakkal · arka avlu",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_belge",
+   "dosya": "nesne_o_belge.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Keskin Bakkal · arka avlu",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_izler",
+   "dosya": "nesne_izler.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Keskin Bakkal · arka avlu",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_defter",
+   "dosya": "nesne_o_defter.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_takvim",
+   "dosya": "nesne_takvim.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_kutu",
+   "dosya": "nesne_kutu.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_kimlik",
+   "dosya": "nesne_o_kimlik.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_mektup",
+   "dosya": "nesne_o_mektup.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "nesne_o_arsiv",
+   "dosya": "nesne_o_arsiv.webp",
+   "tur": "Nesne katmanı",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_cuzdan",
+   "dosya": "delil_cuzdan.webp",
+   "tur": "Delil",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_sise",
+   "dosya": "delil_sise.webp",
+   "tur": "Delil",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_foto",
+   "dosya": "delil_foto.webp",
+   "tur": "Delil",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_kumas",
+   "dosya": "delil_kumas.webp",
+   "tur": "Delil",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_anahtar",
+   "dosya": "delil_anahtar.webp",
+   "tur": "Delil",
+   "sahne": "Keskin Bakkal · arka avlu",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_belge",
+   "dosya": "delil_belge.webp",
+   "tur": "Delil",
+   "sahne": "Keskin Bakkal · arka avlu",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_kimlik",
+   "dosya": "delil_kimlik.webp",
+   "tur": "Delil",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_defter",
+   "dosya": "delil_defter.webp",
+   "tur": "Delil",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_mektup",
+   "dosya": "delil_mektup.webp",
+   "tur": "Delil",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_arsiv",
+   "dosya": "delil_arsiv.webp",
+   "tur": "Delil",
+   "sahne": "Hamam Han · Depo B-7",
+   "hazir": true
+  },
+  {
+   "kimlik": "karakter_hasan",
+   "dosya": "karakter_hasan.webp",
+   "tur": "Karakter",
+   "sahne": "Görüşmeler · tablet · diyalog",
+   "hazir": true
+  },
+  {
+   "kimlik": "karakter_ece",
+   "dosya": "karakter_ece.webp",
+   "tur": "Karakter",
+   "sahne": "Görüşmeler · tablet · diyalog",
+   "hazir": true
+  },
+  {
+   "kimlik": "karakter_murat_keskin",
+   "dosya": "karakter_murat_keskin.webp",
+   "tur": "Karakter",
+   "sahne": "Görüşmeler · tablet · diyalog",
+   "hazir": true
+  },
+  {
+   "kimlik": "karakter_nermin",
+   "dosya": "karakter_nermin.webp",
+   "tur": "Karakter",
+   "sahne": "Görüşmeler · tablet · diyalog",
+   "hazir": true
+  },
+  {
+   "kimlik": "karakter_emre",
+   "dosya": "karakter_emre.webp",
+   "tur": "Karakter",
+   "sahne": "Görüşmeler · tablet · diyalog",
+   "hazir": true
+  },
+  {
+   "kimlik": "kurban_sami",
+   "dosya": "kurban_sami.webp",
+   "tur": "Kurban yakın plan",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "kurban_portre",
+   "dosya": "kurban_portre.webp",
+   "tur": "Kurban portresi",
+   "sahne": "Tablet · Kurban",
+   "hazir": true
+  },
+  {
+   "kimlik": "kurban_guncel",
+   "dosya": "kurban_guncel.webp",
+   "tur": "Kurban portresi",
+   "sahne": "Tablet · Kurban",
+   "hazir": true
+  },
+  {
+   "kimlik": "arka_gorusme",
+   "dosya": "arka_gorusme.webp",
+   "tur": "Arka plan",
+   "sahne": "Görüşmeler · son sorgu",
+   "hazir": true
+  },
+  {
+   "kimlik": "delil_takvim",
+   "dosya": "delil_takvim.webp",
+   "tur": "Yakın plan",
+   "sahne": "Sami’nin deposu",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_senet_parca_1",
+   "dosya": "bulmaca_senet_parca_1.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_senet_parca_2",
+   "dosya": "bulmaca_senet_parca_2.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_senet_parca_3",
+   "dosya": "bulmaca_senet_parca_3.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_senet_parca_4",
+   "dosya": "bulmaca_senet_parca_4.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_senet_parca_5",
+   "dosya": "bulmaca_senet_parca_5.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_senet_parca_6",
+   "dosya": "bulmaca_senet_parca_6.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_kumas_referans",
+   "dosya": "bulmaca_kumas_referans.webp",
+   "tur": "Bulmaca görseli",
+   "sahne": "Bulmaca 2 · Kumaş eşleştirme",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_kumas_a",
+   "dosya": "bulmaca_kumas_a.webp",
+   "tur": "Bulmaca görseli",
+   "sahne": "Bulmaca 2 · Kumaş eşleştirme",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_kumas_b",
+   "dosya": "bulmaca_kumas_b.webp",
+   "tur": "Bulmaca görseli",
+   "sahne": "Bulmaca 2 · Kumaş eşleştirme",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_kumas_c",
+   "dosya": "bulmaca_kumas_c.webp",
+   "tur": "Bulmaca görseli",
+   "sahne": "Bulmaca 2 · Kumaş eşleştirme",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_kumas_d",
+   "dosya": "bulmaca_kumas_d.webp",
+   "tur": "Bulmaca görseli",
+   "sahne": "Bulmaca 2 · Kumaş eşleştirme",
+   "hazir": true
+  },
+  {
+   "kimlik": "acilis_beyoglu",
+   "dosya": "acilis_beyoglu.webp",
+   "tur": "Sinematik",
+   "sahne": "Bölüm açılışı",
+   "hazir": true
+  },
+  {
+   "kimlik": "onizleme_beyoglu",
+   "dosya": "onizleme_beyoglu.webp",
+   "tur": "Harita önizlemesi",
+   "sahne": "Soruşturma haritası · tablet kapağı",
+   "hazir": true
+  },
+  {
+   "kimlik": "ofis_istanbul_fotografi",
+   "dosya": "ofis_istanbul_fotografi.webp",
+   "tur": "Ofis ödülü",
+   "sahne": "Kişisel ofis",
+   "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_senet4_parca_1",
+   "dosya": "bulmaca_senet4_parca_1.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true,
+   "ne": "Senedin 1. parçası (2×2, üst sol). V4.4: mevcut altı parçalık çizimden yeniden kesildi (yeni üretim değil)."
+  },
+  {
+   "kimlik": "bulmaca_senet4_parca_2",
+   "dosya": "bulmaca_senet4_parca_2.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true,
+   "ne": "Senedin 2. parçası (2×2, üst sağ). V4.4: mevcut altı parçalık çizimden yeniden kesildi (yeni üretim değil)."
+  },
+  {
+   "kimlik": "bulmaca_senet4_parca_3",
+   "dosya": "bulmaca_senet4_parca_3.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true,
+   "ne": "Senedin 3. parçası (2×2, alt sol). V4.4: mevcut altı parçalık çizimden yeniden kesildi (yeni üretim değil)."
+  },
+  {
+   "kimlik": "bulmaca_senet4_parca_4",
+   "dosya": "bulmaca_senet4_parca_4.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true,
+   "ne": "Senedin 4. parçası (2×2, alt sağ). V4.4: mevcut altı parçalık çizimden yeniden kesildi (yeni üretim değil)."
+  },
+  {
+   "kimlik": "ix_sandik_kapali",
+   "dosya": "ix_sandik_kapali.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "İnceleme · sandık",
+   "hazir": true,
+   "ne": "Kapalı sandık, kilit önde (A2). V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_sandik_acik",
+   "dosya": "ix_sandik_acik.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "İnceleme · sandık",
+   "hazir": true,
+   "ne": "Açık sandık; solda pullu zarf, sağda bağlı evrak (A2). V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_valiz_kilidi",
+   "dosya": "ix_valiz_kilidi.png",
+   "tur": "İnceleme görseli",
+   "sahne": "İnceleme · sandık kilidi",
+   "hazir": true,
+   "ne": "Şeffaf, rakamsız dört çarklı pirinç kilit (A2). V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_bos_kapali",
+   "dosya": "ix_kam1_bos_kapali.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "Kapı, kepenk kapalı, boş. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_bos_acik",
+   "dosya": "ix_kam1_bos_acik.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "Kapı, kepenk açık, boş. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_0733",
+   "dosya": "ix_kam1_0733.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "07:33 şemsiyeli yaya. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_0741",
+   "dosya": "ix_kam1_0741.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "07:41 Emre kepengi kaldırıyor (giriş). V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_0826",
+   "dosya": "ix_kam1_0826.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "08:26 kurye paket bırakıyor. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam1_0840",
+   "dosya": "ix_kam1_0840.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-1",
+   "hazir": true,
+   "ne": "08:40 Emre çıkıyor, kepengi indiriyor. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam2_bos_kapali",
+   "dosya": "ix_kam2_bos_kapali.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-2",
+   "hazir": true,
+   "ne": "Kasa, dükkân kapalı. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam2_bos_acik",
+   "dosya": "ix_kam2_bos_acik.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-2",
+   "hazir": true,
+   "ne": "Kasa, dükkân açık, boş. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam2_0758",
+   "dosya": "ix_kam2_0758.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-2",
+   "hazir": true,
+   "ne": "07:58 kartlı satış. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_kam2_0812",
+   "dosya": "ix_kam2_0812.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "Kamera KAM-2",
+   "hazir": true,
+   "ne": "08:12 kapüşonlu müşteri. V4.4 görsel paketi (A2/A3)."
+  },
+  {
+   "kimlik": "ix_sandik_bos",
+   "dosya": "ix_sandik_bos.webp",
+   "tur": "İnceleme görseli",
+   "sahne": "İnceleme · sandık",
+   "hazir": true,
+   "ne": "Açık sandık, zarf ve evrak alınmış. Yeni üretim değil: ix_sandik_acik.webp üzerinden nesneler silinip sandık tabanı aynı görselin tahtasıyla dolduruldu (araclar/sandik_bos_katman.py). Alınan delilin yerini boş göstermek için parça parça kullanılır."
+  }
+ ],
+ "alanlar": {
+  "sokak": {
+   "kurban": [
+    33,
+    67,
+    22,
+    16
+   ],
+   "o_sise": [
+    61.4,
+    70.4,
+    3.5,
+    5.5
+   ],
+   "o_cuzdan": [
+    43.2,
+    76.1,
+    2.5,
+    2.9
+   ],
+   "o_kumas": [
+    39.7,
+    71.3,
+    1.9,
+    2.4
+   ],
+   "o_foto": [
+    41.3,
+    78.1,
+    2.4,
+    3
+   ],
+   "kedi": [
+    14.5,
+    80.5,
+    5.5,
+    4.4
+   ],
+   "merdiven": [
+    53,
+    58,
+    16,
+    10
+   ],
+   "cayocagi": [
+    86,
+    22,
+    13,
+    38
+   ],
+   "serit": [
+    0,
+    12,
+    10,
+    16
+   ],
+   "afis": [
+    16,
+    9,
+    17,
+    38
+   ],
+   "lamba": [
+    27,
+    2,
+    8,
+    11
+   ],
+   "gecit": [
+    73,
+    46,
+    8,
+    26
+   ]
+  },
+  "avlu": {
+   "kapi": [
+    43,
+    12,
+    19,
+    54
+   ],
+   "esik": [
+    44,
+    67.8,
+    14.5,
+    5
+   ],
+   "o_anahtar": [
+    58.3,
+    73.2,
+    3.2,
+    3.7
+   ],
+   "oluk": [
+    70,
+    40,
+    10,
+    33
+   ],
+   "o_belge": [
+    73.5,
+    70.4,
+    4.7,
+    5.3
+   ],
+   "izler": [
+    14,
+    76,
+    15,
+    6
+   ],
+   "kasalar": [
+    83,
+    36,
+    17,
+    40
+   ],
+   "pencere": [
+    16,
+    4,
+    21,
+    34
+   ],
+   "cop": [
+    0,
+    38,
+    14,
+    50
+   ]
+  },
+  "depo": {
+   "yatak": [
+    2,
+    52,
+    30,
+    28
+   ],
+   "o_defter": [
+    18.8,
+    83,
+    4,
+    4.2
+   ],
+   "raflar": [
+    33,
+    15,
+    35,
+    30
+   ],
+   "radyo": [
+    44,
+    47,
+    14,
+    10
+   ],
+   "takvim": [
+    76,
+    17,
+    9.2,
+    18
+   ],
+   "kutu": [
+    75,
+    64.5,
+    6.8,
+    8
+   ],
+   "o_kimlik": [
+    77.1,
+    68.5,
+    3,
+    3
+   ],
+   "o_mektup": [
+    66.7,
+    66.3,
+    5.1,
+    3.8
+   ],
+   "o_arsiv": [
+    66.7,
+    66.3,
+    5.1,
+    3.8
+   ],
+   "sandik": [
+    64,
+    74,
+    30,
+    20
+   ],
+   "ocak": [
+    80,
+    41,
+    14,
+    16
+   ]
+  }
+ }
+}
