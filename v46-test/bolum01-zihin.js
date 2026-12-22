@@ -55,7 +55,7 @@ Z.migrateV4 = function (c) {
   if (c.puz?.p4) ['m2', 'm3'].forEach((q) => { if (!c.contra.includes(q)) c.contra.push(q); });
   c.contra.forEach((q) => { if (!c.mind.links.includes(q)) c.mind.links.push(q); });
   ['alt', 'elim', 'flag'].forEach((k) => { if (!c.mind[k]) c.mind[k] = {}; });
-  if (!c.mind.assume.sarhos) c.mind.assume.sarhos = c.lab?.L2?.read ? 'curuk' : 'sari';
+  if (!c.mind.assume.sarhos) c.mind.assume.sarhos = c.lab?.L2?.read || c.adli?.read ? 'curuk' : 'sari';
   if (!c.tools) c.tools = c.started ? ['buyutec', 'uv'] : [];
   c.v = 4;
   return c;
@@ -97,14 +97,14 @@ const M = D.MIND;
 const CLAIM_WHO = {};
 Object.entries(D.PEOPLE).forEach(([k, P]) => P.q.forEach((q) => { if (q.claim) CLAIM_WHO[q.id] = k; }));
 const FACT = {
-  L1: (c) => !!c.lab?.L1?.read, L2: (c) => !!c.lab?.L2?.read, F1: (c) => !!c.jobs?.F1?.read, D1: (c) => !!c.jobs?.D1?.read,
+  L1: (c) => !!c.lab?.L1?.read, L2: (c) => !!c.lab?.L2?.read, AT: (c) => !!c.adli?.read, F1: (c) => !!c.jobs?.F1?.read, D1: (c) => !!c.jobs?.D1?.read,
   p1: (c) => !!c.puz?.p1, p2: (c) => !!c.puz?.p2, p3: (c) => !!c.puz?.p3, mektup: (c) => (c.ev || []).includes('mektup'),
 };
 // Oyuncunun bildiği bilgi: gözlem ya da doğrulanmış gerçek (önek olmadan da kabul edilir)
 const bare = (id) => id.replace(/^[a-z]:/, '');
 Z.knows = (c, k) => (c.obs || []).includes(bare(k)) || !!FACT[bare(k)]?.(c);
 const askedQ = (c, q) => (c.talk?.[CLAIM_WHO[q]] || []).includes(q);
-const ANALIZ = ['L1', 'L2', 'F1', 'D1'];
+const ANALIZ = ['L1', 'L2', 'AT', 'F1', 'D1'];
 // Koşul: 'o:'/'g:' bilinen bilgi, 'c:' çürütülmüş iddia, 'q:' sorulmuş iddia
 const met = (c, k) => k.startsWith('c:') ? (c.contra || []).includes(k.slice(2)) : k.startsWith('q:') ? askedQ(c, k.slice(2)) : Z.knows(c, k);
 // Altı kart türü: gercek · iddia · analiz · varsayim · celiski · acik
@@ -283,7 +283,7 @@ Z.attach = function (b1) {
     if (!r.rel) K.lose('varsayim:' + key + ':' + info, 1);
     if (r.state === 'curuk' && c.mind.assume[key] !== 'curuk') {
       c.mind.assume[key] = 'curuk'; K.xp(15, 'Gözlem', 4); K.gain('assume:' + key, 2); K.logEvent(`Varsayım çürütüldü: ${D.MIND.assume[key].name}.`);
-      sel = null; b1.mek?.bark?.(1, 'Kanda alkol yok. Devriyenin notu artık bir varsayım bile değil.');
+      sel = null; b1.mek?.bark?.(1, 'Kanda alkol sıfır. Devriyenin notu artık bir varsayım bile değil.');
     }
     msg = r.msg; K.persist(); draw();
   }

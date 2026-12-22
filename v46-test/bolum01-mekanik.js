@@ -211,6 +211,13 @@ function showSummary() {
     b.onclick = () => { if (mek.extra(sx[0])) { note(sx[1].obs); b.remove(); } };
     cur.root.querySelector('.ix-bottom').append(b);
   }
+  // V4.6b: incelemesi biten ceset Adli Tıp’a gönderilir
+  if (cur.id === 'kurban' && window.b1.adli && (window.b1.adli.sent() || window.b1.adli.ready())) {
+    const b = document.createElement('button'); b.className = 'ix-adli e1-primary';
+    b.textContent = window.b1.adli.sent() ? 'Adli Tıp raporunu aç' : 'Cesedi Adli Tıp’a gönder';
+    b.onclick = () => window.b1.adli.send();
+    cur.root.querySelector('.ix-bottom').append(b);
+  }
   const subs = X[cur.id].steps.filter((st) => st.chain && X[st.chain]).map((st) => st.chain);
   if (subs.length) {
     const b = document.createElement('div'); b.className = 'ix-subs';
@@ -233,6 +240,12 @@ function complete(st) {
   if (cur) { cur.stage.classList.remove('ok'); void cur.stage.offsetWidth; cur.stage.classList.add('ok'); } // kısa başarı parıltısı
   if (st.chain && X[st.chain] && Z.stepOf(e, st.chain) >= 0) {
     setTimeout(() => { if (!cur || cur.id !== id) return; stack.push(id); mek.inspect(st.chain, true); }, 650);
+    return;
+  }
+  if (r === 'done' && id === 'kurban' && window.b1.adli && !window.b1.adli.sent() && window.b1.adli.ready()) {
+    // Kurbanın incelemesi bitti: kapanmaz, özet ve “Adli Tıp’a gönder” düğmesi görünür
+    finish(id);
+    setTimeout(() => { if (cur && cur.id === id) arm(); }, st.obs ? 900 : 500);
     return;
   }
   if (r === 'done') {
