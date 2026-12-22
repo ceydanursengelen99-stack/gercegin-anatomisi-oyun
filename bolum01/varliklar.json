@@ -374,6 +374,38 @@
    "tur": "Ofis ödülü",
    "sahne": "Kişisel ofis",
    "hazir": true
+  },
+  {
+   "kimlik": "bulmaca_senet4_parca_1",
+   "dosya": "bulmaca_senet4_parca_1.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true,
+   "ne": "Senedin 1. parçası (2×2, üst sol). V4.4: mevcut altı parçalık çizimden yeniden kesildi (yeni üretim değil)."
+  },
+  {
+   "kimlik": "bulmaca_senet4_parca_2",
+   "dosya": "bulmaca_senet4_parca_2.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true,
+   "ne": "Senedin 2. parçası (2×2, üst sağ). V4.4: mevcut altı parçalık çizimden yeniden kesildi (yeni üretim değil)."
+  },
+  {
+   "kimlik": "bulmaca_senet4_parca_3",
+   "dosya": "bulmaca_senet4_parca_3.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true,
+   "ne": "Senedin 3. parçası (2×2, alt sol). V4.4: mevcut altı parçalık çizimden yeniden kesildi (yeni üretim değil)."
+  },
+  {
+   "kimlik": "bulmaca_senet4_parca_4",
+   "dosya": "bulmaca_senet4_parca_4.webp",
+   "tur": "Bulmaca parçası",
+   "sahne": "Bulmaca 1 · Yırtılmış belge",
+   "hazir": true,
+   "ne": "Senedin 4. parçası (2×2, alt sağ). V4.4: mevcut altı parçalık çizimden yeniden kesildi (yeni üretim değil)."
   }
  ],
  "alanlar": {
@@ -470,14 +502,24 @@
     3.2,
     3.7
    ],
-   "oluk": [70, 40, 10, 33],
+   "oluk": [
+    70,
+    40,
+    10,
+    33
+   ],
    "o_belge": [
     73.5,
     70.4,
     4.7,
     5.3
    ],
-   "izler": [14, 76, 15, 6],
+   "izler": [
+    14,
+    76,
+    15,
+    6
+   ],
    "kasalar": [
     83,
     36,

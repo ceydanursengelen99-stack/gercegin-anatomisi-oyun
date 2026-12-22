@@ -93,8 +93,13 @@ function teamTalk() {
     const x = (D.TEAMTALK || []).find((x) => !said.includes(x.id) && x.need(e)); if (!x) return;
     said.push(x.id); teamLast = Date.now();
     try { gaStorage.setItem('ga-save', JSON.stringify(s)); } catch (er) { /* kayıt uyarısı persist'te */ }
-    let at = 0;
-    x.lines.forEach(([who, t]) => { setTimeout(() => window.b1.mek?.bark(who, t), at); at += 2400 + Math.min(3600, t.length * 40); });
+    // Satırlar sırayla çıkar; arada oyuncunun istediği bir ipucu ya da geri bildirim gelirse ekip susar (üstüne yazmaz)
+    let at = 0, prev = null, stop = false;
+    x.lines.forEach(([who, t]) => { setTimeout(() => {
+      const el = document.getElementById('b1-bark');
+      if (stop || (prev && el && el.classList.contains('on') && el.dataset.k !== prev)) { stop = true; return; }
+      window.b1.mek?.bark(who, t); prev = t;
+    }, at); at += 2400 + Math.min(3600, t.length * 40); });
   }, 900);
 }
 function active() { return !!s && GA.activeCase() === 'b1'; }
@@ -153,12 +158,19 @@ const toast = (t, k) => GA.toast(t, k);
 function xp(n, sk, sn) { GA.addXp(Math.max(1, Math.round(n * 0.3)), sk, sn); }
 // Gerçeğe yakınlık: her doğru çıkarım bir kez, her farklı yanlış bir kez sayılır
 function gain(key, n) { const e = E(); if (e.got.includes(key)) return false; e.got.push(key); e.perf = Math.min(100, e.perf + n); return true; }
+// V4.4 (Bölüm 01 öğretici): bulmaca ve inceleme yanlışları puan düşürmez; yalnız karar anları (pano, son sorgu,
+// delil gösterme) en fazla 1 puan düşürür. Aynı bulmacada ikinci yanlışta ekipten bir kez öğretici bir cümle gelir.
+const VERDICT = /^(pano|son|goster):/;
+const teachN = {};
 function lose(key, n) {
   const e = E();
   e.wrong++; bumpReveal(key);
+  const pz = key.split(':')[0]; teachN[pz] = (teachN[pz] || 0) + 1;
+  if (teachN[pz] === 2 && D.TEACH?.[pz]) setTimeout(() => window.b1.mek?.bark(...D.TEACH[pz]), 900);
   if (e.bad.includes(key)) { persist(); return false; }
   e.bad.push(key);
-  e.perf = Math.max(0, e.perf - (GA.sum('wrongHalf') && e.wrong % 2 ? 0 : Math.min(1, n))); // her yanlış en fazla 1 puan
+  const pen = VERDICT.test(key) ? Math.min(1, n) : 0;
+  e.perf = Math.max(0, e.perf - (GA.sum('wrongHalf') && e.wrong % 2 ? 0 : pen));
   persist(); window.tone && tone(180);
   return true;
 }
@@ -1125,17 +1137,17 @@ function bumpReveal(key) {
   if (!REVEALABLE.includes(k) || (phLv[k] || 0) < 3) return;
   phWrong[k] = (phWrong[k] || 0) + 1;
   const bar = $('#e1-modal .e1-actions');
-  if (phWrong[k] >= 3 && bar && !bar.querySelector('.b1-reveal')) bar.insertAdjacentHTML('beforeend', `<button class="b1-reveal" onclick="b1.reveal('${k}')">Cevabı göster (−3 gerçeğe yakınlık)</button>`);
+  if (phWrong[k] >= 3 && bar && !bar.querySelector('.b1-reveal')) bar.insertAdjacentHTML('beforeend', `<button class="b1-reveal" onclick="b1.reveal('${k}')">Cevabı göster (−1 gerçeğe yakınlık)</button>`);
 }
 function reveal(k) {
   const e = E(); if (e.puz[k]) return;
-  e.perf = Math.max(0, e.perf - 3); e.revealed = (e.revealed || []).concat(k);
+  e.perf = Math.max(0, e.perf - 1); e.revealed = (e.revealed || []).concat(k);
   const M = D.MONEY, F = D.FABRICS.find((x) => x.match);
   const ANS = {
-    p1: () => { e.p1.placed = [0, 1, 2, 3, 4, 5]; return `Parçalar yerine oturdu. EMANET SENEDİ · ${D.SENET.body} ${D.SENET.place} · ${D.SENET.sign}`; },
+    p1: () => { e.p1.placed = [0, 1, 2, 3]; return `Parçalar yerine oturdu. EMANET SENEDİ · ${D.SENET.body} ${D.SENET.place} · ${D.SENET.sign}`; },
     p2: () => `Eşleşen örnek: ${F.id} · ${F.who}. Renk, dokuma, dikiş ve toz dördü de tutuyor.`,
     p3: () => `Kalan ${tl(M.kalan)} TL. Dökümdeki satır: senetten bir gün sonra yatan 42.500 TL.`,
-    p5: () => { e.p5 = D.CHRONO.map((c) => c[0]); return 'Doğru sıra: ' + D.CHRONO.map((c) => c[1].replace(/\.$/, '')).join(' → ') + '.'; },
+    p5: () => { const C = D.CHRONO.filter((c) => D.CHRONO_PUZ.includes(c[0])); e.p5 = C.map((c) => c[0]); return 'Doğru sıra: ' + C.map((c) => c[1].replace(/\.$/, '')).join(' → ') + '.'; },
   };
   if (!e.got.includes('puz:' + k)) e.got.push('puz:' + k); // gösterilen cevap gerçeğe yakınlık kazandırmaz
   const txt = ANS[k](); logEvent(`${PNAME[k]}: cevap gösterildi (−3).`);
@@ -1182,26 +1194,28 @@ function lockedRow(k) {
   return `<small class="b1-lockwhy">Kilitli · ${m.length} eksik: ${esc(m[0]?.t || '')}${m.length > 1 ? ' …' : ''}</small><button onclick="b1.puzzle('${k}')">Neden kilitli?</button>`;
 }
 
-// --- Bulmaca 1: yırtılmış senet. 6 karışık parça; sürükle ya da önce parçaya sonra yuvaya dokun (klavye: Enter/Boşluk).
+// --- Bulmaca 1: yırtılmış senet. V4.4: 4 karışık parça (2×2); sürükle ya da önce parçaya sonra yuvaya dokun (klavye: Enter/Boşluk).
 // Parçalar tek bir ana senet görselinden kesilmiştir; döndürme yoktur. Doğru yuvaya bırakılan parça yerine oturur.
 function senetHtml() {
   const S = D.SENET;
   return `<div class="b1-senet"><h4>${S.head}</h4><p>${S.body}</p><div class="b1-senet-foot"><span>${S.place}</span><span>${S.sign}<br><i class="b1-imza">M. Keskin</i></span></div></div>`;
 }
 function pieceHtml(i, placed) {
-  const r = Math.floor(i / 3), c = i % 3, img = art('bulmaca_senet_parca_' + (i + 1));
-  return `<div class="b1-piece${placed ? ' placed' : ''}${img ? ' img' : ''}" data-p="${i}" ${placed ? '' : 'tabindex="0" role="button"'} aria-label="${placed ? 'Yerleşmiş senet parçası' : 'Senet parçası'}" style="--rot:${placed ? 0 : ((i * 37) % 11) - 5}deg">
-    ${img ? `<img src="${img}" alt="" draggable="false">` : `<div class="b1-piece-in" style="left:${-c * 100}%;top:${-r * 100}%">${senetHtml()}</div>`}</div>`;
+  const r = Math.floor(i / 2), c = i % 2, img = art('bulmaca_senet4_parca_' + (i + 1));
+  return `<div class="b1-piece${placed ? ' placed' : ''}${img ? ' img' : ''}" data-p="${i}" ${placed ? '' : 'tabindex="0" role="button"'} aria-label="${placed ? 'Yerleşmiş senet parçası' : 'Senet parçası'}" style="--rot:${placed ? 0 : ((i * 37) % 11) - 5}deg;--ox:${c ? '-1.67%' : '0'};--oy:${r ? '-2.5%' : '0'}">
+    ${img ? `<img src="${img}" alt="" draggable="false">` : `<div class="b1-piece-in" style="left:${-c * 100}%;top:${-r * 100}%" data-rc="${r}${c}">${senetHtml()}</div>`}</div>`;
 }
-function shuffled() { const a = [0, 1, 2, 3, 4, 5]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.join('') === '012345' ? [3, 0, 5, 1, 4, 2] : a; }
+const SENET_N = 4;
+function shuffled() { const a = [0, 1, 2, 3]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a.join('') === '0123' ? [2, 0, 3, 1] : a; }
 function puzzleDoc() {
   const e = E();
-  if (!e.p1 || !Array.isArray(e.p1.order)) { e.p1 = { order: shuffled(), placed: [] }; persist(); }
+  // Eski (6 parçalı) kayıt: yerleştirme yeniden başlar; bulmaca çözülmüşse dokunulmaz
+  if (!e.p1 || !Array.isArray(e.p1.order) || e.p1.order.length !== SENET_N) { e.p1 = { order: shuffled(), placed: [] }; persist(); }
   const P = e.p1, done = !!e.puz.p1;
   let selP = null;
   modal(`<div class="tag">BULMACA 1 · BELGE BİRLEŞTİRME</div><h2>Yırtılmış belge</h2>
     <p>${done ? 'Belge birleştirildi.' : 'Islak, yırtık kâğıt parçalarını yazı satırlarını ve yırtık kenarları takip ederek yerine yerleştir. Sürükleyebilir ya da önce parçaya, sonra yuvaya dokunabilirsin. Yanlış yuva parçayı geri gönderir; deneme sınırı yok.'}</p>
-    <div class="b1-docwrap"><div class="b1-docgrid${done ? ' whole' : ''}" id="b1-docgrid">${[0, 1, 2, 3, 4, 5].map((i) => `<div class="b1-cell" data-cell="${i}" ${done || P.placed.includes(i) ? '' : 'tabindex="0" role="button"'} aria-label="Yuva: ${i < 3 ? 'üst' : 'alt'} sıra, ${['sol', 'orta', 'sağ'][i % 3]}">${done || P.placed.includes(i) ? pieceHtml(i, true) : ''}</div>`).join('')}</div>
+    <div class="b1-docwrap"><div class="b1-docgrid${done ? ' whole' : ''}" id="b1-docgrid">${[0, 1, 2, 3].map((i) => `<div class="b1-cell" data-cell="${i}" ${done || P.placed.includes(i) ? '' : 'tabindex="0" role="button"'} aria-label="Yuva: ${i < 2 ? 'üst' : 'alt'} sıra, ${['sol', 'sağ'][i % 2]}">${done || P.placed.includes(i) ? pieceHtml(i, true) : ''}</div>`).join('')}</div>
     <div class="b1-tray" id="b1-tray">${done ? '' : P.order.filter((i) => !P.placed.includes(i)).map((i) => pieceHtml(i)).join('')}</div></div>
     ${done ? `<p class="b1-senet-read"><b>EMANET SENEDİ</b> · ${esc(D.SENET.body)} <b>${esc(D.SENET.place)}</b> · ${esc(D.SENET.sign)}</p>` : ''}
     <p class="e1-msg"></p><div class="e1-actions">${done ? '' : hintBtn('p1')}</div>`, (root) => {
@@ -1213,7 +1227,7 @@ function puzzleDoc() {
       if (P.placed.includes(+cell.dataset.cell)) { msg('Bu yuva zaten dolu. Seçili parça için boş bir yuva dene.'); return; }
       if (+cell.dataset.cell !== i) { lose('p1:' + i + '>' + cell.dataset.cell, 1); msg('Bu parça oraya uymuyor: yırtık kenarlar ve yazı satırları devam etmiyor.'); return; }
       cell.innerHTML = pieceHtml(i, true); cell.removeAttribute('tabindex'); cell.removeAttribute('role'); p.remove(); P.placed.push(i); selP = null; persist(); window.tone && tone(640); msg('');
-      if (P.placed.length === 6) {
+      if (P.placed.length === SENET_N) {
         solved('p1', 30, 'Belge inceleme', 'Belge birleştirildi: emanet senedi');
         root.querySelector('.b1-docgrid').classList.add('whole');
         msg('Belge tamam: “Beyoğlu, 21.01.2026” tarihli senette Murat Keskin, Sami Aydın’dan toplam 42.500 TL emanet aldığını imzalamış.');
@@ -1260,7 +1274,7 @@ function puzzleFabric() {
   let pick = e.puz.p2 ? 'C' : null;
   const draw = (root) => {
     root.querySelector('#b1-fab').innerHTML = `<div class="b1-fabref"><small>REFERANS · Sami’nin paltosundaki parça</small>${swatch(D.FABRIC_REF.css, true, 'referans')}</div>
-      <div class="b1-fabgrid">${D.FABRICS.map((f) => `<button class="b1-fab${pick === f.id ? ' on' : ''}" data-f="${f.id}"><small>ÖRNEK ${f.id}</small>${swatch(f.css, pick === f.id, f.id.toLowerCase())}<span>${esc(f.who)}</span></button>`).join('')}</div>`;
+      <div class="b1-fabgrid">${D.FABRICS.map((f, fi) => `<button class="b1-fab${pick === f.id ? ' on' : ''}" data-f="${f.id}"><small>ÖRNEK ${'ABC'[fi]}</small>${swatch(f.css, pick === f.id, f.id.toLowerCase())}<span>${esc(f.who)}</span></button>`).join('')}</div>`;
     root.querySelectorAll('[data-f]').forEach((b) => b.onclick = () => { if (e.puz.p2) return; pick = b.dataset.f; draw(root); });
   };
   modal(`<div class="tag">BULMACA 2 · MİKROSKOP · DEFNE SARAN</div><h2>Kumaş eşleştirme</h2>
@@ -1289,12 +1303,13 @@ function puzzleMoney() {
   const e = E(), M = D.MONEY, done = !!e.puz.p3, note = GA.sum('moneyNote');
   modal(`<div class="tag">BULMACA 3 · MALİ İNCELEME · ATLAS ERGİN</div><h2>Kayıp para</h2>
     <p>Sami’nin emanet defterini, Murat’ın imzaladığı senedi ve Murat’ın hesap dökümünü karşılaştır. Murat “o iş kapandı, bütün parasını geri verdim” diyor.</p>
-    <div class="b1-money"><div><h4>Sami’nin emanet defteri · Murat Keskin</h4>${art('delil_defter') ? `<img class="b1-ledger-img" src="${art('delil_defter')}" alt="Emanet defterinin açık sayfaları">` : ''}<table class="e1-log b1-ledger"><tbody>${D.LEDGER.map(([d, t, n, k]) => `<tr class="${note && k === 'out' ? 'b1-mk' : ''}"><td>${d}</td><td>${esc(t)}</td><td class="num">${k === 'note' ? '' : (k === 'out' ? '−' : '') + tl(n)}</td></tr>`).join('')}</tbody></table>
+    <div class="b1-money"><div><h4>Sami’nin emanet defteri · Murat Keskin</h4>${art('delil_defter') ? `<img class="b1-ledger-img" src="${art('delil_defter')}" alt="Emanet defterinin açık sayfaları">` : ''}<table class="e1-log b1-ledger"><tbody>${D.LEDGER.map(([d, t, n, k], li) => `<tr class="${note && k === 'out' ? 'b1-mk' : ''}${k === 'note' ? '' : ' b1-lrow'}" data-l="${li}" ${k === 'note' ? '' : 'tabindex="0" role="button" aria-pressed="false"'}><td>${d}</td><td>${esc(t)}</td><td class="num">${k === 'note' ? '' : (k === 'out' ? '−' : '') + tl(n)}</td></tr>`).join('')}</tbody></table>
       ${note ? '<p class="ga-insight">Mali uzmanlık: iade satırları vurgulandı.</p>' : ''}
       <p class="b1-senet-mini"><b>Senet (21.01.2026):</b> “bugüne dek elden toplam 42.500 TL emaneten teslim aldım… Geri ödenenler Sami’nin defterindedir.”</p></div>
     <div><h4>Murat Keskin · hesap dökümü${GA.sum('ledgerSort') ? ' <button class="b1-sortbtn" id="b1-sort" aria-pressed="false">Tutara göre sırala</button>' : ''}</h4><table class="e1-log b1-bank"><tbody>${D.BANK.map(([d, t, n], i) => `<tr data-r="${i}" tabindex="0" class="${done && i === M.row ? 'ok' : ''}"><td>${d}</td><td>${esc(t)}</td><td class="num">${n > 0 ? '+' : '−'}${tl(Math.abs(n))}</td></tr>`).join('')}</tbody></table>
     <p><small>${esc(D.BANK_NOTE)}</small></p>
-    <label class="b1-in">Sami’nin Murat’ta kalan parası <input id="b1-kalan" inputmode="numeric" placeholder="TL" value="${done ? M.kalan : ''}"></label>
+    <p class="b1-iade-sum" aria-live="polite">Defterde iade satırlarına dokun; tablet toplar. Seçilen iadeler: <b>0</b> TL</p>
+    <div class="b1-kalan-opts" role="group" aria-label="Sami’nin Murat’ta kalan parası"><span>Sami’nin Murat’ta kalan parası:</span>${M.opts.map((v) => `<button class="b1-kopt${done && v === M.kalan ? ' on' : ''}" data-v="${v}">${tl(v)} TL</button>`).join('')}</div>
     <p><small>Dökümde Sami’nin parasının Murat’ın hesabına girdiği satıra dokun: senetteki tutarla aynı satır.</small></p></div></div>
     <p class="e1-msg"></p><div class="e1-actions">${done ? '' : `<button class="e1-primary" id="b1-mok">Hesabı kontrol et</button>${hintBtn('p3')}`}</div>`, (root) => {
     let row = done ? M.row : null;
@@ -1305,13 +1320,20 @@ function puzzleMoney() {
       rows.sort((x, y) => on ? Math.abs(D.BANK[y.dataset.r][2]) - Math.abs(D.BANK[x.dataset.r][2]) : x.dataset.r - y.dataset.r).forEach((r) => tb.append(r));
       ev.currentTarget.setAttribute('aria-pressed', on); ev.currentTarget.textContent = on ? 'Tarih sırasına dön' : 'Tutara göre sırala';
     });
+    // V4.4: defterde iade satırlarını oyuncu seçer, tablet toplar; kalan tutar üç seçenekten seçilir
+    let kalan = done ? M.kalan : null;
+    const sel = new Set();
+    const sum = () => { const t = [...sel].reduce((a, li) => a + D.LEDGER[li][2] * (D.LEDGER[li][3] === 'out' ? 1 : 0), 0), inn = [...sel].some((li) => D.LEDGER[li][3] === 'in');
+      root.querySelector('.b1-iade-sum').innerHTML = `Seçilen iadeler: <b>${tl(t)}</b> TL${inn ? ' · <i>senet toplamı bir iade değil</i>' : ''}`; };
+    root.querySelectorAll('.b1-lrow').forEach((tr) => { const tg = () => { if (done) return; const li = +tr.dataset.l; if (sel.has(li)) sel.delete(li); else sel.add(li); tr.classList.toggle('sel', sel.has(li)); tr.setAttribute('aria-pressed', sel.has(li)); sum(); };
+      tr.onclick = tg; tr.onkeydown = (k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); tg(); } }; });
+    root.querySelectorAll('.b1-kopt').forEach((b) => b.addEventListener('click', () => { if (done) return; kalan = +b.dataset.v; root.querySelectorAll('.b1-kopt').forEach((x) => x.classList.toggle('on', x === b)); }));
     root.querySelectorAll('.b1-bank tr').forEach((tr) => { tr.onclick = () => pickRow(tr); tr.onkeydown = (k) => { if (k.key === 'Enter' || k.key === ' ') { k.preventDefault(); pickRow(tr); } }; });
     root.querySelector('#b1-mok')?.addEventListener('click', () => {
-      const num = (id) => Number(String(root.querySelector(id).value).replace(/[^\d]/g, ''));
-      const i = M.iade, k = num('#b1-kalan'), m = root.querySelector('.e1-msg');
+      const k = kalan, m = root.querySelector('.e1-msg');
       m.classList.remove('hint');
-      if (!k || row == null) { m.textContent = 'Kalan tutarı yaz ve dökümde bir satır seç.'; return; }
-      if (k !== M.kalan) { lose('p3:kalan:' + k, 1); m.textContent = `Kalan ${tl(k)} değil. Senetteki toplamdan defterdeki “kısmi iade” satırlarının toplamını çıkar.`; return; }
+      if (!k || row == null) { m.textContent = 'Kalan tutarı seç ve dökümde bir satır seç.'; return; }
+      if (k !== M.kalan) { lose('p3:kalan:' + k, 1); m.textContent = `Kalan ${tl(k)} TL değil. Defterdeki iade satırlarının hepsini seç; senetteki 42.500 TL’den o toplamı çıkar.`; return; }
       if (row !== M.row) { lose('p3:satir:' + row, 1); m.textContent = 'Tutarlar doğru. Ama seçtiğin satır senetteki tutarla eşleşmiyor.'; return; }
       solved('p3', 35, 'Mali analiz', 'Kayıp para bulundu: kalan 30.000 TL');
       m.textContent = `Doğru: ${tl(M.iade)} TL iade edilmiş, ${tl(M.kalan)} TL hâlâ Murat’ta. Senetten bir gün sonra tam 42.500 TL Murat’ın hesabına yatmış ve ertesi gün toptancıya gitmiş. “Kapandı” sözü çöktü.`;
@@ -1358,7 +1380,7 @@ function puzzleContra() {
 
 // --- Bulmaca 5: kronoloji (sürükle ya da oklarla sırala)
 function puzzleChrono() {
-  const e = E(), C = D.CHRONO, done = !!e.puz.p5;
+  const e = E(), C = D.CHRONO.filter((c) => D.CHRONO_PUZ.includes(c[0])), done = !!e.puz.p5;
   const opened = new Set();
   // Kaynağın kendisi: oyuncu bu cevabı dinlediyse ya da gözlemi bulduysa metin; yoksa nereden öğrenileceği
   const chronoDetail = (id) => (D.CHRONO_SRC[id] || []).map((src) => {
@@ -1368,7 +1390,7 @@ function puzzleChrono() {
     const lines = [...q.a, ...((e.contra || []).includes(qid) && q.reveal ? q.reveal : [])].filter((l) => l[0] === pk);
     return lines.map((l) => `<p><b>${esc(P.name)}:</b> “${esc(l[1])}”</p>`).join('');
   }).join('');
-  if (!Array.isArray(e.p5) || e.p5.length !== C.length) { e.p5 = ['k5', 'k2', 'k7', 'k3', 'k1', 'k6', 'k4']; persist(); }
+  if (!Array.isArray(e.p5) || e.p5.length !== C.length || e.p5.some((k) => !D.CHRONO_PUZ.includes(k))) { e.p5 = ['k6', 'k3', 'k7', 'k5']; persist(); }
   const draw = (root) => {
     const list = done ? C.map((c) => c[0]) : e.p5;
     root.querySelector('#b1-chrono').innerHTML = list.map((id, i) => { const c = C.find((x) => x[0] === id); return `<li class="b1-card${done ? ' ok' : ''}" data-id="${id}">
@@ -1395,7 +1417,7 @@ function puzzleChrono() {
     }));
   };
   modal(`<div class="tag">BULMACA 5 · ZAMAN ÇİZELGESİ · ATLAS ERGİN</div><h2>Kronoloji</h2>
-    <p>Olay kartlarını ifadelere ve delillere göre en erkenden en geçe sırala. Kartları tutamaktan sürükleyebilir ya da oklarla taşıyabilirsin.</p>
+    <p>18 Mart sabahının dört olayını ifadelere ve delillere göre en erkenden en geçe sırala. Kartları tutamaktan sürükleyebilir ya da oklarla taşıyabilirsin.</p>
     <ol id="b1-chrono" class="b1-chrono"></ol><p class="e1-msg">${done ? 'Kronoloji doğrulandı. Saatler kartlarda.' : ''}</p>
     <div class="e1-actions">${done ? '' : `<button class="e1-primary" id="b1-cok">Sırayı kontrol et</button>${hintBtn('p5')}`}</div>`, (root) => {
     draw(root);

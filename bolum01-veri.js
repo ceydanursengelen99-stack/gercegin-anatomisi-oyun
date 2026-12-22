@@ -45,7 +45,7 @@ const EV = {
     detail: 'Şişenin arkasında el yazısıyla fiyatı yazılmış küçük bir etiket: “KESKİN BKL.” Şişenin içi hâlâ ıslak; ama kurbanın ağzında içki kokusu yok.' },
   foto: { name: 'Aile fotoğrafı', area: 'sokak', cat: 'ilgisiz',
     desc: 'Cüzdanın arkasından kayan, naylon kılıfa özenle sarılmış eski bir fotoğraf: Sami ve elini tuttuğu küçük bir kız, yağmurlu bir sahil yolunda.',
-    detail: 'Arkasında solmuş mürekkeple: “Elif, 7 yaşında — Eminönü, 2005”. Altında yeni bir mürekkeple ve başka bir el yazısıyla bir İzmir telefon numarası.' },
+    detail: 'Arkasında solmuş mürekkeple: “Elif’im doğdu · 1998 — Eminönü, 2005”. Altında yeni bir mürekkeple ve başka bir el yazısıyla bir İzmir telefon numarası.' },
   kumas: { name: 'Kumaş parçası', area: 'sokak', cat: 'notr', unit: 'lab',
     desc: 'Paltonun düğmesine takılı kalmış, avuç içi büyüklüğünde haki bir kumaş parçası. Paltonun kendi kumaşı değil; kenarları taze yırtılmış.',
     detail: 'Kahverengi bir dikiş hattı; liflerin arasında ince, beyaz bir toz: un ya da şeker gibi.' },
@@ -142,12 +142,12 @@ const AREAS = {
 // LABORATUVAR (Defne) ve BİLİŞİM (Atlas). Süreler saniye; uzmanlık çarpanı uygulanır.
 // ---------------------------------------------------------------------------
 const LAB = {
-  L1: { name: 'Kumaş analizi', needs: ['kumas'], sec: 30, skill: 'Adli analiz',
+  L1: { name: 'Kumaş analizi', needs: ['kumas'], sec: 10, skill: 'Adli analiz',
     result: [
       [1, 'Kumaş: haki renkli pamuklu kanvas, sık bezayağı dokuma, kahverengi dikiş ipliği. Liflerde un ve pudra şekeri tozu var. Yırtık taze; yağmurda birkaç saatten fazla kalmamış.', 'ciddi'],
       [1, 'Bir iş önlüğüne benziyor. Karşılaştırma için ekip şüphelilerden ve tanıklardan kıyafet örneği topluyor. Üç şüpheliyle de görüşünce örnekleri mikroskopta yan yana koyarız.', 'dusunme'],
     ], short: 'Haki pamuklu kanvas, bezayağı dokuma, kahverengi dikiş, un ve şeker tozu; taze yırtık. İş önlüğüne benziyor.' },
-  L2: { name: 'Şişe analizi ve adli tıp ön raporu', needs: ['sise'], sec: 40, skill: 'Adli analiz',
+  L2: { name: 'Şişe analizi ve adli tıp ön raporu', needs: ['sise'], sec: 15, skill: 'Adli analiz',
     result: [
       [1, 'Şişe boş ama içi kurumamış. İçki şişeden içilmemiş; paltonun yakasına dökülmüş.', 'ciddi'],
       [1, 'Şişede Sami’nin parmak izi yok; boynu silinmiş. Fiyat etiketi Keskin Bakkal’ın.', 'ciddi'],
@@ -157,13 +157,13 @@ const LAB = {
     ], short: 'İçki şişeden içilmemiş, paltoya dökülmüş; şişe silinmiş, etiket Keskin Bakkal’ın. Kanda alkol yok. Ölüm: taş yüzeye çarpmaya bağlı künt travma, ayrı silah yok, 07:45–08:15; beden taşınmış.' },
 };
 const JOBS = {
-  F1: { name: 'Mali inceleme: Murat Keskin’in hesabı', kind: 'finance', needs: 'p1', needText: 'Önce yırtılmış belgeyi birleştir', sec: 45, skill: 'Mali analiz',
+  F1: { name: 'Mali inceleme: Murat Keskin’in hesabı', kind: 'finance', needs: 'p1', needText: 'Önce yırtılmış belgeyi birleştir', sec: 15, skill: 'Mali analiz',
     result: [
       [2, 'Savcılık onayıyla Murat Keskin’in hesap dökümü geldi. 22 Ocak: şubeye tam 42.500 TL nakit yatırılmış; senetten bir gün sonra.', 'ciddi'],
       [2, 'Ertesi gün Yıldız Toptan Gıda’ya 38.000 TL havale; açıklaması “eski borç kapama”. Sonra üç ATM çekimi: 28 Ocak 5.000, 12 Şubat 2.500, 10 Mart 5.000.', 'ciddi'],
       [2, '17 Mart gün sonu bakiye eksi 2.340 TL. Yani bu sabah ödeyecek parası yoktu. Sami’nin defteri elimize geçince rakamları yan yana koyarız.', 'dusunme'],
     ], short: '22.01.2026: 42.500 TL nakit yatırma; 23.01: toptancıya 38.000 TL “eski borç kapama”; üç ATM çekimi (5.000 · 2.500 · 5.000); 17.03 bakiye −2.340 TL.' },
-  D1: { name: 'Mazeret doğrulama: Emre Duman', kind: 'digital', needs: 'q:emre.e3', needText: 'Önce Emre Duman’a bu sabahı sor', sec: 35, skill: 'Dijital araştırma',
+  D1: { name: 'Mazeret doğrulama: Emre Duman', kind: 'digital', needs: 'q:emre.e3', needText: 'Önce Emre Duman’a bu sabahı sor', sec: 12, skill: 'Dijital araştırma',
     result: [
       [2, 'Emre’nin dükkânının kapı kamerası: 07:41’de kepengi açıyor, 08:40’a kadar dükkândan çıkmıyor. 07:58’de kartla bir satış yapmış.', 'ciddi'],
       [2, 'Çukurcuma ile Asmalı Merdiven arası yürüyerek on iki dakika.', 'dusunme'],
@@ -434,7 +434,7 @@ const SUMMARY = {
     ['Hasan’ın “Emre’ydi” sözü', 'Hasan yalnızca sesi duydu; dün akşamki kavga yüzünden Emre sandı. Çarpan kapı bakkalın arka kapısıydı.'],
     ['Emre’nin inkârı ve raftaki boşluk', 'Emre emanet eşyaları sattığı için yalan söyledi; olay saatinde kendi dükkânındaydı (kamera ve kart kaydı).'],
     ['Nermin’in inkârı ve kira kaydı', 'Nermin deponun kirasını ve dünkü telefonu kocasından ve mahalleden sakladı; Sami’nin ölümüne kendisinin yol açtığını sandı.'],
-    ['Ece’nin haki parkası (örnek D)', 'Renk aynı, dokuma çapraz, dikiş yeşil, toz yok. Renk tek başına eşleşme değildir.'],
+    ['Ece’nin haki parkası (örnek C)', 'Renk aynı, dokuma çapraz, dikiş yeşil, toz yok. Renk tek başına eşleşme değildir.'],
     ['Murat’ın “içerdi” sözleri', 'Kurduğu sahneyi desteklemek içindi. Sami’yi tanıyanlar onun içki içmediğini söyledi.'],
     ['Kedi kapları', 'Sami’nin her sabahki alışkanlığı. Herkes onu orada görmeye alışkındı; Murat bedeni bu yüzden merdivene taşıdı.'],
   ],
@@ -454,10 +454,9 @@ const SENET = {
   body: 'Sami Aydın’dan, bugüne dek elden toplam 42.500 TL (kırk iki bin beş yüz Türk lirası) emaneten teslim aldım. Kendisi istediğinde tamamını geri ödeyeceğim. Geri ödenenler Sami’nin defterindedir.',
   place: 'Beyoğlu, 21.01.2026', sign: 'Teslim alan: Murat Keskin',
 };
-// 2) Kumaş örnekleri
+// 2) Kumaş örnekleri (V4.4: Bölüm 01'de üç seçenek; Nermin'in yün şalı çıkarıldı)
 const FABRICS = [
   { id: 'A', who: 'Emre Duman · kadife ceket', renk: 'Koyu kahverengi', dokuma: 'Fitilli (dikey kabarık çizgiler)', dikis: 'Kahverengi', toz: 'Yok', css: 'kadife' },
-  { id: 'B', who: 'Nermin Aksoy · yün şal', renk: 'Gri', dokuma: 'Gevşek örgü, tüylü', dikis: 'Yok', toz: 'Yok', css: 'yun' },
   { id: 'C', who: 'Murat Keskin · iş önlüğü', renk: 'Haki', dokuma: 'Sık bezayağı (küçük kareler)', dikis: 'Kahverengi', toz: 'Beyaz toz (un, şeker)', css: 'kanvas', match: true },
   { id: 'D', who: 'Ece Acar · parka', renk: 'Haki', dokuma: 'Çapraz dokuma (eğik çizgiler)', dikis: 'Yeşil', toz: 'Yok', css: 'parka' },
 ];
@@ -484,7 +483,7 @@ const BANK = [
   ['10.03.2026', 'ATM nakit çekme', -5000],
 ];
 const BANK_NOTE = '17.03.2026 gün sonu bakiye: −2.340 TL';
-const MONEY = { iade: 12500, kalan: 30000, row: 1 };
+const MONEY = { opts: [37500, 30000, 12500], iade: 12500, kalan: 30000, row: 1 };
 // 4) Çelişen ifadeler
 const P4 = {
   left: { who: 'mkeskin', lines: [['M1', 'Sami’yi tanırım; arada ekmek verirdim.'], ['M2', 'Kepengi sekiz buçukta açtım; ondan önce aşağı inmedim.'], ['M3', 'Sami bu sabah arka avluma hiç gelmedi; onunla görüşmedim.'], ['M4', 'Emanet konusu çoktan kapanmıştı.']] },
@@ -501,6 +500,8 @@ const CHRONO = [
   ['k6', 'Ece, Murat’ı önlüksüz ve ıslak hâlde avlu kapısında görür.', 'Ece · arama kaydı', '08:05'],
   ['k7', 'Nermin, Sami’yi merdivenin dibinde bulur ve yardım çağırır.', 'Nermin · 112 kaydı', '08:15'],
 ];
+// V4.4 (Bölüm 01): bulmacada yalnız bu sabahın dört olayı sıralanır; tam çizelge (önceki akşam dahil) çözümden sonra tablette görünür
+const CHRONO_PUZ = ['k3', 'k5', 'k6', 'k7'];
 // Kronoloji kartında "incele": kartın kaynağı (görüşme cevabı ya da gözlem). Oyuncu duymadıysa içerik gösterilmez.
 const CHRONO_SRC = { k1: ['q:nermin.n2'], k2: ['q:hasan.h2'], k3: ['o:fis0724'], k4: ['q:hasan.h1'], k5: ['q:ece.c2', 'q:ece.c4'], k6: ['q:ece.c5'], k7: ['q:nermin.n1'] };
 
@@ -525,7 +526,7 @@ const PHINT = {
   p2: ['Renk tek başına yetmez; dokumaya, dikişe ve liflerdeki toza bak.', 'Referansta dokuma küçük kareler oluşturuyor (bezayağı). Eğik çizgiler başka bir dokuma.', 'Referansla dört özelliği tek tek karşılaştır: renk, dokuma, dikiş rengi, liflerdeki toz. Dördü birden tutan tek bir örnek var.'],
   p3: ['Senetteki toplamdan defterdeki kısmi iadeleri çıkar.', 'Defterde “iade” yazan satırları topla; senetteki tutardan çıkar. Dökümde senetteki tutarın aynısını ara.', 'Aradığın döküm satırı senetten hemen sonraki günlerde ve tutarı senetle kuruşu kuruşuna aynı.'],
   p4: ['Önce Murat’ın kontrol edilebilir bir iddiasını seç: bir saat ya da bir yer.', 'Saat iddiası için cüzdandakilere, yer iddiası için avluda bulduklarına bak.', 'Zihin’de Murat’ın ifadesini seç, sonra o saati ya da o yeri gösteren bilgi kartını seç.'],
-  p5: ['Önce tarihlere bak: iki olay bir önceki akşam, 17 Mart’ta.', 'Saati yazılı olan kartları (fiş, kamera, telefon) önce sabitle; saatsizleri kimin neyi gördüğüne göre araya koy.', 'Sıra bir önceki akşamla başlar, Nermin’in Sami’yi bulmasıyla biter. Birinin bir yere girdiğini gören tanık, o kişi oradan çıkmadan önce gelir.'],
+  p5: ['Dört olayın hepsi 18 Mart sabahı. Saati yazılı olan fişten başla.', 'Sami avluya girmeden önce bakkaldan alışveriş yapıyor. Ece önce Sami’yi, sonra Murat’ı görüyor.', 'Sıra fişle başlar, Nermin’in Sami’yi bulmasıyla biter. Ortadaki iki kart Ece’nin gördükleri: önce Sami avluya girer, sonra Murat kapıda görünür.'],
   board: ['Önce sorumlu kişiyi seç: kimin o saatte avluda olduğu, parayı kullandığı ve önlüğü delillerle gösteriliyor?', 'Neden, Sami’nin bu sabah ne istediğiyle ilgili. Mektubu ve para hesabını hatırla.', 'Destek için üç türden birer kart: fiziksel (kumaş eşleşmesi, adli tıp raporu ya da sahnelenmiş şişe), mali (senet, defter ya da para hesabı), zaman/ifade (cüzdan fişi, eski anahtar, çelişki ya da kronoloji).'],
 };
 
@@ -539,7 +540,7 @@ const PHINT = {
 const OBS = {
   fis0724: { name: 'Bakkal fişi 07:24', text: 'KESKİN BAKKAL · 18.03.2026 · 07:24 · Kedi maması · 45,00 TL. Fişi kasada Murat kesmiş.', cat: 'zaman', time: '07:24' },
   kimlik2005: { name: 'Süresi dolmuş nüfus cüzdanı', text: 'Sami Aydın, d. 10.01.1969. Fotoğraf yirmi yıllık; 2005’ten beri yenilenmemiş.', cat: 'notr' },
-  fotoArka: { name: 'Fotoğrafın arkası', text: '“Elif, 7 yaşında — Eminönü, 2005.” Solmuş mürekkep, Sami’nin el yazısı.', cat: 'neden' },
+  fotoArka: { name: 'Fotoğrafın arkası', text: '“Elif’im doğdu · 1998 — Eminönü, 2005.” Solmuş mürekkep, Sami’nin el yazısı.', cat: 'neden' },
   ikiYazi: { name: 'İkinci el yazısı', text: 'Fotoğrafın arkasındaki İzmir numarası yeni mürekkeple ve başka bir el yazısıyla eklenmiş. Numarayı Sami yazmamış.', cat: 'neden' },
   siseEtiket: { name: 'Şişenin etiketi', text: 'Şişenin arkasında el yazısıyla fiyat etiketi: “KESKİN BKL.”', cat: 'fiziksel' },
   siseIz: { name: 'Silinmiş şişe', text: 'Camda tek bir parmak izi yok; boynu silinmiş. İçki ağızda değil, paltonun önünde.', cat: 'fiziksel' },
@@ -594,7 +595,7 @@ const X = {
   ] },
   oluk: { steps: [
     { id: 'izgara', kind: 'drag', dir: 'up', heavy: true, label: 'Izgarayı kaldır' },
-    { id: 'parca', kind: 'search', pieces: 6, label: 'Sıkışan kâğıtları topla', ev: 'belge' },
+    { id: 'parca', kind: 'search', pieces: 4, label: 'Sıkışan kâğıtları topla', ev: 'belge' },
   ] },
   esik: { steps: [
     { id: 'uv', kind: 'tool', tool: 'uv', label: 'Eşiği UV lambasıyla tara', obs: 'esikUV' },
@@ -623,7 +624,7 @@ const X = {
   takvim: { steps: [{ id: 'bak', kind: 'look', label: 'Takvime bak', obs: 'takvim18' }] },
   radyo: { steps: [{ id: 'tara', kind: 'tool', tool: 'buyutec', label: 'Raftaki tozu büyüteçle incele', obs: 'rafBosluk' }] },
   sandik: { steps: [
-    { id: 'kod', kind: 'code', len: 4, answer: '1998', label: 'Sandığın valiz kilidi' },
+    { id: 'kod', kind: 'code', len: 4, answer: '1998', label: 'Sandığın valiz kilidi', peek: { ev: 'foto', back: 'foto', btn: 'Fotoğrafın arkasına bak', near: '2005', nearTxt: '2005, fotoğrafın çekildiği yıl. Arkada Sami için daha önemli bir tarih daha var.', help: 'Sami’nin en değerli günü neydi? Fotoğrafın arkasındaki tarihlere bir daha bak.' } },
     { id: 'mektup', kind: 'take', label: 'Pullu zarfı al', ev: 'mektup' },
     { id: 'arsiv', kind: 'take', label: 'Altındaki karton dosyayı al', ev: 'arsiv' },
   ] },
@@ -634,10 +635,25 @@ const HANS = { answer: 'hamam', opts: [
   ['husnu', 'Hacı Hüsnü Han', 'Yalnızca üst katlarda yazıhaneler var; deposu yok.'],
   ['hasir', 'Hasırcılar Han', '2019’da kapandı; kapısı mühürlü.'],
 ], wrong: { husnu: 'Rauf: “Hüsnü Han’da depo yok, hepsi yazıhane. Etikete bir daha bak.”', hasir: 'Rauf: “Hasırcılar’ın kapısı yıllardır mühürlü. Orada kimse kalamaz.”' } };
-// Bilişim D1: Çukurcuma, Emre’nin dükkânı. Çentikler yalnızca “hareket”tir; ne olduğu yazmaz.
+// Bilişim D1: Çukurcuma, Emre’nin dükkânı. V4.4: iki kamera (kapı, kasa), az ve belirgin kayıt; ikisi dikkat dağıtıcı.
+// V4.4: aynı bulmacada ikinci yanlışta ekipten bir kez gelen öğretici cümle (cevap söylemez)
+const TEACH = {
+  p1: [4, 'Acele etme. Yazı satırlarını takip et: bir parçada yarım kalan kelime komşusunda devam ediyor.'],
+  p2: [1, 'Renge kanma. Önce referanstaki dokumaya bak, sonra seçeneklerdeki dokumayla tek tek karşılaştır.'],
+  p3: [3, 'Defterde “iade” yazan satırları işaretle, tablet toplar. Senetteki toplamdan onu çıkar.'],
+  p4: [3, 'Önce Murat’ın bir cümlesini seç, sonra Ece’nin aynı konudan bahseden cümlesini.'],
+  p5: [0, 'Saati yazılı olanları önce koy. Sonra kim kimi gördü, ona göre sırala.'],
+  han: [4, 'Etikette hanın adı yarım kalmış. Kartlardaki adlarla harf harf karşılaştır.'],
+  use: [1, 'Çantadaki eşyalara bak: kilide uyacak bir şey olmalı.'],
+  zihin: [2, 'Bir ifadeyi, onu doğrudan sınayan bir bilgiyle eşleştir: aynı saat ya da aynı yer.'],
+  el: [4, 'Harflerin ve rakamların biçimine bak: aynı el aynı şekli her seferinde aynı yazar.'] };
 const CAM = { from: '07:30', to: '08:45', enter: '07:41', leave: '08:40', pos: '07:58',
-  marks: ['07:33', '07:41', '07:52', '07:58', '08:12', '08:26', '08:40'],
-  log: { '07:33': 'hareket · kaldırım (yoldan geçen)', '07:41': 'hareket · ön kapı', '07:52': 'hareket · kaldırım (kedi)', '07:58': 'kasa · kart ödemesi 350 TL', '08:12': 'hareket · vitrin içi', '08:26': 'hareket · kaldırım (kurye)', '08:40': 'hareket · ön kapı' } };
+  cams: {
+    kapi: { name: 'KAM-1 · ÖN KAPI', ev: { '07:33': ['pass', 'Şemsiyeli biri kaldırımdan geçiyor, dükkâna bakmıyor.'], '07:41': ['enter', 'Kadife ceketli bir adam kepengi kaldırıp dükkâna giriyor.'], '08:26': ['courier', 'Bir kurye kapının önüne paket bırakıp gidiyor.'], '08:40': ['leave', 'Kadife ceketli adam dışarı çıkıyor, kepengi indirip kilitliyor.'] } },
+    kasa: { name: 'KAM-2 · KASA', ev: { '07:58': ['pos', 'Kasada kartla ödeme: POS ekranında 350,00 TL. Fişi kadife ceketli adam kesiyor.'], '08:12': ['browse', 'Kapüşonlu bir müşteri vitrine bakıyor, bir şey almadan çıkıyor.'] } } },
+  want: { enter: 'kapi', leave: 'kapi', pos: 'kasa' },
+  hints: ['Giriş ve çıkış kapı kamerasında: kepengin kalktığı ve indiği anlara bak. Kepengi kaldıran kişinin kıyafetine dikkat et.', 'Kart satışı kapıda görünmez; üstteki düğmeyle kasa kamerasına geç.', '“Sonraki hareket” ile kayıtları tek tek gez. Yoldan geçen, kurye ve vitrine bakan müşteri dükkâna bir şey yapmıyor; kalanlar senin üç anın.'] };
+CAM.marks = [...new Set(Object.values(CAM.cams).flatMap((c) => Object.keys(c.ev)))].sort();
 // [EK] El yazısı karşılaştırması: fotoğrafın arkasındaki numara kimin elinden?
 const HAND = { answer: 'nermin', target: '0 5 3 2  4 1 7  8 9 4 6', samples: [
   // Üçü de aynı biçimde kısa, rakamlı satır; yalnız el (font) farklı, mürekkep rengi aynı.
@@ -738,5 +754,5 @@ const TEAMTALK = [
   { id: 'guven', need: (e) => Object.keys(e.puz).length >= 4, lines: [[3, 'Demir sana güveniyor. Bunu ona sorma, söylemez.'], [0, 'İdil.'], [3, 'Gördün mü?']] },
   { id: 'final', need: (e) => !!e.board?.person, lines: [[0, 'Bir isim koymak kolay. Arkasında durmak zor. Panoyu bir kez daha baştan oku.']] },
 ];
-return { TEAMTALK, EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
+return { CHRONO_PUZ, TEACH, TEAMTALK, EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
 })();

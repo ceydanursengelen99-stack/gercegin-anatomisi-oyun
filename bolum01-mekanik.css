@@ -111,7 +111,7 @@ body:has(.b1-ix) #b1-bark{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
 body:has(.b1-zihin) #b1-bark{bottom:calc(12px + env(safe-area-inset-bottom))}
 #b1-bark b{color:#c9a46a;font-weight:600;margin-right:4px}
 @media (max-width:700px){.ix-top b{font-size:16px}.ix-prompt{font-size:14px}.ix-note p{font-size:13px}}
-@media (prefers-reduced-motion:reduce){.ix-card,.ix-inner,.ix-sp,.ix-cover{transition:none}}
+@media (prefers-reduced-motion:reduce){.b1-ix.unlocked .ix-sp.after:not(.free):not(.gone),.ix-sp.rise{opacity:1}.ix-card,.ix-inner,.ix-sp,.ix-cover{transition:none}}
 .ix-sp.wet{-webkit-mask-image:linear-gradient(170deg,#000 45%,rgba(0,0,0,.6) 80%,rgba(0,0,0,.35));mask-image:linear-gradient(170deg,#000 45%,rgba(0,0,0,.6) 80%,rgba(0,0,0,.35));filter:brightness(.92) saturate(.8) blur(.25px) drop-shadow(0 0 6px rgba(255,220,150,.35))}
 .ix-sp.wet:hover{filter:brightness(.85) saturate(.8) blur(.3px)}
 /* kilit: kapı aralığı ve çanta şeridi */
@@ -131,7 +131,15 @@ body:has(.b1-zihin) #b1-bark{bottom:calc(12px + env(safe-area-inset-bottom))}
 body:has(.ix-bag) .e1-evbar{visibility:hidden}
 /* sandık: valiz kilidi ve içindekiler */
 .ix-sp.after{opacity:0;pointer-events:none}
-.b1-ix.unlocked .ix-sp.after{animation:ixRise .7s ease both}
+.b1-ix.unlocked .ix-sp.after{opacity:1;animation:ixRise .7s ease both}
+/* V4.4: açık sandık — kilit açılınca kapak kalkar, iç görünür (geçici; A2 görseli gelince yerini alır). Görünürlük animasyona bağlı değil. */
+.ix-openbox{position:absolute;display:none;pointer-events:none}
+.ix-openbox i{position:absolute;inset:0}
+.ix-openbox .rim{background:linear-gradient(180deg,#4a321d,#6b4a2c);clip-path:polygon(7% 0,96% 0,100% 94%,0 100%)}
+.ix-openbox .in{background:radial-gradient(ellipse at 50% 70%,#24180f 0%,#0b0805 75%);box-shadow:inset 0 14px 22px #000;clip-path:polygon(10% 9%,93% 9%,96% 86%,3.5% 91%)}
+.ix-openbox .lid{inset:auto 0 100% 0;height:85%;background:repeating-linear-gradient(90deg,#76502f 0 19%,#4f341d 19% 20%);clip-path:polygon(9% 0,94% 0,96% 100%,7% 100%);filter:brightness(.8)}
+.b1-ix.unlocked .ix-openbox{display:block;animation:ixLid .6s ease both}
+@keyframes ixLid{from{opacity:0}to{opacity:1}}
 .b1-ix.unlocked .ix-sp.after.grab{pointer-events:auto}
 .b1-ix.unlocked .ix-sp.after.free,.b1-ix.unlocked .ix-sp.after.gone{animation:none;opacity:0}
 .ix-lock{position:absolute;left:50%;top:56%;transform:translate(-50%,-50%);z-index:5}
@@ -147,19 +155,57 @@ body:has(.ix-bag) .e1-evbar{visibility:hidden}
 .ix-lock.open{transition:opacity .5s .2s;opacity:0}
 /* kamera kaydı */
 .b1-cam{display:grid;gap:10px}
-.b1-cam-view{position:relative;height:150px;border-radius:6px;background:radial-gradient(ellipse at 50% 40%,#1b2022,#07090a);overflow:hidden;font-family:ui-monospace,Menlo,monospace;color:#b9d6c4}
-.b1-cam-view::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,255,255,.03) 0 1px,transparent 1px 3px);pointer-events:none}
-.b1-cam-rec{position:absolute;left:10px;top:8px;font-size:11px;color:#e07a6a;letter-spacing:.08em}
-.b1-cam-t{position:absolute;right:12px;top:8px;font-size:18px;color:#e9efe9}
-.b1-cam-log{position:absolute;left:12px;bottom:10px;margin:0;font-size:15px}
-.b1-cam-view.ev .b1-cam-log{color:#f2e6b0}
-.b1-cam-bar{position:relative;padding-top:10px}
-.b1-cam-bar input{width:100%;accent-color:#c9a46a}
-.b1-cam-ticks{position:absolute;left:8px;right:8px;top:0;height:10px;pointer-events:none}
-.b1-cam-ticks i{position:absolute;width:2px;height:10px;background:#c9a46a;transform:translateX(-1px)}
+.b1-cam-tabs{display:flex;gap:6px}
+.b1-cam-tabs button{flex:1;min-height:40px;padding:6px 10px;border-radius:8px;border:1px solid rgba(201,164,106,.35);background:rgba(255,255,255,.04);color:inherit;font:600 13px ui-monospace,monospace;letter-spacing:.04em;cursor:pointer}
+.b1-cam-tabs button.on{background:rgba(201,164,106,.22);border-color:#c9a46a;color:#f3e3c0}
+.b1-cam-view{position:relative;width:100%;height:clamp(150px,34vw,290px);border-radius:6px;overflow:hidden;background:#0b0d0e;font-family:ui-monospace,monospace}
+.b1-cam-view::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.55));z-index:4}
+.b1-cam-scene{position:absolute;inset:0;filter:grayscale(.75) contrast(1.05) brightness(.95)}
+.b1-cam-rec{position:absolute;left:10px;top:8px;font-size:clamp(9px,2.4vw,11px);color:#e07a6a;letter-spacing:.08em;z-index:5}
+.b1-cam-t{position:absolute;right:10px;top:6px;font-size:clamp(13px,3.6vw,18px);color:#e9efe9;z-index:5;text-shadow:0 1px 2px #000}
+.b1-cam-log{margin:0;min-height:2.6em;font:14px/1.35 ui-monospace,monospace;color:#cfd6d2;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:4px;border-left:3px solid #4a524f}
+.b1-cam-log.ev{color:#f2e6b0;border-left-color:#e8c47c}
+.b1-cam-tmp{position:absolute;right:8px;bottom:6px;font-size:9px;color:#8a9490;opacity:.8;z-index:5}
+.cs{position:absolute;inset:0}
+.cs i{position:absolute;display:block}
+.cs .fg{position:absolute;bottom:14%;height:58%;transition:left .2s}
+.cs .fg svg{height:100%;width:auto;display:block}
+/* kapı kamerası */
+.cs.kapi .wall{inset:0 0 22% 0;background:linear-gradient(180deg,#3a3631,#2c2925)}
+.cs.kapi .walk-y{left:0;right:0;bottom:0;height:22%;background:linear-gradient(180deg,#4a4844,#2f2e2b)}
+.cs.kapi .sign{left:34%;top:12%;width:42%;height:9%;background:#1c1916;color:#b9a27a;font:600 11px Georgia,serif;letter-spacing:.2em;display:grid;place-items:center;font-style:normal}
+.cs.kapi .win{left:6%;top:22%;width:30%;height:52%;background:linear-gradient(160deg,#1b2023,#101315);border:3px solid #1a1714}
+.cs.kapi .door{left:44%;top:22%;width:22%;height:56%;background:#0f1112;border:3px solid #1a1714;overflow:hidden}
+.cs.kapi .door .glow{inset:0;background:radial-gradient(ellipse at 50% 30%,rgba(255,222,160,.0),transparent)}
+.cs.kapi.lit .door .glow,.cs.kapi.lit .win{background:radial-gradient(ellipse at 50% 30%,rgba(255,222,160,.45),rgba(70,55,35,.6))}
+.cs.kapi .door .shut{left:0;right:0;top:0;background:repeating-linear-gradient(180deg,#6d6f70 0 5px,#4a4c4d 5px 7px);transition:height .3s}
+.cs.kapi .parcel{left:68%;bottom:15%;width:6%;height:11%;background:#a8865a;border:1px solid #6e5536}
+.cs.kapi .fg.at-door{left:49%}
+.cs.kapi .fg.at-door.out{left:69%}
+.cs.kapi .fg.walk{left:14%}
+/* kasa kamerası */
+.cs.kasa{background:linear-gradient(180deg,#2d2a26,#1e1c19)}
+.cs.kasa.lit{background:linear-gradient(180deg,#4a4236,#2a251e)}
+.cs.kasa .shelf{left:4%;top:12%;width:38%;height:8%;background:#3d2e20;box-shadow:0 26px 0 #3d2e20,0 52px 0 #3d2e20}
+.cs.kasa .shelf.s2{left:auto;right:4%;width:24%}
+.cs.kasa .cnt{left:40%;right:12%;bottom:0;height:36%;background:linear-gradient(180deg,#5a4430,#3a2b1d);border-top:4px solid #6e5539;z-index:2}
+.cs.kasa .pos{left:58%;bottom:34%;width:11%;height:17%;background:#1b1d1e;border:2px solid #0d0e0f;border-radius:3px;z-index:3}
+.cs.kasa .pos b{position:absolute;inset:12% 10% 40%;background:#2f3a2e;color:#b9f3b0;font:700 9px ui-monospace,monospace;display:grid;place-items:center;white-space:nowrap}
+.cs.kasa .fg.clerk{left:70%;bottom:20%;z-index:1}
+.cs.kasa .fg.shopper{left:14%;bottom:6%;height:70%;z-index:3}
+.b1-cam-bar{position:relative;padding-top:12px}
+.b1-cam-bar input{width:100%;min-height:28px;accent-color:#c9a46a}
+.b1-cam-ticks{position:absolute;left:8px;right:8px;top:0;height:12px;pointer-events:none}
+.b1-cam-ticks i{position:absolute;width:3px;height:12px;background:#c9a46a;transform:translateX(-50%);border-radius:1px}
+.b1-cam-pins{position:relative;height:18px;margin:0 8px}
+.b1-cam-pins i{position:absolute;top:0;transform:translateX(-50%);font:600 10px system-ui;font-style:normal;color:#1a1408;background:#e8c47c;border-radius:4px;padding:1px 5px;white-space:nowrap}
+.b1-cam-pins i.other{background:#7d8a86;color:#0e1110}
+.b1-cam-jump{display:flex;justify-content:space-between;gap:8px}
+.b1-cam-jump button{min-height:40px;padding:6px 12px}
 .b1-cam-marks{display:flex;gap:8px;flex-wrap:wrap}
-.b1-cam-marks button{padding:8px 12px;border-radius:8px;border:1px solid rgba(201,164,106,.4);background:rgba(26,23,18,.85);color:#e9e3d6;cursor:pointer}
-.b1-cam-marks button.set{border-color:#c9a46a}
+.b1-cam-marks button{min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid rgba(201,164,106,.4);background:rgba(255,255,255,.04);color:inherit;cursor:pointer}
+.b1-cam-marks button.set{border-color:#e8c47c;background:rgba(232,196,124,.16);color:#f3e3c0}
+.b1-cam-marks.nope{animation:ixNope .3s}
 .b1-hans{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin:10px 0}
 .b1-han{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px;border-radius:10px;border:1px solid rgba(201,164,106,.35);background:rgba(26,23,18,.85);color:#e9e3d6;cursor:pointer}
 .b1-han small{color:#b9b2a3;line-height:1.35}
@@ -292,8 +338,6 @@ body:has(.ix-bag) .e1-evbar{visibility:hidden}
 @keyframes ixAid{0%,100%{opacity:.35}50%{opacity:.9}}
 .b1-cam-lane{position:relative;height:10px;margin:4px 0 0;border-radius:5px;background:rgba(255,255,255,.05);overflow:hidden}
 .b1-cam-lane i{position:absolute;top:0;bottom:0;width:6%;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(130,200,170,.75),transparent)}
-.b1-cam-jump{display:flex;justify-content:space-between;gap:8px;margin-top:6px}
-.b1-cam-jump button{min-height:36px;padding:6px 10px}
 .b1-mc small em.flag{color:#9fc0e8}
 .b1-pp-n{font-family:system-ui,sans-serif;font-size:11.5px;color:#9fc0e8;margin-left:6px}
 .b1-th-test{min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid rgba(130,170,220,.6);background:transparent;color:#dbe8f6;cursor:pointer}
@@ -305,3 +349,14 @@ body:has(.ix-bag) .e1-evbar{visibility:hidden}
 
 .ix-tut.closing{opacity:0;transition:opacity .15s}
 .b1-where{display:block;margin-top:3px;color:#d8b968;font-size:11.5px;font-style:normal;letter-spacing:.01em}
+/* V4.4: şifre panelinde ilgili delile tek dokunuşla bakış */
+.ix-peek{display:block;margin:10px auto 0;min-height:40px;padding:6px 14px;border-radius:8px;border:1px solid rgba(232,196,124,.5);background:rgba(20,16,10,.85);color:#f3e3c0;font:600 14px system-ui;cursor:pointer}
+.ix-peekbox{margin:8px auto 0;width:300px;zoom:.55}
+.ix-peekbox .ix-paper{position:relative;inset:auto;min-height:0;padding:12px 16px}
+/* V4.4: ilk kullanımda küçük yönlendirme oku ve araç işareti */
+.ix-arrow{position:absolute;z-index:6;width:0;height:0;margin:-30px 0 0 -11px;border-left:11px solid transparent;border-right:11px solid transparent;border-top:16px solid #e8c47c;filter:drop-shadow(0 2px 4px #000c);pointer-events:none;animation:ixArrow 1s ease-in-out infinite}
+@keyframes ixArrow{0%,100%{transform:translateY(-6px)}50%{transform:translateY(4px)}}
+.ix-aid.first{background:rgba(232,196,124,.10);animation:ixAid 1.6s ease-in-out infinite}
+.ix-point{position:relative;box-shadow:0 0 0 2px #e8c47c,0 0 16px 2px #e8c47c88!important}
+.ix-point::after{content:'';position:absolute;left:50%;top:-18px;margin-left:-8px;border-left:8px solid transparent;border-right:8px solid transparent;border-top:12px solid #e8c47c;animation:ixArrow 1s ease-in-out infinite;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.ix-arrow,.ix-point::after,.ix-aid.first{animation:none}}

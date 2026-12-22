@@ -48,7 +48,7 @@
 
 /* Bulmaca 1: senet */
 .b1-docwrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
-.b1-docgrid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);aspect-ratio:3/2;background:#0e1d24;border:1px dashed #78949a88;border-radius:6px;overflow:hidden}
+.b1-docgrid{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);aspect-ratio:3/2;background:#0e1d24;border:1px dashed #78949a88;border-radius:6px;overflow:hidden}
 .b1-docgrid.whole{border-color:var(--e1-zumrut);box-shadow:0 0 0 3px #4aab7844}
 .b1-cell{position:relative;border:1px dashed #78949a33}
 .b1-tray{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-content:start;min-height:120px}
@@ -70,7 +70,7 @@
 /* Bulmaca 2: kumaş (mikroskop görüntüsü olarak çizilmiş dokular) */
 .b1-fabwrap{display:grid;grid-template-columns:minmax(160px,30%) 1fr;gap:16px;align-items:start}
 .b1-fabref small,.b1-fab small{display:block;color:var(--e1-adacayi);font-size:11px;letter-spacing:.08em;margin-bottom:6px}
-.b1-fabgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.b1-fabgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .b1-fab{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:8px;text-align:left}
 .b1-fab.on{outline:2px solid var(--e1-kehribar)}
 .b1-fab span{font-size:12px}
@@ -155,7 +155,7 @@
 .b1-office-photo{position:absolute;left:58%;top:22%;width:12%;box-shadow:0 6px 18px #000a;border:6px solid #2b2118}
 .b1-result .e1-badge{background:radial-gradient(circle,#c9d6d2 0 52%,#7c938e 53% 60%,#203c49 61% 66%,#c9d6d2 67% 70%,transparent 71%)}
 
-@media(prefers-reduced-motion:reduce){.b1-rain,.b1-cine-bg{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.b1-rain,.b1-cine-bg{animation:none!important}.b1-cine-title em,#b1-black p{opacity:1}}
 /* Sahne sahnesi: 16:9 güvenli alan. Görev paneli, hızlı erişim ve delil çubuğu nesnelerin üstüne binmez;
    kutu koordinatları (%), gelecekteki 16:9 arka planla birebir hizalanır. */
 .b1-scene{background:radial-gradient(70% 60% at 50% 30%,#1d2f38,#0b151a)}
@@ -429,3 +429,18 @@ body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-
 .b1-lensbtn[aria-pressed=true],.b1-sortbtn[aria-pressed=true]{background:#203c49}
 .b1-fabwrap .b1-sw{overflow:hidden}
 .b1-fabwrap.lens .b1-sw img,.b1-fabwrap.lens .b1-sw i{transform:scale(2.4);transition:transform .3s}
+/* V4.4: para bulmacası — seçilebilir iade satırları ve kalan tutar seçenekleri */
+.b1-ledger tr.b1-lrow{cursor:pointer}
+.b1-ledger tr.b1-lrow:hover td{background:#e4b45f14}
+.b1-ledger tr.sel td{background:#e4b45f33;color:#f3e3c0}
+.b1-iade-sum{margin:8px 0;padding:8px 10px;border-radius:6px;background:#0e1d24;border:1px solid #78949a44}
+.b1-iade-sum b{color:#f3e3c0;font-size:1.1em}
+.b1-kalan-opts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.b1-kalan-opts span{width:100%;font-size:14px}
+.b1-kopt{min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid #78949a88;background:#ffffff0a;color:inherit;font:600 15px system-ui;cursor:pointer}
+.b1-kopt.on{border-color:#e4b45f;background:#e4b45f2e;color:#f3e3c0}
+/* V4.4: 4 parçalı senet (2×2). Parça görselleri 1220×820: yırtık kenar komşu yuvaya taşar */
+.b1-tray .b1-piece.img{aspect-ratio:61/41}
+.b1-docgrid{overflow:visible}
+.b1-cell .b1-piece.img{overflow:visible;z-index:1}
+.b1-cell .b1-piece.img img{position:absolute;width:101.67%;height:102.5%;max-width:none;left:var(--ox,0);top:var(--oy,0);object-fit:fill}

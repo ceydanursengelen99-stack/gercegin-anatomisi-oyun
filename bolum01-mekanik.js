@@ -36,13 +36,13 @@ const VIS = {
   kutu: { img: 'nesne_kutu', ar: 564 / 288, z: { kimlik: [36, 38, 26, 30] }, sp: { kimlik: { img: 'nesne_o_kimlik', at: [37, 40, 20, 26], rot: 14, under: true } } },
   takvim: { img: 'delil_takvim', z: { bak: [10, 45, 80, 45] } },
   radyo: { scene: 'sahne_depo', focus: [40, 40, 22, 29.33], z: { tara: [20, 22, 60, 30] }, dust: [26, 30, 48, 18] },
-  sandik: { scene: 'sahne_depo', focus: [60, 52, 36, 48], z: {}, sp: { mektup: { img: 'nesne_o_mektup', at: [26, 14, 34, 26], rot: -6, after: 'kod' }, arsiv: { img: 'nesne_o_arsiv', at: [46, 20, 34, 26], rot: 8, after: 'kod' } } },
+  sandik: { scene: 'sahne_depo', focus: [60, 52, 36, 48], z: {}, openBox: [11, 8, 86, 28] /* geçici açık kapak (A2 görseli gelene kadar) */, sp: { mektup: { img: 'nesne_o_mektup', at: [26, 14, 34, 26], rot: -6, after: 'kod' }, arsiv: { img: 'nesne_o_arsiv', at: [46, 20, 34, 26], rot: 8, after: 'kod' } } },
   // Kapı aralığından sızan ışık: depo görüntüsünün kendisi dar bir yarıktan görünür, kilit açılınca yarık genişler
   kilit: { scene: 'sahne_depo', focus: [28, 8, 44, 58.67], slit: true, title: 'Hamam Han · B-7' },
 };
 // Arka yüzler: gerçek kâğıt dokusu üzerinde karakterlerin el yazısı (fontlar: fontlar/OFL.txt).
 const BACK = {
-  foto: `<div class="ix-paper photo"><p class="h-sami big">Elif, 7 yaşında</p><p class="h-sami">Eminönü, 2005</p><p class="h-nermin num">${D.HAND.target.split('  ').map((x) => x.replace(/ /g, '')).join(' ')}</p></div>`,
+  foto: `<div class="ix-paper photo"><p class="h-sami big">Elif’im doğdu · 1998</p><p class="h-sami">Eminönü, 2005</p><p class="h-nermin num">${D.HAND.target.split('  ').map((x) => x.replace(/ /g, '')).join(' ')}</p></div>`,
   defter: '<div class="ix-paper cover"><p class="h-sami">Emre’ye bıraktıklarım:</p><p class="h-sami">— radyo</p><p class="h-sami">— daktilo</p><p class="h-sami">— kışlık palto</p></div>',
 };
 // Kısa, karar vermeyen ekip yorumları (diyalog penceresi açmaz, kontrolü almaz).
@@ -98,7 +98,7 @@ mek.bark = function (who, text) {
   let el = document.getElementById('b1-bark');
   if (!el) { el = document.createElement('div'); el.id = 'b1-bark'; el.setAttribute('role', 'status'); document.body.append(el); }
   const sp = GA.speakerInfo ? GA.speakerInfo(who) : { name: '' };
-  el.innerHTML = `<b>${K.esc(sp.name || '')}</b> ${K.esc(text)}`;
+  el.innerHTML = `<b>${K.esc(sp.name || '')}</b> ${K.esc(text)}`; el.dataset.k = text;
   el.classList.add('on');
   clearTimeout(barkT); barkT = setTimeout(() => el.classList.remove('on'), 2600 + Math.min(4000, text.length * 45));
 };
@@ -130,7 +130,8 @@ function visHtml(id, v) {
   const sp = Object.entries(v.sp || {}).map(([k, x]) => spHtml(k, x)).join('');
   const ink = (v.ink || []).map((x) => `<span class="ix-ink ${x.cls || ''}" style="${box(x.at)};transform:rotate(${x.rot || 0}deg)">${K.esc(x.t)}</span>`).join('');
   const dust = v.dust ? `<span class="ix-dust" style="${box(v.dust)}"></span>` : '';
-  return base + dust + ink + sp;
+  const ob = v.openBox ? `<span class="ix-openbox" style="${box(v.openBox)}" aria-hidden="true"><i class="lid"></i><i class="rim"></i><i class="in"></i></span>` : '';
+  return base + dust + ink + ob + sp;
 }
 const box = (b) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`;
 function spHtml(k, x) {
@@ -267,8 +268,11 @@ function arm() {
   if (!st) { showSummary(); return; }
   prompt(st.label || '');
   cur.stage.classList.add('k-' + st.kind);
+  // Yönlendirme oku her hareketin (büyüteç ve UV ayrı ayrı) ilk kullanımında bir kez çıkar
+  const gk = st.kind === 'tool' ? 'tool:' + st.tool : st.kind, firstUse = GA.help() !== 'uzman' && !(E().guided || []).includes(gk);
   (H[st.kind] || H.look)(st);
   tut(st.kind);
+  if (firstUse) { guide(st); cur.off.push(() => { if (cur && curStep()?.id !== st.id) { const c = E(); if (!(c.guided || []).includes(gk)) { c.guided = (c.guided || []).concat(gk); K.persist(); } } }); }
   // V4.2: üç sonuçsuz dokunuştan sonra neden ilerlemediği açıklanır (cevabı söylemez, nasıl yapılacağını söyler)
   let misses = 0;
   on(cur.stage, 'click', () => { const at = st.id; setTimeout(() => { if (!cur || curStep()?.id !== at) return; if (++misses >= 3) { misses = 0; prompt(`${st.label}. ${why(st)}`); GA.audio?.sfx?.('yanlis'); } }, 350); });
@@ -280,6 +284,18 @@ function arm() {
     }, mek._aidMs || 10000);
     cur.off.push(() => { clearTimeout(tm); cur?.root.querySelector('.ix-aid')?.remove(); });
   }
+}
+// V4.4: bir hareketin ilk kullanımında küçük, zıplayan bir ok hedef bölgeyi gösterir; büyüteç ve UV'de bölge
+// ayrıca hafifçe parlar ve tepside doğru araç işaretlenir. Hareketi öğretir; gizli delilin kendisini göstermez.
+function guide(st) {
+  const z = zoneOf(st), whole = z[2] >= 90 && z[3] >= 90;
+  if (!whole && st.kind !== 'code') cur.inner.insertAdjacentHTML('beforeend', `<span class="ix-arrow" style="left:${z[0] + z[2] / 2}%;top:${Math.max(4, z[1])}%" aria-hidden="true"></span>`);
+  if (st.kind === 'tool') {
+    if (!whole) cur.inner.insertAdjacentHTML('beforeend', `<span class="ix-aid first" style="${box(z)}"></span>`);
+    const tb = cur.root.querySelector(`.ix-tray [data-tool="${st.tool}"]`); if (tb) tb.classList.add('ix-point');
+  }
+  if (st.kind === 'use') cur.root.querySelector('.ix-bag')?.classList.add('ix-point');
+  cur.off.push(() => { cur?.root.querySelectorAll('.ix-arrow,.ix-aid.first').forEach((x) => x.remove()); cur?.root.querySelectorAll('.ix-point').forEach((x) => x.classList.remove('ix-point')); });
 }
 function why(st) {
   const t = (a, b) => GA.dv(a, b);
@@ -584,7 +600,7 @@ H.search = function (st) {
 function pieces(st) {
   const n = st.pieces, got = new Set();
   const spots = [[38, 40, -20], [47, 45, 15], [56, 39, -8], [65, 44, 24], [74, 39, 32], [58, 50, -30]];
-  cur.inner.insertAdjacentHTML('beforeend', spots.slice(0, n).map((p, i) => `<img class="ix-piece" data-i="${i}" src="${src('bulmaca_senet_parca_' + (i + 1))}" alt="Kâğıt parçası" style="left:${p[0]}%;top:${p[1]}%;--r:${p[2]}deg">`).join(''));
+  cur.inner.insertAdjacentHTML('beforeend', spots.slice(0, n).map((p, i) => `<img class="ix-piece" data-i="${i}" src="${src('bulmaca_senet4_parca_' + (i + 1))}" alt="Kâğıt parçası" style="left:${p[0]}%;top:${p[1]}%;--r:${p[2]}deg">`).join(''));
   const take = (el) => {
     const i = el.dataset.i; if (got.has(i)) return;
     got.add(i); el.classList.add('free'); flyFrom(el);
@@ -642,6 +658,10 @@ H.code = function (st) {
   const d = (cur.code = cur.code || Array(st.len).fill(0));
   const pan = document.createElement('div'); pan.className = 'ix-lock';
   pan.innerHTML = `<div class="ix-plate"><div class="ix-wheels">${d.map((n, i) => `<div class="ix-wheel" data-i="${i}"><button class="up" aria-label="${i + 1}. çarkı artır">▲</button><span class="dg" aria-live="polite">${n}</span><button class="dn" aria-label="${i + 1}. çarkı azalt">▼</button></div>`).join('')}</div><button class="ix-pull">Kilidi çek</button></div>`;
+  if (st.peek && K.has?.(st.peek.ev)) { // ilgili delile tek dokunuşla bak (bulmaca sırasında)
+    pan.insertAdjacentHTML('beforeend', `<button class="ix-peek">${K.esc(st.peek.btn)}</button><div class="ix-peekbox" hidden>${BACK[st.peek.back] || ''}</div>`);
+    on(pan.querySelector('.ix-peek'), 'click', (ev) => { ev.stopPropagation(); const bx = pan.querySelector('.ix-peekbox'); bx.hidden = !bx.hidden; });
+  }
   cur.stage.append(pan); cur.off.push(() => pan.remove());
   const show = () => pan.querySelectorAll('.ix-wheel').forEach((w, i) => { w.querySelector('.dg').textContent = d[i]; });
   const turn = (i, k) => { d[i] = (d[i] + k + 10) % 10; show(); GA.audio?.sfx?.('tik'); };
@@ -659,9 +679,12 @@ H.code = function (st) {
     ev.stopPropagation();
     const c = d.join('');
     if (c === st.answer) { pan.classList.add('open'); prompt('Kilit açıldı.'); setTimeout(() => complete(st), 500); return; }
-    K.lose('code:' + cur.id + ':' + c, 1);
+    // V4.4 (Bölüm 01): yanlış şifre puan düşürmez; ekip yön gösterir, cevabı söylemez
+    cur.codeWrong = (cur.codeWrong || 0) + 1;
     pan.classList.remove('nope'); void pan.offsetWidth; pan.classList.add('nope');
     prompt(`${c}: kilit açılmadı. Sami bu sandığı neyle kilitlemiş olabilir?`);
+    if (st.peek && c === st.peek.near) mek.bark(1, st.peek.nearTxt);
+    else if (cur.codeWrong >= 2) mek.bark(1, st.peek ? st.peek.help : 'Bu kilidi Sami kurdu. Ona ait bir tarihe bak.');
   });
   cur.kb = null;
 };
@@ -669,41 +692,79 @@ H.code = function (st) {
 // Z8 · Kamera kaydı (Bilişim · D1): oyuncu zaman çubuğunda kaydı tarar, giriş/çıkış ve kart kaydını kendisi işaretler.
 const hm = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
 const tm = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+// Geçici çizimli kamera karesi (A3 görselleri gelene kadar): sahne saate göre değişir (kepenk, ışık, kişi).
+const FIG = {
+  emre: '<svg viewBox="0 0 40 90"><circle cx="20" cy="12" r="8" fill="#2a1f17"/><path d="M8 26q12-6 24 0l3 34h-6l-1 28h-8l-1-20-1 20h-8l-1-28h-5z" fill="#5a3a22"/><path d="M12 28h16l-2 30h-12z" fill="#3f2816" opacity=".7"/></svg>',
+  pass: '<svg viewBox="0 0 60 90"><path d="M8 18q22-22 44 0z" fill="#20262b"/><line x1="30" y1="18" x2="30" y2="40" stroke="#20262b" stroke-width="2"/><circle cx="30" cy="26" r="7" fill="#3a4148"/><path d="M19 38q11-5 22 0l2 28h-5l-1 22h-6l-1-16-1 16h-6l-1-22h-5z" fill="#4a535b"/></svg>',
+  courier: '<svg viewBox="0 0 50 90"><circle cx="20" cy="12" r="8" fill="#2b2b2b"/><path d="M8 26q12-6 24 0l3 34h-6l-1 28h-8l-1-20-1 20h-8l-1-28h-5z" fill="#c47a2a"/><rect x="26" y="40" width="20" height="16" fill="#a8865a" stroke="#6e5536"/></svg>',
+  cust: '<svg viewBox="0 0 40 90"><path d="M10 14q10-14 20 0v8h-20z" fill="#3b4a3f"/><circle cx="20" cy="16" r="7" fill="#2a2f2b"/><path d="M8 26q12-6 24 0l3 34h-6l-1 28h-8l-1-20-1 20h-8l-1-28h-5z" fill="#46574a"/></svg>' };
+function camScene(cam, m, ev) {
+  const C = D.CAM, open = m >= hm(C.enter) && m < hm(C.leave);
+  const k = ev && ev[0];
+  if (cam === 'kapi') {
+    const sh = k === 'enter' ? 45 : k === 'leave' ? 60 : open ? 8 : 100;
+    const fig = k === 'enter' ? `<span class="fg at-door">${FIG.emre}</span>` : k === 'leave' ? `<span class="fg at-door out">${FIG.emre}</span>` : k === 'pass' ? `<span class="fg walk">${FIG.pass}</span>` : k === 'courier' ? `<span class="fg at-door out">${FIG.courier}</span>` : '';
+    return `<div class="cs kapi${open ? ' lit' : ''}"><i class="wall"></i><i class="sign">ANTİKA · DUMAN</i><i class="win"></i><i class="door"><i class="glow"></i><i class="shut" style="height:${sh}%"></i></i>${k === 'courier' || (m > hm('08:26') && m < hm(C.leave)) ? '<i class="parcel"></i>' : ''}<i class="walk-y"></i>${fig}</div>`;
+  }
+  const fig = k === 'pos' ? `<span class="fg clerk">${FIG.emre}</span>` : k === 'browse' ? `<span class="fg shopper">${FIG.cust}</span>` : '';
+  return `<div class="cs kasa${open ? ' lit' : ''}"><i class="shelf"></i><i class="shelf s2"></i><i class="cnt"></i><i class="pos"><b>${k === 'pos' ? '350,00 TL ✓' : open ? 'HAZIR' : ''}</b></i>${fig}</div>`;
+}
 mek.camera = function () {
   const C = D.CAM, a = hm(C.from), b = hm(C.to), e = E();
-  const marks = { enter: null, leave: null, pos: null };
-  K.modal(`<div class="tag">BİLİŞİM · ATLAS ERGİN</div><h3>Çukurcuma · kapı kamerası · 18.03.2026</h3>
-    <p><small>Emre’nin dükkânının kapı kamerası ve kasa kaydı. Çubuğu sürükle; kayıt satırları çentiklerde görünür. Emre’nin dükkâna girdiği, çıktığı ve kartlı satışın yapıldığı anı kendin işaretle.</small></p>
-    <div class="b1-cam"><div class="b1-cam-view"><span class="b1-cam-rec">● KAYIT · KAM-1 ÖN KAPI</span><b class="b1-cam-t">${C.from}:00</b><p class="b1-cam-log">—</p></div>
-      <div class="b1-cam-bar"><input type="range" min="${a}" max="${b}" value="${a}" step="1" aria-label="Kayıt zamanı" id="b1-camr"><div class="b1-cam-ticks">${C.marks.map((t) => `<i style="left:${(hm(t) - a) / (b - a) * 100}%"></i>`).join('')}</div>${GA.sum('camLane') ? `<div class="b1-cam-lane" title="Hareket yoğunluğu">${C.marks.map((t) => `<i style="left:${(hm(t) - a) / (b - a) * 100}%"></i>`).join('')}</div><div class="b1-cam-jump"><button data-j="-1">‹ önceki hareket</button><button data-j="1">sonraki hareket ›</button></div>` : ''}</div>
-      <div class="b1-cam-marks">${[['enter', 'Giriş'], ['leave', 'Çıkış'], ['pos', 'Kart satışı']].map(([k, n]) => `<button data-m="${k}">${n}: <b>--:--</b></button>`).join('')}</div></div>
-    <p class="e1-msg"></p><div class="e1-actions"><button class="e1-primary" id="b1-camok">Zaman çizelgesini doğrula</button></div>`, (root) => {
-    const r = root.querySelector('#b1-camr'), tEl = root.querySelector('.b1-cam-t'), lEl = root.querySelector('.b1-cam-log'), msg = root.querySelector('.e1-msg');
-    const near = (m) => C.marks.find((t) => Math.abs(hm(t) - m) <= 1);
-    const upd = () => { const m = +r.value, n = near(m); tEl.textContent = tm(m) + ':00'; lEl.textContent = n ? `${n} · ${C.log[n]}` : '—'; root.querySelector('.b1-cam-view').classList.toggle('ev', !!n); };
-    r.addEventListener('input', upd); upd();
-    // Dijital uzmanlık: çubuğu bir sonraki/önceki hareket anına atlatır (hangi anın ne olduğunu söylemez)
+  // İlerleme kayıtta: seçili kamera, saat ve işaretler (kapatıp açınca korunur)
+  const st = (e.cam = e.cam || { cam: 'kapi', t: a, marks: {} });
+  const NAME = { enter: 'Giriş', leave: 'Çıkış', pos: 'Kart satışı' };
+  const evAt = (cam, m) => { const ks = Object.keys(C.cams[cam].ev).find((t) => Math.abs(hm(t) - m) <= 1); return ks ? [ks, C.cams[cam].ev[ks]] : null; };
+  K.modal(`<div class="tag">BİLİŞİM · ATLAS ERGİN</div><h3>Çukurcuma · Emre’nin dükkânı · 18.03.2026</h3>
+    <p><small>İki kamera var: kapı ve kasa. Çubuğu sürükle ya da “sonraki hareket”e bas. Emre’nin dükkâna <b>girdiği</b>, <b>çıktığı</b> ve <b>kartlı satışın</b> yapıldığı anı bul, o an ekrandayken ilgili düğmeye bas.</small></p>
+    <div class="b1-cam"><div class="b1-cam-tabs" role="tablist">${Object.entries(C.cams).map(([k, c]) => `<button role="tab" data-cam="${k}">${c.name}</button>`).join('')}</div>
+      <div class="b1-cam-view"><div class="b1-cam-scene"></div><span class="b1-cam-rec"></span><b class="b1-cam-t"></b><span class="b1-cam-tmp">geçici çizim · kamera görüntüsü hazırlanıyor</span></div><p class="b1-cam-log" aria-live="polite"></p>
+      <div class="b1-cam-bar"><div class="b1-cam-ticks"></div><input type="range" min="${a}" max="${b}" value="${st.t}" step="1" aria-label="Kayıt zamanı" id="b1-camr"><div class="b1-cam-pins"></div>${GA.sum('camLane') ? `<div class="b1-cam-lane" title="İki kameradaki tüm hareketler">${C.marks.map((t) => `<i style="left:${(hm(t) - a) / (b - a) * 100}%"></i>`).join('')}</div>` : ''}</div>
+      <div class="b1-cam-jump"><button data-j="-1">‹ önceki hareket</button><button data-j="1">sonraki hareket ›</button></div>
+      <div class="b1-cam-marks">${Object.entries(NAME).map(([k, n]) => `<button data-m="${k}">${n}: <b>--:--</b></button>`).join('')}</div></div>
+    <p class="e1-msg" aria-live="polite"></p><div class="e1-actions"><button class="b1-cam-help">Atlas’a sor</button><button class="e1-primary" id="b1-camok">Zaman çizelgesini doğrula</button></div>`, (root) => {
+    const r = root.querySelector('#b1-camr'), q = (x) => root.querySelector(x), msg = q('.e1-msg');
+    const pins = () => { q('.b1-cam-pins').innerHTML = Object.entries(st.marks).map(([k, v]) => `<i class="${v.cam === st.cam ? '' : 'other'}" style="left:${(v.t - a) / (b - a) * 100}%">${NAME[k]}</i>`).join('');
+      root.querySelectorAll('[data-m]').forEach((bt) => { const v = st.marks[bt.dataset.m]; bt.querySelector('b').textContent = v ? `${tm(v.t)} · ${v.cam === 'kasa' ? 'kasa' : 'kapı'}` : '--:--'; bt.classList.toggle('set', !!v); }); };
+    const upd = () => {
+      const m = +r.value, ev = evAt(st.cam, m); st.t = m;
+      q('.b1-cam-scene').innerHTML = camScene(st.cam, m, ev && ev[1]);
+      q('.b1-cam-rec').textContent = '● KAYIT · ' + C.cams[st.cam].name; q('.b1-cam-t').textContent = tm(m) + ':00';
+      q('.b1-cam-log').textContent = ev ? `${ev[0]} · ${ev[1][1]}` : 'Hareket yok.';
+      q('.b1-cam-log').classList.toggle('ev', !!ev);
+      q('.b1-cam-ticks').innerHTML = Object.keys(C.cams[st.cam].ev).map((t) => `<i style="left:${(hm(t) - a) / (b - a) * 100}%"></i>`).join('');
+      root.querySelectorAll('[data-cam]').forEach((bt) => { bt.classList.toggle('on', bt.dataset.cam === st.cam); bt.setAttribute('aria-selected', bt.dataset.cam === st.cam); });
+      pins();
+    };
+    let sv = null; const save = () => { clearTimeout(sv); sv = setTimeout(() => K.persist(), 300); };
+    r.addEventListener('input', () => { upd(); save(); }); upd();
+    root.querySelectorAll('[data-cam]').forEach((bt) => bt.addEventListener('click', () => { st.cam = bt.dataset.cam; upd(); save(); }));
     root.querySelectorAll('[data-j]').forEach((bt) => bt.addEventListener('click', () => {
-      const m = +r.value, d = +bt.dataset.j, ts = C.marks.map(hm), nx = d > 0 ? ts.find((x) => x > m + 1) : [...ts].reverse().find((x) => x < m - 1);
-      if (nx != null) { r.value = nx; upd(); }
+      const m = +r.value, d = +bt.dataset.j, ts = Object.keys(C.cams[st.cam].ev).map(hm).sort((x, y) => x - y);
+      const nx = d > 0 ? ts.find((x) => x > m + 1) : [...ts].reverse().find((x) => x < m - 1);
+      if (nx != null) { r.value = nx; upd(); save(); } else msg.textContent = d > 0 ? 'Bu kamerada daha sonra hareket yok.' : 'Bu kamerada daha önce hareket yok.';
     }));
-    root.querySelectorAll('[data-m]').forEach((bt) => bt.addEventListener('click', () => { marks[bt.dataset.m] = +r.value; bt.querySelector('b').textContent = tm(+r.value); bt.classList.add('set'); }));
-    root.querySelector('#b1-camok').addEventListener('click', () => {
-      const want = { enter: C.enter, leave: C.leave, pos: C.pos }, name = { enter: 'Giriş', leave: 'Çıkış', pos: 'Kart satışı' };
-      const miss = Object.keys(marks).filter((k) => marks[k] == null);
-      if (miss.length) { msg.textContent = `Önce ${miss.map((k) => name[k]).join(', ')} işaretini koy.`; return; }
-      const bad = Object.keys(marks).find((k) => Math.abs(marks[k] - hm(want[k])) > 1);
-      if (bad) {
-        K.lose('cam:' + bad + ':' + marks[bad], 1);
-        const n = near(marks[bad]);
-        msg.textContent = n ? `${name[bad]} işaretin ${tm(marks[bad])}: o anki kayıt “${C.log[n]}”. Bu satır ${bad === 'pos' ? 'bir kart ödemesi' : 'Emre’nin kapıdan geçişi'} mi?` : `${name[bad]} işaretin ${tm(marks[bad])}: o dakikada kayıtta hiçbir şey yok.`;
+    root.querySelectorAll('[data-m]').forEach((bt) => bt.addEventListener('click', () => {
+      const k = bt.dataset.m; st.marks[k] = { t: +r.value, cam: st.cam }; pins(); K.persist();
+      msg.textContent = `${NAME[k]} işareti: ${tm(+r.value)} (${st.cam === 'kasa' ? 'kasa' : 'kapı'} kamerası). İstersen başka bir ana taşıyabilirsin.`;
+    }));
+    let hl = 0;
+    q('.b1-cam-help').addEventListener('click', () => { msg.textContent = 'Atlas: ' + C.hints[hl % C.hints.length]; hl++; });
+    q('#b1-camok').addEventListener('click', () => {
+      const miss = Object.keys(NAME).filter((k) => !st.marks[k]);
+      if (miss.length) { msg.textContent = `Önce ${miss.map((k) => NAME[k]).join(', ')} işaretini koy.`; return; }
+      const bad = Object.keys(NAME).find((k) => st.marks[k].cam !== C.want[k] || Math.abs(st.marks[k].t - hm(C[k])) > 1);
+      if (bad) { // V4.4: Bölüm 01'de yanlış işaret puan düşürmez; Atlas neden yanlış olduğunu anlatır
+        const v = st.marks[bad], ev = evAt(v.cam, v.t);
+        msg.textContent = `Atlas: ${NAME[bad]} işaretin ${tm(v.t)}, ${v.cam === 'kasa' ? 'kasa' : 'kapı'} kamerası. ` + (ev ? `O anda: “${ev[1][1]}” ${bad === 'pos' ? 'Bu bir ödeme mi?' : 'Bu kişi dükkâna mı giriyor, dükkândan mı çıkıyor?'}` : 'O dakikada kayıtta hareket yok.') + ' İşareti doğru ana taşıyıp yeniden dene.';
+        q('.b1-cam-marks').classList.remove('nope'); void q('.b1-cam-marks').offsetWidth; q('.b1-cam-marks').classList.add('nope');
         return;
       }
       const j = e.jobs.D1; j.read = true; K.xp(10, 'Dijital araştırma', 3); K.gain('cam', 2);
       ['cam0741', 'pos0758', 'cam0840'].forEach(learn);
       K.logEvent('Kamera kaydı tarandı: giriş 07:41, kart 07:58, çıkış 08:40.'); K.persist();
-      msg.textContent = 'Zaman çizelgesi kayda geçti: 07:41 giriş · 07:58 kart satışı · 08:40 çıkış.';
-      root.querySelector('#b1-camok').disabled = true;
+      msg.textContent = 'Zaman çizelgesi kayda geçti: 07:41 giriş · 07:58 kart satışı · 08:40 çıkış. Tablete ve Analitik Zihin’e işlendi.';
+      q('#b1-camok').disabled = true;
       setTimeout(() => { K.closeModal(); mek.bark(2, 'Saatleri sen koydun. Neyi kanıtladığına Zihin’de bak.'); K.refreshAny(); K.stageToast?.(); }, 1600);
     });
   }, 'wide');
