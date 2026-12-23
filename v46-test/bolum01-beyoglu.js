@@ -1075,10 +1075,8 @@ function interviewView(k) {
       ${q ? `<button onclick="b1.reask('${k}','${q.id}')">Yeniden dinle</button>` : ''}${window.b1?.mini?.lieBtn?.(k) || ''}</div>
     ${GA.sum('reask') && P.reask && (e.talk[k] || []).length && !(e.fu || []).includes(k) ? `<p><button onclick="b1.followUp('${k}')">Yeniden sor: tamamlayıcı bir ayrıntı <small>uzmanlık</small></button></p>` : ''}
     ${GA.sum('moneyNote') ? `<p class="ga-insight"><b>Mali profil:</b> ${esc(P.money)}</p>` : ''}
-    <div class="e1-qs">${P.q.map((x) => {
-      const open = (x.needs || []).every(cond);
-      return `<button class="e1-q${asked(k, x.id) ? ' asked' : ''}${e.contra.includes(x.id) ? ' contra' : ''}" ${open ? '' : 'disabled'} onclick="b1.ask('${k}','${x.id}')">${esc(x.t)}${open ? '' : `<small>${esc(condText((x.needs || []).find((c) => !cond(c))))}</small>`}</button>`;
-    }).join('')}</div>
+    <div class="e1-qs">${P.q.filter((x) => (x.needs || []).every(cond)).map((x) => // V4.6b: kilidi açılmamış soru gösterilmez; zamanı gelince listeye eklenir
+      `<button class="e1-q${asked(k, x.id) ? ' asked' : ''}${e.contra.includes(x.id) ? ' contra' : ''}" onclick="b1.ask('${k}','${x.id}')">${esc(x.t)}</button>`).join('')}</div>
     <div class="e1-actions"><button onclick="b1.talkTo(null)">Listeye dön</button></div></div></section>`;
 }
 function talkTo(k, q) { if (k) meet(k); talkWith = k; lastQ = k && q && asked(k, q) ? { k, q } : null; GA.stopVoice(); if (page !== 'suspects') go('suspects'); else render(); }
