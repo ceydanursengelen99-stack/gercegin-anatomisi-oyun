@@ -1,0 +1,47 @@
+{
+ "kimlik": "sohbet_b_muhur",
+ "baslik": "Ekip sohbeti: İki halka bir anahtar",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_muhur.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "rauf",
+  "demir",
+  "idil"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 4.16,
+   "konusan": "rauf",
+   "metin": "Bu mührü 2004’te bir gazetecinin dosyasında görmüştüm.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 4.51,
+   "bit": 6.58,
+   "konusan": "demir",
+   "metin": "Dosya 117. Kaza diye kapandı.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 6.93,
+   "bit": 10.71,
+   "konusan": "idil",
+   "metin": "Siz ikiniz bu konuyu hep yarım bırakıyorsunuz. Neden?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 11.06,
+   "bit": 17.06,
+   "konusan": "rauf",
+   "metin": "Çünkü yarısı kayıp, İdil. Kalan yarısını bulana kadar konuşmak, bulmayı zorlaştırır.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Rauf Taner: [slowly] Bu mührü 2004’te bir gazetecinin dosyasında görmüştüm.\nDemir Karaca: [firmly] Dosya 117. Kaza diye kapandı.\nİdil Vural: [calmly] Siz ikiniz bu konuyu hep yarım bırakıyorsunuz. Neden?\nRauf Taner: [slowly] Çünkü yarısı kayıp, İdil. Kalan yarısını bulana kadar konuşmak, bulmayı zorlaştırır."
+}

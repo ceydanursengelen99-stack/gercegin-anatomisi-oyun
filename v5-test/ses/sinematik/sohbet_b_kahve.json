@@ -1,0 +1,60 @@
+{
+ "kimlik": "sohbet_b_kahve",
+ "baslik": "Ekip sohbeti: Kahve makinesi",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_kahve.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "atlas",
+  "defne"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 3.51,
+   "konusan": "atlas",
+   "metin": "Defne, kahve makinesine yine şifre koymuşsun.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 3.86,
+   "bit": 8.29,
+   "konusan": "defne",
+   "metin": "Şifre değil, kullanım kaydı. Kim kaç fincan içiyor, ölçüyorum.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 8.64,
+   "bit": 10.24,
+   "konusan": "atlas",
+   "metin": "Bunu neden ölçüyorsun?",
+   "ifade": "notr"
+  },
+  {
+   "bas": 10.59,
+   "bit": 15.88,
+   "konusan": "defne",
+   "metin": "Çünkü dün sekiz fincan içen biri raporuna “şüpheli muhtemelen kedi” yazdı.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 16.23,
+   "bit": 17.94,
+   "konusan": "atlas",
+   "metin": "O bir mizah denemesiydi!",
+   "ifade": "notr"
+  },
+  {
+   "bas": 18.29,
+   "bit": 21.51,
+   "konusan": "defne",
+   "metin": "Raporun ekinde kedi fotoğrafı da vardı Atlas.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Atlas Ergin: [playfully] Defne, kahve makinesine yine şifre koymuşsun.\nDefne Saran: [confidently] Şifre değil, kullanım kaydı. Kim kaç fincan içiyor, ölçüyorum.\nAtlas Ergin: [playfully] Bunu neden ölçüyorsun?\nDefne Saran: [confidently] Çünkü dün sekiz fincan içen biri raporuna “şüpheli muhtemelen kedi” yazdı.\nAtlas Ergin: [playfully] O bir mizah denemesiydi!\nDefne Saran: [confidently] Raporun ekinde kedi fotoğrafı da vardı Atlas."
+}

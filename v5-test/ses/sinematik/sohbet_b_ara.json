@@ -1,0 +1,61 @@
+{
+ "kimlik": "sohbet_b_ara",
+ "baslik": "Ekip sohbeti: Arada kalan",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_ara.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "defne",
+  "demir",
+  "idil"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 5.01,
+   "konusan": "defne",
+   "metin": "Demir, laboratuvar sırasını yine Atlas’ın telefon dökümüne verdin.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 5.36,
+   "bit": 6.96,
+   "konusan": "demir",
+   "metin": "Dava onu gerektiriyor.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 7.31,
+   "bit": 10.67,
+   "konusan": "defne",
+   "metin": "Benim kan örneğim de bekliyor. Ve kan beklemez.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 11.02,
+   "bit": 17.02,
+   "konusan": "idil",
+   "metin": "İkiniz de haklısınız. Döküm otomatik çalışıyor; gece başlasın, cihaz sabah boş olur.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 17.37,
+   "bit": 18.97,
+   "konusan": "demir",
+   "metin": "Olur.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 19.32,
+   "bit": 21.68,
+   "konusan": "defne",
+   "metin": "…Olur. Ama sabah yedide oradayım.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Defne Saran: [confidently] Demir, laboratuvar sırasını yine Atlas’ın telefon dökümüne verdin.\nDemir Karaca: [firmly] Dava onu gerektiriyor.\nDefne Saran: [confidently] Benim kan örneğim de bekliyor. Ve kan beklemez.\nİdil Vural: [calmly] İkiniz de haklısınız. Döküm otomatik çalışıyor; gece başlasın, cihaz sabah boş olur.\nDemir Karaca: [firmly] Olur.\nDefne Saran: [confidently] …Olur. Ama sabah yedide oradayım."
+}

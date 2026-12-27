@@ -1,0 +1,121 @@
+/* =============================================================================
+   GDD V5 · Sami'nin deposu (2.5D prototip): katmanlar, paralaks, ışık, fener, büyüteç
+   Katmanlar aynı fotoğraftan ayrıldığı için ışık ve perspektif birebir aynıdır;
+   hareketler küçük tutulur (yapay 3B etkisi değil, nesnenin kendisi oynar).
+   ============================================================================= */
+.dp-world{container-type:inline-size;--px:0;--py:0;--fx:50%;--fy:55%}
+.dp-layers{position:absolute;inset:0}
+.dp-layers img{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.dp-layers button{position:absolute;margin:0;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none}
+.dp-layers button:focus-visible{outline:2px solid #f2d39a;outline-offset:2px;border-radius:6px}
+.dp-plate{z-index:0}
+.dp-zone{z-index:1}
+.dp-hit{inset:0;width:100%;height:100%;z-index:2}
+
+/* Derinlik grupları: imleç hareketinde öndeki nesne daha çok kayar (çok az; hareket azaltmada yok) */
+.dp-g{position:absolute;z-index:3;transform:translate(calc(var(--px) * var(--d) * -.45cqw),calc(var(--py) * var(--d) * -.25cqw));transition:transform .35s ease-out}
+.dp-g[data-d="1"]{--d:1}.dp-g[data-d="1.7"]{--d:1.7}
+.dp-chest{z-index:4}
+
+/* Şilte: arka kenarından menteşe gibi kalkar; altında paletin karanlığı ve defter */
+.dp-silte{position:absolute;inset:0;transform-origin:60% 6%;transition:transform .6s cubic-bezier(.3,.7,.2,1),filter .6s}
+/* Ön kenar kaldırılıp arka kenara yaslanır: perspektifle kısalan şilte, altında karanlık boşluk */
+.dp-silte.up{transform:perspective(60cqw) rotateX(52deg);filter:drop-shadow(0 1.4cqw 1cqw #000d)}
+.dp-silte.held{transition:none;filter:drop-shadow(0 .8cqw .7cqw #000a)}
+.dp-defter{z-index:1;pointer-events:none;visibility:hidden;transition:filter .6s}
+.dp-defter img{filter:brightness(.42) saturate(.8)}
+.dp-defter.on{pointer-events:auto;visibility:visible}
+.dp-defter.on img{filter:brightness(.72) saturate(.9)}
+.dp-defter.fly,.dp-kart.fly{animation:dpFly .65s ease-in forwards;pointer-events:none}
+@keyframes dpFly{to{transform:translate(0,-60%) scale(1.25);opacity:0}}
+
+/* Yastık ve battaniye: kaldırılır, altına bakılır, yerine bırakılır */
+.dp-obj{position:absolute;z-index:3;transition:transform .45s cubic-bezier(.3,.7,.2,1),filter .45s}
+.dp-obj.held{transition:none;filter:drop-shadow(0 .9cqw .6cqw #000b)}
+.dp-obj.peek{animation:dpPeek 1.5s cubic-bezier(.3,.7,.2,1)}
+.dp-battaniye.peek{animation-name:dpPeekB}
+@keyframes dpPeek{0%{transform:none}30%,70%{transform:translateY(-34%) rotate(-6deg) scale(1.03);filter:drop-shadow(0 1.1cqw .8cqw #000b)}100%{transform:none}}
+@keyframes dpPeekB{0%{transform:none}30%,70%{transform:translateY(-22%) rotate(2.5deg) scale(1.02);filter:drop-shadow(0 1.1cqw .8cqw #000b)}100%{transform:none}}
+
+/* Klasörler: raftan öne çekilir */
+.dp-klasor{z-index:2;transition:transform .4s cubic-bezier(.3,.7,.2,1),filter .4s}
+.dp-klasor.out{z-index:5;transform:translateY(9%) scale(1.16);filter:drop-shadow(.4cqw .6cqw .5cqw #000c)}
+.dp-notes{position:absolute;left:0;right:0;top:14px;z-index:12;display:flex;justify-content:center;pointer-events:none}
+/* Klasörden çekilen sayfa: sahnenin üstünde, her ekranda okunur */
+.dp-paper{width:min(300px,78%);pointer-events:auto;background:linear-gradient(170deg,#efe3c6,#dccaa2);color:#2d2418;border-radius:3px;padding:12px 16px;font-size:14px;line-height:1.4;box-shadow:0 8px 22px #000a;transform:rotate(-1.2deg);animation:dpIn .35s ease-out}
+.dp-paper.gri{transform:rotate(.8deg)}
+.dp-paper small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#7a6440}
+.dp-paper b{display:block;font-family:Georgia,serif;font-size:17px;margin-bottom:4px}
+.dp-paper p{margin:4px 0}
+.dp-paper button{margin-top:6px;font-size:13px;padding:5px 12px;border:1px solid #7a6440;border-radius:4px;background:#f6edd8;color:#3a2e1c;cursor:pointer}
+@keyframes dpIn{from{opacity:0;translate:0 8px}}
+
+/* Takvim: yakınlaşınca günler seçilebilir */
+.dp-takvim{position:absolute;z-index:2}
+.dp-takvim .dp-tk{inset:0;width:100%;height:100%;z-index:1}
+.dp-gun{z-index:2;pointer-events:none;border-radius:50%!important}
+.dp-takvim.on .dp-tk{pointer-events:none}
+.dp-takvim.on .dp-gun{pointer-events:auto}
+.dp-takvim.on .dp-gun:hover{background:#2a3d4a22}
+
+/* Teneke kutu ve kâğıdın altındaki kart (yalnız köşesi görünür) */
+.dp-kutu{position:absolute;z-index:3}
+.dp-kutu img{object-fit:contain}
+/* Kart kâğıdın altında: yalnız bir köşesi görünür; dokunma alanı köşeden geniştir */
+.dp-kart{z-index:3;transform:rotate(-18deg)}
+.dp-kart img{filter:brightness(.78);clip-path:polygon(0 0,46% 0,46% 100%,0 100%)}
+.dp-kart:before{content:'';position:absolute;inset:-45% -10% -45% -45%}
+
+/* Lamba: sıcak ışık, çok hafif titreme */
+.dp-glow{position:absolute;left:60.1%;top:6.6%;width:46%;aspect-ratio:1;translate:-50% -50%;pointer-events:none;z-index:7;border-radius:50%;
+  background:radial-gradient(circle,#ffd48a66 0,#ffbf6a22 22%,#0000 60%);mix-blend-mode:screen;animation:dpFlick 7s infinite steps(1)}
+@keyframes dpFlick{0%,100%{opacity:.85}31%{opacity:.78}33%{opacity:.88}64%{opacity:.82}66%{opacity:.9}}
+
+/* Toz: yalnız büyüteçte görünür */
+.dp-toz{opacity:0;z-index:1}
+.dp-lens .dp-toz{opacity:1}
+
+/* Fener: oda kararır, ışık dairesinde ayrıntılar seçilir */
+.dp-dark,.dp-beam{position:absolute;pointer-events:none;z-index:8;opacity:0;transition:opacity .35s}
+.dp-dark{inset:0;background:#020407d9;
+  -webkit-mask:radial-gradient(circle at var(--fx) var(--fy),#0000 0,#0000 5.5cqw,#000a 8.5cqw,#000 12cqw);
+          mask:radial-gradient(circle at var(--fx) var(--fy),#0000 0,#0000 5.5cqw,#000a 8.5cqw,#000 12cqw)}
+.dp-beam{left:var(--fx);top:var(--fy);width:17cqw;aspect-ratio:1;translate:-50% -50%;border-radius:50%;
+  -webkit-backdrop-filter:brightness(2.3) contrast(1.08) saturate(.85);backdrop-filter:brightness(2.3) contrast(1.08) saturate(.85);
+  background:radial-gradient(circle,#fff3dc14 0,#0000 70%);
+  -webkit-mask:radial-gradient(circle,#000 0,#000 34%,#0000 70%);mask:radial-gradient(circle,#000 0,#000 34%,#0000 70%)}
+.dp-fener .dp-dark,.dp-fener .dp-beam{opacity:1}
+.dp-fener{cursor:crosshair}
+
+/* Büyüteç: gerçek görüntünün 2,4 kat büyütülmüş hâli */
+.dp-lens{position:absolute;display:none;translate:-50% -50%;border-radius:50%;overflow:hidden;z-index:9;pointer-events:none;
+  border:.32cqw solid #b89660;box-shadow:0 0 0 .12cqw #3b2b16,0 .8cqw 1.6cqw #000b,inset 0 0 1.4cqw #0007}
+.dp-lens-in{position:absolute;left:0;top:0;transform-origin:0 0}
+.dp-lens-in .dp-layers *{animation:none!important;transition:none!important}
+.dp-lens-in .dp-glow{display:none}
+.dp-buyutec .dp-lens{display:block}
+.dp-buyutec{cursor:none}
+.dp-tooling .dp-layers button{pointer-events:none}
+
+/* Dokunuş yeri: kısa halka */
+.dp-cap{position:absolute;width:3cqw;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px solid #f2d39acc;opacity:0;pointer-events:none;z-index:9}
+.dp-cap.on{animation:dpCap .6s ease-out}
+@keyframes dpCap{from{opacity:1;scale:.4}to{opacity:0;scale:1.4}}
+
+/* Araç çubuğu ve söz satırı (sahnenin üstünde, dünyanın dışında) */
+.dp-tools{position:absolute;left:10px;bottom:10px;z-index:12;display:flex;gap:6px;flex-wrap:wrap}
+.dp-tools button{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid #f3efe555;background:#0b151acc;color:#f3efe5;font-size:14px;cursor:pointer;backdrop-filter:blur(4px)}
+.dp-tools button.on{background:#e0b76a;color:#1d1408;border-color:#e0b76a;font-weight:600}
+.dp-tools .dp-back{background:#14303acc}
+.dp-say{position:absolute;left:50%;bottom:64px;translate:-50% 0;z-index:12;max-width:min(560px,calc(100% - 24px));padding:8px 14px;border-radius:10px;background:#0b151ae6;color:#f3efe5;font-size:15px;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center}
+.dp-say.on{opacity:1}
+.dp-scene .b1-stage:after{display:none}
+@media(max-width:700px){
+  /* Telefonda araçlar sol üstte dikey: alttaki konuşma satırı araçların üstüne binmez */
+  .dp-tools{left:6px;top:8px;bottom:auto;gap:5px;flex-direction:column;align-items:flex-start}.dp-tools button{min-height:36px;padding:4px 12px;font-size:13px}
+  .dp-notes{top:56px}
+  .dp-say{bottom:52px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .dp-g,.dp-silte,.dp-obj,.dp-klasor{transition:none}.dp-glow{animation:none}.dp-obj.peek{animation-duration:.01s}
+}

@@ -1,0 +1,167 @@
+{
+ "aciklama": "Ortak ses kütüphanesi. Dosyası olmayan arayüz efektleri kısa bir bip sesiyle, diğerleri sessiz geçer.",
+ "sesler": {
+  "telefon": {
+   "ad": "Telefon çalması",
+   "kanal": "sfx",
+   "dosya": "ses/kutuphane/sfx/telefon.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Old landline telephone ringing twice in a quiet office",
+   "durum": "Taslak"
+  },
+  "telsiz": {
+   "ad": "Polis telsizi cızırtısı",
+   "kanal": "sfx",
+   "dosya": "ses/kutuphane/sfx/telsiz.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Short police radio squelch and static burst",
+   "durum": "Taslak"
+  },
+  "siren": {
+   "ad": "Uzaktan polis sireni",
+   "kanal": "ortam",
+   "dosya": "ses/kutuphane/ortam/siren.mp3",
+   "var": false,
+   "dongu": true,
+   "elevenlabs_istem": "Distant police siren passing through a city street",
+   "durum": "Taslak"
+  },
+  "istanbul_sokak": {
+   "ad": "İstanbul sokak ortamı",
+   "kanal": "ortam",
+   "dosya": "ses/kutuphane/ortam/istanbul_sokak.mp3",
+   "var": false,
+   "dongu": true,
+   "elevenlabs_istem": "Busy Istanbul street ambience, distant ferry horn, seagulls, light traffic, loopable",
+   "durum": "Taslak"
+  },
+  "yagmur": {
+   "ad": "Yağmur",
+   "kanal": "ortam",
+   "dosya": "ses/kutuphane/ortam/yagmur.mp3",
+   "var": false,
+   "dongu": true,
+   "elevenlabs_istem": "Steady rain on a window, loopable",
+   "durum": "Taslak"
+  },
+  "ayak": {
+   "ad": "Ayak sesleri",
+   "kanal": "sfx",
+   "dosya": "ses/kutuphane/sfx/ayak.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Footsteps on a wooden floor, slow walk",
+   "durum": "Taslak"
+  },
+  "kapi": {
+   "ad": "Kapı açılma",
+   "kanal": "sfx",
+   "dosya": "ses/kutuphane/sfx/kapi.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Heavy wooden door creaking open",
+   "durum": "Taslak"
+  },
+  "klavye": {
+   "ad": "Klavye",
+   "kanal": "sfx",
+   "dosya": "ses/kutuphane/sfx/klavye.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Fast typing on a mechanical keyboard, two seconds",
+   "durum": "Taslak"
+  },
+  "kagit": {
+   "ad": "Kâğıt / dosya",
+   "kanal": "sfx",
+   "dosya": "ses/kutuphane/sfx/kagit.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Shuffling paper files on a desk",
+   "durum": "Taslak"
+  },
+  "lab_cihaz": {
+   "ad": "Laboratuvar cihazları",
+   "kanal": "ortam",
+   "dosya": "ses/kutuphane/ortam/lab_cihaz.mp3",
+   "var": false,
+   "dongu": true,
+   "elevenlabs_istem": "Forensic laboratory ambience, centrifuge hum, soft beeps, loopable",
+   "durum": "Taslak"
+  },
+  "tablet_bildirim": {
+   "ad": "Tablet bildirimi",
+   "kanal": "bildirim",
+   "dosya": "ses/kutuphane/bildirim/tablet_bildirim.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Clean soft UI notification chime",
+   "durum": "Taslak"
+  },
+  "bildirim": {
+   "ad": "Genel bildirim",
+   "kanal": "bildirim",
+   "dosya": "ses/kutuphane/bildirim/bildirim.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Subtle short UI pop",
+   "durum": "Taslak"
+  },
+  "yeni_delil": {
+   "ad": "Yeni delil",
+   "kanal": "bildirim",
+   "dosya": "ses/kutuphane/bildirim/yeni_delil.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Short tense discovery sting, low piano and pulse",
+   "durum": "Taslak"
+  },
+  "bulmaca_tamam": {
+   "ad": "Bulmaca tamamlandı",
+   "kanal": "sfx",
+   "dosya": "ses/kutuphane/sfx/bulmaca_tamam.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Satisfying click and soft rising chime",
+   "durum": "Taslak"
+  },
+  "gorev_tamam": {
+   "ad": "Görev tamamlandı",
+   "kanal": "sfx",
+   "dosya": "ses/kutuphane/sfx/gorev_tamam.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Short positive success sting",
+   "durum": "Taslak"
+  },
+  "seviye_atlama": {
+   "ad": "Seviye atlama",
+   "kanal": "sfx",
+   "dosya": "ses/kutuphane/sfx/seviye_atlama.mp3",
+   "var": false,
+   "dongu": false,
+   "elevenlabs_istem": "Uplifting short achievement fanfare",
+   "durum": "Taslak"
+  },
+  "muzik_merkez": {
+   "ad": "Merkez müziği",
+   "kanal": "muzik",
+   "dosya": "ses/kutuphane/muzik/muzik_merkez.mp3",
+   "var": false,
+   "dongu": true,
+   "elevenlabs_istem": "Calm investigative ambient music, muted piano and strings, loopable",
+   "durum": "Taslak"
+  },
+  "muzik_gerilim": {
+   "ad": "Gerilim müziği",
+   "kanal": "muzik",
+   "dosya": "ses/kutuphane/muzik/muzik_gerilim.mp3",
+   "var": false,
+   "dongu": true,
+   "elevenlabs_istem": "Low suspense detective underscore, loopable",
+   "durum": "Taslak"
+  }
+ }
+}

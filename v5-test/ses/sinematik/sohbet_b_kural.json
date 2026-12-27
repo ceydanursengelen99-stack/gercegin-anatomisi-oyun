@@ -1,0 +1,60 @@
+{
+ "kimlik": "sohbet_b_kural",
+ "baslik": "Ekip sohbeti: Kestirme yol",
+ "tur": "sinematik",
+ "ses": "ses/tr/sinematik/sohbet_b_kural.mp3",
+ "var": false,
+ "sure": null,
+ "durum": "Taslak",
+ "katilimcilar": [
+  "atlas",
+  "demir"
+ ],
+ "zamanlama_notu": "Tahmini (ses dosyası yok)",
+ "ipuclari": [
+  {
+   "bas": 0.3,
+   "bit": 4.09,
+   "konusan": "atlas",
+   "metin": "Şirketin sunucusuna bir dakikalığına baksam, her şey…",
+   "ifade": "notr"
+  },
+  {
+   "bas": 4.44,
+   "bit": 6.04,
+   "konusan": "demir",
+   "metin": "Hayır.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 6.39,
+   "bit": 8.1,
+   "konusan": "atlas",
+   "metin": "Daha cümlemi bitirmedim!",
+   "ifade": "notr"
+  },
+  {
+   "bas": 8.45,
+   "bit": 11.95,
+   "konusan": "demir",
+   "metin": "Bitirmene gerek yok. İzin, belge, kayıt. Sıra bu.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 12.3,
+   "bit": 18.01,
+   "konusan": "atlas",
+   "metin": "Tamam, tamam. Talep formunu yazıyorum. El yazısıyla mı olsun, onu da söyle bari.",
+   "ifade": "notr"
+  },
+  {
+   "bas": 18.36,
+   "bit": 19.96,
+   "konusan": "demir",
+   "metin": "Olabilir. Güzel olur.",
+   "ifade": "notr"
+  }
+ ],
+ "zamanlama_elle": false,
+ "elevenlabs_metni": "Atlas Ergin: [playfully] Şirketin sunucusuna bir dakikalığına baksam, her şey…\nDemir Karaca: [firmly] Hayır.\nAtlas Ergin: [playfully] Daha cümlemi bitirmedim!\nDemir Karaca: [firmly] Bitirmene gerek yok. İzin, belge, kayıt. Sıra bu.\nAtlas Ergin: [playfully] Tamam, tamam. Talep formunu yazıyorum. El yazısıyla mı olsun, onu da söyle bari.\nDemir Karaca: [firmly] Olabilir. Güzel olur."
+}

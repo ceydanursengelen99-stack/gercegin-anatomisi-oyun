@@ -1,0 +1,67 @@
+{
+ "surum": 1,
+ "aciklama": "Seslendirme kayıt defteri. Oyun önce bunu, sonra gerektikçe grup dosyalarını okur. Ses dosyaları yalnızca çalınacakları an yüklenir.",
+ "onek": {
+  "s1b01": "s01_e01",
+  "s1b04": "s01_e04",
+  "ekip": "ortak",
+  "gorev": "ortak",
+  "test": "ortak"
+ },
+ "gruplar": [
+  "ortak",
+  "s01_e01",
+  "s01_e04"
+ ],
+ "sinematik": [
+  "test_ekip_prova",
+  "sohbet_b_simit",
+  "sohbet_b_sezgi",
+  "sohbet_b_kural",
+  "sohbet_b_arsiv",
+  "sohbet_b_yali",
+  "sohbet_b_demir_idil",
+  "sohbet_b_yeni",
+  "sohbet_b_kahve",
+  "sohbet_b_saat",
+  "sohbet_b_yontem",
+  "sohbet_b_ara",
+  "sohbet_b_raufdava",
+  "sohbet_b_muhur"
+ ],
+ "testler": {
+  "demir": {
+   "dosya": "ses/test/demir_test.mp3",
+   "sure": 29.31
+  },
+  "defne": {
+   "dosya": "ses/test/defne_test.mp3",
+   "sure": 45.01
+  },
+  "atlas": {
+   "dosya": "ses/test/atlas_test.mp3",
+   "sure": 57.23
+  },
+  "idil": {
+   "dosya": "ses/test/idil_test.mp3",
+   "sure": 83.07
+  },
+  "rauf": {
+   "dosya": "ses/test/rauf_test.mp3",
+   "sure": 81.24
+  }
+ },
+ "prova": {
+  "kimlik": "test_ekip_prova",
+  "dosya": "ses/test/ekip_konusma_test.mp3"
+ },
+ "durumlar": [
+  "Taslak",
+  "Senaryo onaylandı",
+  "Seslendirme bekliyor",
+  "Seslendirildi",
+  "Oyuna eklendi",
+  "Test edildi",
+  "Revizyon gerekli"
+ ]
+}

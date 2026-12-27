@@ -1,0 +1,1 @@
+Replik kayıtları buraya gelir: ses/tr/<grup>/<kimlik>.mp3 (ör. ses/tr/s01_e04/s01_e04_sc02_demir_001.mp3). Adlar ses/seslendirme-envanteri.csv içinde.

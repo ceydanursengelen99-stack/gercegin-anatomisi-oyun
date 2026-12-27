@@ -1,0 +1,26 @@
+{
+ "kimlik": "test_ekip_prova",
+ "baslik": "TEST · Ekip konuşma provası (ElevenLabs)",
+ "tur": "sinematik",
+ "test": true,
+ "uyari": "Bu bir ses testidir; oyunun kesin açılış senaryosu değildir. Konuşmacı sırası ses analiziyle OTOMATİK TAHMİN edilmiştir, metinler girilmemiştir. Doğru metin ve konuşmacıları Seslendirme stüdyosu > Sinematik bölümünden girip kaydedin.",
+ "ses": "ses/test/ekip_konusma_test.mp3",
+ "var": true,
+ "sure": 50.29,
+ "durum": "Test edildi",
+ "katilimcilar": ["demir", "defne", "atlas", "idil", "rauf"],
+ "zamanlama_notu": "Sessizlik analizinden tahmini bölümler; konuşmacılar tek kişilik test kayıtlarıyla ses benzerliğine göre tahmin edildi (düşük güven).",
+ "ipuclari": [
+  {"bas": 0.0, "bit": 5.76, "konusan": "demir", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "ciddi"},
+  {"bas": 5.76, "bit": 10.24, "konusan": "defne", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "notr"},
+  {"bas": 10.24, "bit": 13.7, "konusan": "atlas", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "gulumseme"},
+  {"bas": 13.7, "bit": 19.41, "konusan": "rauf", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "dusunme"},
+  {"bas": 19.41, "bit": 23.99, "konusan": "idil", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "notr"},
+  {"bas": 23.99, "bit": 28.26, "konusan": "demir", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "ciddi"},
+  {"bas": 28.26, "bit": 38.26, "konusan": "demir", "metin": "(Metin girilmedi · bu bölümde birden fazla konuşmacı olabilir)", "ifade": "notr"},
+  {"bas": 38.26, "bit": 39.6, "konusan": "idil", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "notr"},
+  {"bas": 39.6, "bit": 41.63, "konusan": "defne", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "notr"},
+  {"bas": 41.63, "bit": 43.68, "konusan": "idil", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "notr"},
+  {"bas": 43.68, "bit": 50.29, "konusan": "demir", "metin": "(Metin girilmedi · konuşmacı tahmini)", "ifade": "ciddi"}
+ ]
+}

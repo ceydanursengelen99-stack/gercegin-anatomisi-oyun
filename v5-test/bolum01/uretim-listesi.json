@@ -1,0 +1,568 @@
+{
+ "toplam": 53,
+ "onerilen": 32,
+ "paketler": [
+  {
+   "ad": "Paket 1 · Olay yeri",
+   "neden": "Oyunun “oyun gibi” görünmesi için şart. Arka planı ve o sahnenin katmanlarını aynı oturumda üret: ışık ve açı tutsun.",
+   "zorunlu": true,
+   "oner": true,
+   "gruplar": [
+    {
+     "ad": "Sokak (Asmalı Merdiven)",
+     "gorseller": [
+      {
+       "kimlik": "sahne_sokak",
+       "dosya": "sahne_sokak.webp",
+       "ne": "Beyoğlu’nda taş basamaklı, dar, yağmurlu eski İstanbul sokağı. Sol duvarda ıslak afişler, sağda küçük bir çay ocağı, sol önde güvenlik şeridi, sağ altta bakkal avlusuna geçit.",
+       "boyut": "2560×1440 (16:9)",
+       "fon": "Opak",
+       "istem": "A narrow stepped back street in Beyoğlu, Istanbul at 7 am after a night of rain: worn basalt stone steps descending through the middle, wet reflections, old 19th-century plastered facades with peeling paint, wrought-iron balconies, a small wall lamp above the steps, layered soaked posters on the left wall, police tape across the left edge with blurred onlookers, a tiny tea kiosk with a fogged window and warm light on the right, a narrow passage at lower right leading to a grocery back yard, bare wet cobbles at the foot of the left wall. Empty set: do NOT paint the victim, evidence items, papers, keys, bottles, wallets, fabric scraps, cat bowls, calendars, tins, stains or drag marks; leave those surfaces clean so separate transparent layers can sit on top. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_kurban",
+       "dosya": "nesne_kurban.webp",
+       "ne": "Kurban (sahne katmanı). Sahnede 33, 67, 22, 16 kutusuna yerleşir.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %22×%16 (≈563×230 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "Body of a man in his late fifties lying on his side at the foot of stone steps, seen from behind and slightly above, worn navy wool overcoat, grey side-parted hair, slightly protruding ears, face NOT visible, no blood, no wounds visible, dignified and quiet composition. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_kedi",
+       "dosya": "nesne_kedi.webp",
+       "ne": "Kedi kapları. Sahnede 14.5, 80.5, 5.5, 4.4 kutusuna yerleşir.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %5.5×%4.4 (≈141×63 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "Two clean stainless cat bowls on wet cobbles, one filled with dry food. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_cuzdan",
+       "dosya": "delil_cuzdan.webp",
+       "ne": "Eski cüzdan: Sürüklenirken paltonun iç cebinden kayıp elinin yanına düşmüş, dikişleri sökülmüş kahverengi deri cüzdan.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Close-up of a worn brown leather wallet opened flat: an expired old Turkish paper identity booklet (no readable text) and a folded thermal grocery receipt. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_sise",
+       "dosya": "delil_sise.webp",
+       "ne": "Şüpheli şişe: Basamağın kenarında, kapağı olmayan boş bir rakı şişesi. Devriyenin “madde kullanımı” notunun sebebi.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Close-up of an empty clear glass rakı bottle without cap, a small handwritten price sticker on the back, droplets inside. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_foto",
+       "dosya": "delil_foto.webp",
+       "ne": "Aile fotoğrafı: Cüzdanın arkasından kayan, naylon kılıfa özenle sarılmış eski bir fotoğraf: Sami ve elini tuttuğu küçük bir kız, yağmurlu bir sahil yolunda.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Close-up of a faded 2005 color snapshot in a plastic sleeve: the same original fictional Turkish man throughout: oval face, high forehead, deep-set gentle brown eyes, thin straight nose, a small pale scar through the left eyebrow, slightly protruding ears, neat side-parted hair (dark hair, about 36) holding the hand of a 7-year-old girl in a park with old plane trees; handwriting on the corner (unreadable). Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_kumas",
+       "dosya": "delil_kumas.webp",
+       "ne": "Kumaş parçası: Paltonun düğmesine takılı kalmış, avuç içi büyüklüğünde haki bir kumaş parçası. Paltonun kendi kumaşı değil; kenarları taze yırtılmış.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Macro close-up of a palm-sized torn scrap of khaki cotton canvas with a brown stitch line and fine white powder in the fibers. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      }
+     ]
+    },
+    {
+     "ad": "Arka avlu",
+     "gorseller": [
+      {
+       "kimlik": "sahne_avlu",
+       "dosya": "sahne_avlu.webp",
+       "ne": "Keskin Bakkal’ın arka avlusu: ağır demir kapı ve taş eşik, sağda yağmur oluğu ve şişe kasaları, solda buğulu arka pencere ve çöp konteyneri, çamurlu zemin.",
+       "boyut": "2560×1440 (16:9)",
+       "fon": "Opak",
+       "istem": "The cramped rear courtyard of an old Istanbul corner grocery: a heavy dark-green iron back door with a worn stone threshold in the center, a buffed metal downpipe with a drain grate on the right, stacked empty plastic bottle crates on the far right, a fogged rear window on the upper left showing a coat hook inside, a battered dumpster on the far left, muddy cobbles and puddles, rain still dripping. Empty set: do NOT paint the victim, evidence items, papers, keys, bottles, wallets, fabric scraps, cat bowls, calendars, tins, stains or drag marks; leave those surfaces clean so separate transparent layers can sit on top. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_esik",
+       "dosya": "nesne_esik.webp",
+       "ne": "Eşik lekesi (dekal). Sahnede 44, 67.8, 14.5, 5 kutusuna yerleşir.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %14.5×%5 (≈371×72 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A faint dark rain-washed stain on the corner of a worn stone threshold, decal only, no visible blood color, reads as a dark smudge. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_izler",
+       "dosya": "nesne_izler.webp",
+       "ne": "Sürükleme izleri (zemin dekali). Sahnede 17.6, 77.6, 17, 6.4 kutusuna yerleşir.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %17×%6.4 (≈435×92 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "Two shallow parallel heel-drag marks in mud on cobblestones, decal layer, very subtle. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_anahtar",
+       "dosya": "delil_anahtar.webp",
+       "ne": "Eski anahtar: Bakkalın arka kapısının taş eşiği yanında, su birikintisinin içinde eski, uzun dişli bir anahtar.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Close-up of a long antique bit key on an iron ring with a faded cardboard tag hand-lettered \"H.H. B-7\". Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_belge",
+       "dosya": "delil_belge.webp",
+       "ne": "Yırtılmış belge: Yağmur oluğunun ızgarasına sıkışmış altı ıslak kâğıt parçası. El yazısı ve bir imza seçiliyor.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Six soaked torn pieces of lined paper with blue handwriting and a signature, laid out loosely, not yet assembled. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      }
+     ]
+    },
+    {
+     "ad": "Sami’nin deposu",
+     "gorseller": [
+      {
+       "kimlik": "sahne_depo",
+       "dosya": "sahne_depo.webp",
+       "ne": "Hamam Han bodrumundaki B-7 deposu: askerî düzende yatak, renklerine göre dizilmiş klasör rafları, duvar takvimi, sandık masa, küçük gaz ocağı. Sami’nin yalnız ama düzenli hayatını anlatır.",
+       "boyut": "2560×1440 (16:9)",
+       "fon": "Opak",
+       "istem": "A small vaulted basement storeroom in an Ottoman-era han in Galata, Istanbul, lived in by a meticulous lonely man: a mattress on wooden pallets with the blanket folded tight like a soldier's bed on the left, tall wooden shelves in the middle with old ring binders arranged by spine color and bundled newspapers, a dust-free rectangular gap on one shelf, a bare damp wall area with an empty nail on the upper right, an upturned crate used as a table on the right, a single-burner gas stove with a clean teapot and two upturned tea glasses on the far right, damp stone walls, one bare bulb. Empty set: do NOT paint the victim, evidence items, papers, keys, bottles, wallets, fabric scraps, cat bowls, calendars, tins, stains or drag marks; leave those surfaces clean so separate transparent layers can sit on top. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_takvim",
+       "dosya": "nesne_takvim.webp",
+       "ne": "Duvar takvimi. Sahnede 76, 17, 9.2, 18 kutusuna yerleşir.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %9.2×%18 (≈236×259 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A cheap Turkish grocery wall calendar on a damp wall, one date circled in pen, handwriting unreadable at this distance. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_takvim",
+       "dosya": "delil_takvim.webp",
+       "ne": "Depodaki duvar takviminin yakın planı: Mart 2026, 18’i daire içinde, “18 · görüşme”. Takvim sahnede kalır, toplanmaz.",
+       "boyut": "1024×1024",
+       "fon": "Opak",
+       "istem": "Close-up of a cheap Turkish grocery wall calendar page for March 2026, the 18th circled in pen with a short note. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_kutu",
+       "dosya": "nesne_kutu.webp",
+       "ne": "Bisküvi kutusu. Sahnede 75, 64.5, 6.8, 8 kutusuna yerleşir.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %6.8×%8 (≈174×115 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A rusty old round biscuit tin with the lid slightly open on a stone floor. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_defter",
+       "dosya": "delil_defter.webp",
+       "ne": "Emanet defteri: Yatağın paletinin altına saklanmış, kareli sayfalı küçük bir defter. Sol sayfada “Emanet defteri”, sağ sayfada “Murat Keskin” başlığı.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Close-up of a small grid-paper notebook open to a page of neat handwritten dates and amounts in two columns. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_kimlik",
+       "dosya": "delil_kimlik.webp",
+       "ne": "Eski şirket kimliği: Paslı bir bisküvi kutusunun içinde, plastik kılıfı sararmış bir personel kartı.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Close-up of a yellowed laminated early-2000s company staff ID card with a small portrait photo of the same original fictional Turkish man throughout: oval face, high forehead, deep-set gentle brown eyes, thin straight nose, a small pale scar through the left eyebrow, slightly protruding ears, neat side-parted hair (dark hair, mid-thirties) wearing a tie, generic company wordmark area left blank. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_mektup",
+       "dosya": "delil_mektup.webp",
+       "ne": "Gönderilmemiş mektup: Pulu yapıştırılmış ama posta damgası olmayan bir zarf: “Elif Aydın — Karşıyaka, İzmir”. Yanında katlanmış bir mektup.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Close-up of a stamped, unsent envelope addressed by hand and a folded handwritten letter beside it. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "delil_arsiv",
+       "dosya": "delil_arsiv.webp",
+       "ne": "Şirket sembollü arşiv belgesi: Mektubun altındaki karton dosyada, kenarları sararmış tek bir sayfa.",
+       "boyut": "1024×1024",
+       "fon": "Şeffaf",
+       "istem": "Close-up of a single yellowed 2004 office form on a cardboard folder: a round rubber stamp showing two interlocking rings and a key, one typed line crossed out with pen and a short handwritten note beside it (unreadable). Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ad": "Paket 2 · Kişiler",
+   "neden": "Görüşme ekranı ve diyaloglarda yüz. Ekip portreleriyle aynı çerçeve ve fon. Önce Sami’nin vesikalığını üret; aile fotoğrafı ve şirket kimliğinde aynı yüzü referans olarak kullan.",
+   "zorunlu": true,
+   "oner": true,
+   "gruplar": [
+    {
+     "ad": "Kurban",
+     "gorseller": [
+      {
+       "kimlik": "kurban_guncel",
+       "dosya": "kurban_guncel.webp",
+       "ne": "Sami Aydın’ın güncel portresi (57 yaşında, kır saçlı). Tablette “2026 · güncel portre” etiketiyle, eski fotoğraflardan önce gösterilir.",
+       "boyut": "600×800",
+       "fon": "Opak",
+       "istem": "Recent portrait of the same original fictional Turkish man throughout: oval face, high forehead, deep-set gentle brown eyes, thin straight nose, a small pale scar through the left eyebrow, slightly protruding ears, neat side-parted hair (grey hair, aged 57, weathered), worn navy overcoat, calm tired face. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "kurban_portre",
+       "dosya": "kurban_portre.webp",
+       "ne": "Sami Aydın’ın 2004 tarihli eski vesikalığı (35 yaşında, kravatlı). Tablette “2004 · eski vesikalık” etiketiyle gösterilir.",
+       "boyut": "600×800",
+       "fon": "Opak",
+       "istem": "Faded early-2000s Turkish ID-style portrait photo of the same original fictional Turkish man throughout: oval face, high forehead, deep-set gentle brown eyes, thin straight nose, a small pale scar through the left eyebrow, slightly protruding ears, neat side-parted hair (dark hair, mid-thirties), plain tie, calm serious face, slight print grain. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "kurban_sami",
+       "dosya": "kurban_sami.webp",
+       "ne": "Kurbanın yakın inceleme görüntüsü; yüz görünmez, kan ve yara görünmez.",
+       "boyut": "1024×1024",
+       "fon": "Opak",
+       "istem": "Respectful close-up from above of a man's shoulder and the back of a worn navy wool overcoat on wet stone steps, grey hair visible, face not visible, no blood, no injury shown, rain droplets. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      }
+     ]
+    },
+    {
+     "ad": "Tanıklar ve şüpheliler",
+     "gorseller": [
+      {
+       "kimlik": "karakter_hasan",
+       "dosya": "karakter_hasan.webp",
+       "ne": "Hasan Yıldız, 64 · Çaycı · Kır bıyıklı, yün yelekli, kasketli; elinde ince belli bir çay bardağı",
+       "boyut": "680×1700 (2:5, ekip portreleriyle aynı)",
+       "fon": "Opak (açık gri stüdyo fonu, ekip portreleri gibi)",
+       "istem": "Hasan Yıldız, 64, Istanbul tea-kiosk keeper: grey moustache, knitted wool vest over a checked shirt, calloused hands holding a tulip tea glass, kind tired eyes, worried. Original fictional character (must not resemble any real person, actor or existing game/series character). Match the existing team portraits exactly: photorealistic cinematic portrait, three-quarter length from mid-thigh up, standing, facing slightly to the side, plain soft light-grey studio backdrop, warm key light from the left, natural Turkish features, realistic clothing wear, emotional undertone in the face only. Vertical 2:5 frame. No text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "karakter_ece",
+       "dosya": "karakter_ece.webp",
+       "ne": "Ece Acar, 22 · Üniversite öğrencisi · Sırt çantalı, haki parkalı; yorgun ama dikkatli",
+       "boyut": "680×1700 (2:5, ekip portreleriyle aynı)",
+       "fon": "Opak (açık gri stüdyo fonu, ekip portreleri gibi)",
+       "istem": "Ece Acar, 22, university student and part-time café worker: shoulder-length dark hair, khaki parka, backpack strap, alert tired eyes, composed. Original fictional character (must not resemble any real person, actor or existing game/series character). Match the existing team portraits exactly: photorealistic cinematic portrait, three-quarter length from mid-thigh up, standing, facing slightly to the side, plain soft light-grey studio backdrop, warm key light from the left, natural Turkish features, realistic clothing wear, emotional undertone in the face only. Vertical 2:5 frame. No text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "karakter_murat_keskin",
+       "dosya": "karakter_murat_keskin.webp",
+       "ne": "Murat Keskin, 43 · Bakkal · Kıvırcık kısa saçlı, haki iş önlüğü; elindeki bezle sürekli ellerini siliyor",
+       "boyut": "680×1700 (2:5, ekip portreleriyle aynı)",
+       "fon": "Opak (açık gri stüdyo fonu, ekip portreleri gibi)",
+       "istem": "Murat Keskin, 43, neighbourhood grocer: short-cropped dark hair, light stubble, khaki canvas work apron over a grey sweater, wiping his hands on a cloth, defensive and uneasy. Original fictional character (must not resemble any real person, actor or existing game/series character). Match the existing team portraits exactly: photorealistic cinematic portrait, three-quarter length from mid-thigh up, standing, facing slightly to the side, plain soft light-grey studio backdrop, warm key light from the left, natural Turkish features, realistic clothing wear, emotional undertone in the face only. Vertical 2:5 frame. No text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "karakter_nermin",
+       "dosya": "karakter_nermin.webp",
+       "ne": "Nermin Aksoy, 48 · Komşu · Desenli başörtüsü, omzunda gri yün şal, elinde boş bir yemek kabı; gözleri ağlamaktan şiş",
+       "boyut": "680×1700 (2:5, ekip portreleriyle aynı)",
+       "fon": "Opak (açık gri stüdyo fonu, ekip portreleri gibi)",
+       "istem": "Nermin Aksoy, 48, neighbour: loosely tied patterned headscarf, cardigan, holding an empty food container, eyes red from crying, anxious and guilty. Original fictional character (must not resemble any real person, actor or existing game/series character). Match the existing team portraits exactly: photorealistic cinematic portrait, three-quarter length from mid-thigh up, standing, facing slightly to the side, plain soft light-grey studio backdrop, warm key light from the left, natural Turkish features, realistic clothing wear, emotional undertone in the face only. Vertical 2:5 frame. No text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "karakter_emre",
+       "dosya": "karakter_emre.webp",
+       "ne": "Emre Duman, 35 · İkinci el eşya dükkânı · Kahverengi fitilli kadife ceketli, kollarını kavuşturmuş; elinde dükkânının anahtarları",
+       "boyut": "680×1700 (2:5, ekip portreleriyle aynı)",
+       "fon": "Opak (açık gri stüdyo fonu, ekip portreleri gibi)",
+       "istem": "Emre Duman, 35, second-hand shop owner: short beard, worn black leather jacket, arms crossed, a key ring on one finger, casual but guarded. Original fictional character (must not resemble any real person, actor or existing game/series character). Match the existing team portraits exactly: photorealistic cinematic portrait, three-quarter length from mid-thigh up, standing, facing slightly to the side, plain soft light-grey studio backdrop, warm key light from the left, natural Turkish features, realistic clothing wear, emotional undertone in the face only. Vertical 2:5 frame. No text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      }
+     ]
+    },
+    {
+     "ad": "Ekran arka planı",
+     "gorseller": [
+      {
+       "kimlik": "arka_gorusme",
+       "dosya": "arka_gorusme.webp",
+       "ne": "v26 görüşme odası görselinin, sağ üstüne gömülü eski görev listesi yazısı kırpılarak çıkarılmış sürümü. Yeni üretim değil.",
+       "boyut": "1053×603",
+       "fon": "Opak",
+       "istem": "(Yeni üretim gerekmez: v26 görüşme odası görselinden kırpıldı.)",
+       "hazir": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ad": "Paket 3 · Atmosfer ve ödül",
+   "neden": "Açılış sinematiği, harita kartı ve bölüm sonunda ofise asılan fotoğraf.",
+   "zorunlu": true,
+   "oner": true,
+   "gruplar": [
+    {
+     "ad": "",
+     "gorseller": [
+      {
+       "kimlik": "acilis_beyoglu",
+       "dosya": "acilis_beyoglu.webp",
+       "ne": "Yağmurlu sabah Beyoğlu çatıları; başlık sol altta okunabilsin diye sol alt sade.",
+       "boyut": "2560×1440",
+       "fon": "Opak",
+       "istem": "High wide establishing shot over wet Beyoğlu rooftops at blue hour in the rain, Galata Tower silhouette in the distance, glowing windows, a stepped street disappearing between buildings, calm and melancholic; keep the lower left third uncluttered for a title. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "onizleme_beyoglu",
+       "dosya": "onizleme_beyoglu.webp",
+       "ne": "Asmalı Merdiven’in güvenlik şeridiyle kapatılmış görüntüsü (kurban görünmez).",
+       "boyut": "1280×720",
+       "fon": "Opak",
+       "istem": "Stepped stone street in Beyoğlu in the rain, police tape across, a tea kiosk light, no people in focus, no victim visible. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "ofis_istanbul_fotografi",
+       "dosya": "ofis_istanbul_fotografi.webp",
+       "ne": "Çerçeveli siyah-beyaz İstanbul fotoğrafı (Asmalı Merdiven, yağmur). Ofis duvarına yerleşir.",
+       "boyut": "900×650",
+       "fon": "Şeffaf (çerçeve dışı)",
+       "istem": "A framed black-and-white fine-art photograph of rainy stone steps in Beyoğlu, simple dark wood frame with white mat, slight glass reflection, isolated on transparent background. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ad": "Paket 4 · İsteğe bağlı cila",
+   "neden": "Delilin sahnede yerde duruş açısına özel katmanı. Üretilmezse oyun delilin yakın plan görselini küçültüp kullanır.",
+   "zorunlu": false,
+   "oner": true,
+   "gruplar": [
+    {
+     "ad": "",
+     "gorseller": [
+      {
+       "kimlik": "nesne_o_sise",
+       "dosya": "nesne_o_sise.webp",
+       "ne": "Şüpheli şişe (sahne). Sahnede 61.4, 70.4, 3.5, 5.5 kutusuna yerleşir. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %3.5×%5.5 (≈90×79 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "An empty clear glass rakı bottle without cap lying on a wet stone step edge, small handwritten price sticker on the back. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_o_cuzdan",
+       "dosya": "nesne_o_cuzdan.webp",
+       "ne": "Cüzdan (sahne). Sahnede 43.2, 76.1, 2.5, 2.9 kutusuna yerleşir. Yalnızca ortaya çıktığında görünür. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %2.5×%2.9 (≈64×42 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A worn brown leather wallet with split stitching half out of a coat pocket. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_o_kumas",
+       "dosya": "nesne_o_kumas.webp",
+       "ne": "Kumaş parçası (sahne). Sahnede 39.7, 71.3, 1.9, 2.4 kutusuna yerleşir. Yalnızca ortaya çıktığında görünür. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %1.9×%2.4 (≈49×35 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A palm-sized torn scrap of khaki cotton canvas caught on a dark coat button. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_o_foto",
+       "dosya": "nesne_o_foto.webp",
+       "ne": "Aile fotoğrafı (sahne). Sahnede 41.3, 78.1, 2.4, 3 kutusuna yerleşir. Yalnızca ortaya çıktığında görünür. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %2.4×%3 (≈61×43 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A small old family photo wrapped in a clear plastic sleeve lying on a wet step. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_o_anahtar",
+       "dosya": "nesne_o_anahtar.webp",
+       "ne": "Eski anahtar (sahne). Sahnede 58.3, 73.2, 3.2, 3.7 kutusuna yerleşir. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %3.2×%3.7 (≈82×53 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A long old bit key on a ring with a faded cardboard tag, half submerged in a small puddle next to a stone threshold. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_o_belge",
+       "dosya": "nesne_o_belge.webp",
+       "ne": "Yırtılmış belge (sahne). Sahnede 73.5, 70.4, 4.7, 5.3 kutusuna yerleşir. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %4.7×%5.3 (≈120×76 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A few soaked torn paper scraps with handwriting stuck in a metal drain grate. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_o_defter",
+       "dosya": "nesne_o_defter.webp",
+       "ne": "Para defteri (sahne). Sahnede 18.8, 83, 4, 4.2 kutusuna yerleşir. Yalnızca ortaya çıktığında görünür. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %4×%4.2 (≈102×60 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A small grid-paper notebook peeking out from under a thin mattress. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_o_kimlik",
+       "dosya": "nesne_o_kimlik.webp",
+       "ne": "Şirket kimliği (sahne). Sahnede 77.1, 68.5, 3, 3 kutusuna yerleşir. Yalnızca ortaya çıktığında görünür. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %3×%3 (≈77×43 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A yellowed laminated staff ID card lying next to a biscuit tin. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_o_mektup",
+       "dosya": "nesne_o_mektup.webp",
+       "ne": "Mektup (sahne). Sahnede 66.7, 66.3, 5.1, 3.8 kutusuna yerleşir. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %5.1×%3.8 (≈131×55 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A sealed stamped envelope addressed by hand, lying on an upturned wooden crate next to a candle. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "nesne_o_arsiv",
+       "dosya": "nesne_o_arsiv.webp",
+       "ne": "Arşiv belgesi (sahne). Sahnede 66.7, 66.3, 5.1, 3.8 kutusuna yerleşir. Yalnızca ortaya çıktığında görünür. Delil toplanınca kaybolur.",
+       "boyut": "Kutuya göre: sahne 2560×1440 üzerinde %5.1×%3.8 (≈131×55 px), 2× üretilmesi önerilir",
+       "fon": "Şeffaf",
+       "istem": "A thin cardboard folder with one yellowed official page sticking out, on a wooden crate. Single isolated object on a fully transparent background, same camera angle and light direction as the scene, soft contact shadow baked into the alpha, no background, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "ad": "Üretilmesi önerilmeyenler",
+   "neden": "Oyun bunları kodla doğru çiziyor. Senette okunur Türkçe yazı ve 42.500 TL tutarı birebir olmalı; kumaşta referans ile C örneği aynı, D örneği aynı renkte ama farklı dokuda olmalı. Yapay zekâ bunları güvenilir üretemez; yanlış bir görsel bulmacayı çözülemez yapar.",
+   "zorunlu": false,
+   "oner": false,
+   "gruplar": [
+    {
+     "ad": "",
+     "gorseller": [
+      {
+       "kimlik": "bulmaca_senet_parca_1",
+       "dosya": "bulmaca_senet_parca_1.webp",
+       "ne": "Senedin 1. parçası (3×2 ızgara: üst satır, sol). Altı parça birleşince bütün senet okunmalı; metin: “EMANET SENEDİ · Sami Aydın’dan, bugüne dek elden toplam 42.500 TL (kırk iki bin beş yüz Türk lirası) emaneten teslim aldım. Kendisi istediğinde tamamını geri ödeyeceğim. Geri ödenenler Sami’nin defterindedir. · Beyoğlu, 21.01.2026 · Teslim alan: Murat Keskin”.",
+       "boyut": "800×800",
+       "fon": "Şeffaf (yırtık kenar)",
+       "istem": "Piece 1 of 6 (3 columns × 2 rows grid) of a handwritten Turkish IOU note on lined paper, slightly wet, torn irregular edges with transparent background outside the paper, flat top-down scan. Generate the whole page once at 2400×1600, then cut into the 3×2 grid with irregular torn masks. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_senet_parca_2",
+       "dosya": "bulmaca_senet_parca_2.webp",
+       "ne": "Senedin 2. parçası (3×2 ızgara: üst satır, orta). Altı parça birleşince bütün senet okunmalı; metin: “EMANET SENEDİ · Sami Aydın’dan, bugüne dek elden toplam 42.500 TL (kırk iki bin beş yüz Türk lirası) emaneten teslim aldım. Kendisi istediğinde tamamını geri ödeyeceğim. Geri ödenenler Sami’nin defterindedir. · Beyoğlu, 21.01.2026 · Teslim alan: Murat Keskin”.",
+       "boyut": "800×800",
+       "fon": "Şeffaf (yırtık kenar)",
+       "istem": "Piece 2 of 6 (3 columns × 2 rows grid) of a handwritten Turkish IOU note on lined paper, slightly wet, torn irregular edges with transparent background outside the paper, flat top-down scan. Generate the whole page once at 2400×1600, then cut into the 3×2 grid with irregular torn masks. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_senet_parca_3",
+       "dosya": "bulmaca_senet_parca_3.webp",
+       "ne": "Senedin 3. parçası (3×2 ızgara: üst satır, sağ). Altı parça birleşince bütün senet okunmalı; metin: “EMANET SENEDİ · Sami Aydın’dan, bugüne dek elden toplam 42.500 TL (kırk iki bin beş yüz Türk lirası) emaneten teslim aldım. Kendisi istediğinde tamamını geri ödeyeceğim. Geri ödenenler Sami’nin defterindedir. · Beyoğlu, 21.01.2026 · Teslim alan: Murat Keskin”.",
+       "boyut": "800×800",
+       "fon": "Şeffaf (yırtık kenar)",
+       "istem": "Piece 3 of 6 (3 columns × 2 rows grid) of a handwritten Turkish IOU note on lined paper, slightly wet, torn irregular edges with transparent background outside the paper, flat top-down scan. Generate the whole page once at 2400×1600, then cut into the 3×2 grid with irregular torn masks. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_senet_parca_4",
+       "dosya": "bulmaca_senet_parca_4.webp",
+       "ne": "Senedin 4. parçası (3×2 ızgara: alt satır, sol). Altı parça birleşince bütün senet okunmalı; metin: “EMANET SENEDİ · Sami Aydın’dan, bugüne dek elden toplam 42.500 TL (kırk iki bin beş yüz Türk lirası) emaneten teslim aldım. Kendisi istediğinde tamamını geri ödeyeceğim. Geri ödenenler Sami’nin defterindedir. · Beyoğlu, 21.01.2026 · Teslim alan: Murat Keskin”.",
+       "boyut": "800×800",
+       "fon": "Şeffaf (yırtık kenar)",
+       "istem": "Piece 4 of 6 (3 columns × 2 rows grid) of a handwritten Turkish IOU note on lined paper, slightly wet, torn irregular edges with transparent background outside the paper, flat top-down scan. Generate the whole page once at 2400×1600, then cut into the 3×2 grid with irregular torn masks. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_senet_parca_5",
+       "dosya": "bulmaca_senet_parca_5.webp",
+       "ne": "Senedin 5. parçası (3×2 ızgara: alt satır, orta). Altı parça birleşince bütün senet okunmalı; metin: “EMANET SENEDİ · Sami Aydın’dan, bugüne dek elden toplam 42.500 TL (kırk iki bin beş yüz Türk lirası) emaneten teslim aldım. Kendisi istediğinde tamamını geri ödeyeceğim. Geri ödenenler Sami’nin defterindedir. · Beyoğlu, 21.01.2026 · Teslim alan: Murat Keskin”.",
+       "boyut": "800×800",
+       "fon": "Şeffaf (yırtık kenar)",
+       "istem": "Piece 5 of 6 (3 columns × 2 rows grid) of a handwritten Turkish IOU note on lined paper, slightly wet, torn irregular edges with transparent background outside the paper, flat top-down scan. Generate the whole page once at 2400×1600, then cut into the 3×2 grid with irregular torn masks. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_senet_parca_6",
+       "dosya": "bulmaca_senet_parca_6.webp",
+       "ne": "Senedin 6. parçası (3×2 ızgara: alt satır, sağ). Altı parça birleşince bütün senet okunmalı; metin: “EMANET SENEDİ · Sami Aydın’dan, bugüne dek elden toplam 42.500 TL (kırk iki bin beş yüz Türk lirası) emaneten teslim aldım. Kendisi istediğinde tamamını geri ödeyeceğim. Geri ödenenler Sami’nin defterindedir. · Beyoğlu, 21.01.2026 · Teslim alan: Murat Keskin”.",
+       "boyut": "800×800",
+       "fon": "Şeffaf (yırtık kenar)",
+       "istem": "Piece 6 of 6 (3 columns × 2 rows grid) of a handwritten Turkish IOU note on lined paper, slightly wet, torn irregular edges with transparent background outside the paper, flat top-down scan. Generate the whole page once at 2400×1600, then cut into the 3×2 grid with irregular torn masks. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_kumas_referans",
+       "dosya": "bulmaca_kumas_referans.webp",
+       "ne": "Referans parça (Sami’nin paltosu)",
+       "boyut": "800×800",
+       "fon": "Opak (daire maskeyi kod uygular)",
+       "istem": "Stereo microscope top-down macro photo-real painting of textile: khaki cotton canvas, tight plain weave forming small squares, brown stitch line, fine white flour/sugar powder in the fibers. Fill the frame, no vignette, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_kumas_a",
+       "dosya": "bulmaca_kumas_a.webp",
+       "ne": "Örnek A · Emre’nin kadife ceketi",
+       "boyut": "800×800",
+       "fon": "Opak (daire maskeyi kod uygular)",
+       "istem": "Stereo microscope top-down macro photo-real painting of textile: dark brown corduroy with vertical raised ribs, brown thread. Fill the frame, no vignette, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_kumas_b",
+       "dosya": "bulmaca_kumas_b.webp",
+       "ne": "Örnek B · Nermin’in yün şalı",
+       "boyut": "800×800",
+       "fon": "Opak (daire maskeyi kod uygular)",
+       "istem": "Stereo microscope top-down macro photo-real painting of textile: grey loosely knitted fuzzy wool. Fill the frame, no vignette, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_kumas_c",
+       "dosya": "bulmaca_kumas_c.webp",
+       "ne": "Örnek C · Murat’ın önlüğü",
+       "boyut": "800×800",
+       "fon": "Opak (daire maskeyi kod uygular)",
+       "istem": "Stereo microscope top-down macro photo-real painting of textile: khaki cotton canvas, tight plain weave forming small squares, brown stitch line, fine white flour/sugar powder in the fibers (must match the reference exactly). Fill the frame, no vignette, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      },
+      {
+       "kimlik": "bulmaca_kumas_d",
+       "dosya": "bulmaca_kumas_d.webp",
+       "ne": "Örnek D · Ece’nin parkası",
+       "boyut": "800×800",
+       "fon": "Opak (daire maskeyi kod uygular)",
+       "istem": "Stereo microscope top-down macro photo-real painting of textile: khaki twill with diagonal weave lines, green stitch line, no powder (same color as reference but different weave). Fill the frame, no vignette, no text. Cinematic semi-realistic 2.5D digital painting, grounded realism, muted petrol-blue and sage palette with warm amber practical lights, subtle film grain, Istanbul-specific architecture and details. No text, no logos, no watermark, no gore, no cartoon or anime style, no plastic skin.",
+       "hazir": true
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
