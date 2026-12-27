@@ -27,3 +27,6 @@
 .b1-av button{grid-column:2;grid-row:1/span 3;pointer-events:auto;min-height:40px;padding:0 12px;border-radius:8px;background:#163038;border:1px solid #92ae9a77;color:#e8efe9}
 @media(max-width:420px){.b1-bar button{font-size:13px}.b1-bar{gap:4px;padding-left:6px;padding-right:6px}}
 .b1-bar button[data-bar="av"] .b1-badge{top:-8px;right:4px}
+
+/* Yalanı yakala: sözün geldiği soru */
+.b1-lie-q{display:block;margin-top:4px;font-size:12px;opacity:.7;font-style:normal}

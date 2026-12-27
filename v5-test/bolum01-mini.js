@@ -18,13 +18,13 @@
   mini.lieBtn = (k) => {
     const L = M.yalan[k]; if (!L || !ok(L.need)) return '';
     if (st().yalan[k]) return '<p class="b1-mini-done">Yalanı yakaladın ✓</p>';
-    return `<button class="b1-mini-btn" data-mini="yalan" onclick="b1.mini.lie('${k}')">Yalanı yakala <small>3 söz, biri doğru değil</small></button>`;
+    return `<button class="b1-mini-btn" data-mini="yalan" onclick="b1.mini.lie('${k}')">Yalanı yakala <small>Cevaplarından üç söz; biri doğru değil</small></button>`;
   };
   mini.lie = (k) => {
     const L = M.yalan[k], P = K.PEOPLE[k]; if (!L || !ok(L.need)) return;
     const done = !!st().yalan[k];
-    K.modal(`<div class="tag">YALANI YAKALA · ${esc(P.name)}</div><h2>Hangisi doğru değil?</h2><p>${esc(P.name.split(' ')[0])} bu sabah üç şey söyledi. Delillerine göre biri doğru değil.</p>
-      <div class="b1-lie">${L.says.map((x, i) => `<button data-say="${i}">“${esc(x)}”</button>`).join('')}</div><p class="b1-mini-msg" role="status" aria-live="polite"></p>`, (root) => {
+    K.modal(`<div class="tag">YALANI YAKALA · ${esc(P.name)}</div><h2>Hangisi doğru değil?</h2><p>${esc(P.name.split(' ')[0])} sorularına verdiği cevaplarda bunları söyledi. Delillerine göre biri doğru değil.</p>
+      <div class="b1-lie">${L.says.map((x, i) => { const q = P.q.find((y) => y.id === (L.from || [])[i]); return `<button data-say="${i}">“${esc(x)}”${q ? `<small class="b1-lie-q">Soru: ${esc(q.t)}</small>` : ''}</button>`; }).join('')}</div><p class="b1-mini-msg" role="status" aria-live="polite"></p>`, (root) => {
       const msg = root.querySelector('.b1-mini-msg');
       root.querySelectorAll('[data-say]').forEach((bt) => bt.onclick = () => {
         const i = +bt.dataset.say;

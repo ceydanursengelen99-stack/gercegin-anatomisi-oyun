@@ -756,16 +756,17 @@ const TEAMTALK = [
 // ---------------------------------------------------------------------------
 // V4.5 MİNİ OYUNLAR (isteğe bağlı; ilerlemeyi ve puanı etkilemez, ödül bir kez)
 // yalan: kişinin söylediği üç söz, biri doğru değil. need: hepsi sağlanınca açılır. lie: yanlış sözün sırası.
+// from: her sözün geldiği soru; söz o sorunun cevabında gerçekten geçer ve soru sorulmadan oyun açılmaz.
 // av: mekânda bilmeceyle aranan beş ayrıntı (sahnedeki mevcut nesneler; delil değil).
 // soru: toplanan delil ne söylüyor? Üç seçenek; a: doğru seçenek. Bulmaca cevabını önceden söylememek için
 // ilgili bulmaca ya da analiz bitince açılır.
 // ---------------------------------------------------------------------------
 const MINI = {
   yalan: {
-    mkeskin: { need: ['q:mkeskin.m2', 'ev:cuzdan'], claim: 'm2', lie: 1, says: ['Sabahları kasayı ben açarım; yardımcım dokuzdan önce gelmez.', 'Kepengi sekiz buçukta açtım; ondan önce aşağı inmedim.', 'Sami’ye arada bir ekmek verirdim.'], why: 'Cüzdandaki fiş: Keskin Bakkal, bu sabah 07:24. Kasayı da kendisi açıyor.' },
-    nermin: { need: ['q:nermin.n2', 'ev:foto'], claim: 'n2', lie: 2, says: ['Sekizi çeyrek geçe Sami’yi yerde buldum.', 'Hemen 112’yi aradım.', 'Sami’nin kimsesi yoktu.'], why: 'Fotoğrafın arkasında “Elif’im doğdu” yazıyor; altına yeni bir numara eklenmiş.' },
-    emre: { need: ['q:emre.e4'], claim: 'e4', lie: 0, says: ['Sami bana hiçbir eşya bırakmadı.', 'Dükkânımı yediyi kırk geçe açarım.', 'Kapıda kamera var.'], why: 'Defterin arka kapağı: “Emre’ye bıraktıklarım: radyo, daktilo, kışlık palto.”' },
-    hasan: { need: ['q:hasan.h3'], claim: 'h3', lie: 2, says: ['Sami her sabah kedilere mama koyardı.', 'Dün akşam Emre’yle Sami burada tartıştı.', 'Sekize on kala bağıran Emre’ydi.'], why: 'Hasan yalnızca bir ses duydu; Ece’nin duyduğu ad “Murat”.' },
+    mkeskin: { need: ['q:mkeskin.m1', 'q:mkeskin.m2', 'ev:cuzdan'], claim: 'm2', lie: 1, from: ['m2', 'm2', 'm1'], says: ['Dükkânda yalnızım.', 'Kepengi sekiz buçukta açtım.', 'Sami’ye arada ekmek verirdim.'], why: 'Cüzdandaki fiş: Keskin Bakkal, bu sabah 07:24. Kasayı da kendisi açıyor.' },
+    nermin: { need: ['q:nermin.n1', 'q:nermin.n2', 'ev:foto'], claim: 'n2', lie: 2, from: ['n1', 'n1', 'n2'], says: ['Sekizi çeyrek geçe Sami’yi yerde buldum.', 'Hemen 112’yi aradım.', 'Sami’nin kimsesi yoktu.'], why: 'Fotoğrafın arkasında “Elif’im doğdu” yazıyor; altına yeni bir numara eklenmiş.' },
+    emre: { need: ['q:emre.e3', 'q:emre.e4'], claim: 'e4', lie: 0, from: ['e4', 'e3', 'e3'], says: ['Bana bir şey bırakmadı.', 'Dükkânımı yediyi kırk geçe açarım.', 'Kapıda kamera var.'], why: 'Defterin arka kapağı: “Emre’ye bıraktıklarım: radyo, daktilo, kışlık palto.”' },
+    hasan: { need: ['q:hasan.h1', 'q:hasan.h2', 'q:hasan.h3'], claim: 'h3', lie: 2, from: ['h1', 'h2', 'h3'], says: ['Sami’yi her sabah görürüm.', 'Dün akşam Emre’yle Sami burada tartıştı.', 'Sekize on kala bağıran Emre’ydi.'], why: 'Hasan yalnızca bir ses duydu; Ece’nin duyduğu ad “Murat”.' },
   },
   av: {
     sokak: [['kedi', 'Biri burayı bu sabah beslemiş; mama henüz şişmemiş.'], ['serit', 'Şeridin ötesinde meraklılar bekliyor.'], ['afis', 'Yağmur onları duvardan söküyor: vapur, konser.'], ['cayocagi', 'Camı buğulu; içeride biri ellerini ısıtıyor.'], ['merdiven', 'Yüz yaşında taş; ama bir başın düştüğü yer lekesiz.']],
