@@ -285,6 +285,8 @@ function plan() {
     const o = todo[0], n = todo.length, kind = workKind(o), started = X[o.id] && ZH.stepOf(e, o.id) > 0;
     // GDD V5: depoda hedef bir araştırma sorusu; nereye bakılacağını söylemez
     if (a === 'depo' && window.b1.depo) { add({ k: 'scene:depo:' + o.id, t: `Sami bu depoda ne saklıyordu? Odayı kendin ara.${GA.help() === 'caylak' ? ` (${region(o)})` : ''}`, full: 'Kaldır, çek, fenerle ve büyüteçle bak. Boş çıkan yerler de bir şey söyler.', hereBtn: 'Odaya bak', dir: 'Depo: ' + AREA_DIR.depo, loc: AREAS.depo.name, where: AREAS.depo.short, area: 'depo', obj: o.id, act: `b1.goObj('depo','${o.id}')`, btn: AREAS.depo.short + '’na git' }); return; }
+    // GDD V5 · A2: avlu bir arama sahnesi; hedef soru sorar, kaç iz bulunduğunu sayar, hangisi olduğunu söylemez
+    if (a === 'avlu' && window.b1.depo) { const f = AVLU_IZ.filter(izDone).length; add({ k: 'scene:avlu:' + o.id, t: `Sami bu sabah bu avluda mıydı? Bunu gösteren izleri kendin bul (${f}/${AVLU_IZ.length}).${GA.help() === 'caylak' ? ` (${region(o)})` : ''}`, full: 'Avludaki her şeye bakabilirsin; çoğu sıradan. Beş yer bu sabahı anlatıyor. Fener karanlığı, büyüteç küçük ayrıntıyı gösterir.', hereBtn: 'Avluya bak', dir: 'Avlu: ' + (AREA_DIR.avlu || 'gözden kaçan bir yer var.'), loc: AREAS.avlu.name, where: AREAS.avlu.short, area: 'avlu', obj: o.id, act: `b1.goObj('avlu','${o.id}')`, btn: AREAS.avlu.short + '’ya git' }); return; }
     const full = `${AREA_IN[a]} incelenecek ${n} şey kaldı. Sıradaki: ${o.ev ? (e.seen.includes(o.id) ? EV[o.ev].name + ' (topla)' : 'işaretli bölgedeki ayrıntı') : o.name}.`;
     // V4.2: kaç yer kaldığını değil, sıradaki işin türünü söyler (nesnenin adını vermez); Uzman’da bölge yok
     add({ k: 'scene:' + a + ':' + o.id, t: `${AREA_IN[a]} ${n > 1 ? n + ' iş' : 'bir iş'} kaldı. Sıradaki: ${GA.help() === 'uzman' ? '' : region(o) + 'de '}${kind}.`, full, hereBtn: started ? 'Kaldığın yerden devam et' : 'Sıradakini incele', dir: `${AREAS[a].short}: ${AREA_DIR[a] || 'gözden kaçan bir yer var.'}`, loc: `${AREAS[a].short} · ${o.ev && o.needs && o.needs !== 'victim' && o.needs !== 'ev:cuzdan' ? 'az önce açtığın yerin çevresi' : region(o)}`, where: AREAS[a].short, area: a, obj: o.id, act: `b1.goObj('${a}','${o.id}')`, btn: AREAS[a].short + '’a git' });
@@ -545,6 +547,9 @@ const victimDone = () => !!E().victim && !needsWork('kurban');
 // v4: kapsayıcının içindeki delil (o.in) kendi düğmesini almaz; görseli sahnede durur (gizli olanlar hariç).
 function drawn(o) { return o.in ? !o.hide : visible(o); }
 const X = D.X, ZH = window.B1_ZIHIN;
+// Avluda bu sabahı anlatan beş yer (gizli nesne araması: 10 nesne, 5 önemli gözlem)
+const AVLU_IZ = ['esik', 'izler', 'oluk', 'birikinti', 'cop'];
+function izDone(id) { const o = AREAS.avlu.objects.find((x) => x.id === id); return X[id] ? ZH.objDone(E(), id) : !!(o?.sets && flag(o.sets)); }
 function depoLocked() { return !!X.kilit && ZH.stepOf(E(), 'kilit') >= 0; }
 function xPending(o) { const x = X[o.id]; return !!x && !ZH.objDone(E(), o.id) && (needsWork(o.id) || REQ_FLAGS.includes(o.sets)); }
 // Zincirde (kurban → cüzdan → fotoğraf) henüz alınmamış delil ya da zorunlu gözlem var mı
@@ -554,11 +559,13 @@ function sceneView() {
   const e = E(), A1 = AREAS[e.area], bg = art(A1.img);
   // GDD V5: Sami'nin deposu katmanlı 2.5D sahne (bolum01-depo.js); kilit açılana kadar eski görünüm
   const DP = e.area === 'depo' && !depoLocked() && window.b1.depo ? window.b1.depo : null;
-  return `<div class="e1-scene b1-scene ${bg ? 'has-art' : 'no-art'} light-${A1.light} b1-area-${e.area}${e.area === 'depo' && depoLocked() ? ' b1-locked' : ''}${DP ? ' dp-scene' : ''}" id="e1-scene">
+  // GDD V5 · A2: sokak ve avluda fener/büyüteç (aynı araç çubuğu)
+  const TW = !DP && bg && window.b1.depo?.twAreas?.includes(e.area) ? window.b1.depo : null;
+  return `<div class="e1-scene b1-scene ${bg ? 'has-art' : 'no-art'} light-${A1.light} b1-area-${e.area}${e.area === 'depo' && depoLocked() ? ' b1-locked' : ''}${DP ? ' dp-scene' : ''}${TW ? ' dp-tw' : ''}" id="e1-scene">
     ${A1.light === 'rain' ? '<div class="b1-rain b1-rain-out"></div>' : ''}
     <div class="b1-stage" id="b1-stage"><div class="e1-world" id="e1-world" style="transform:translate(${panX}px,${panY}px) scale(${zoom})">
       ${DP ? DP.world() : bg ? `<img class="e1-bg" src="${bg}" alt="${esc(A1.name)}" draggable="false">` : `<div class="b1-noart"><div class="b1-noart-shapes"></div><div class="b1-noart-label"><b>Sahne görseli bekleniyor</b><small>${ART}${esc(ASSET[A1.img]?.dosya || A1.img + '.webp')}</small></div></div>`}
-      ${A1.light === 'rain' ? '<div class="b1-rain"></div><div class="b1-rain far"></div>' : '<div class="e1-ambient"></div>'}
+      ${A1.light === 'rain' ? '<div class="b1-rain"></div><div class="b1-rain far"></div>' : '<div class="e1-ambient"></div>'}${TW ? TW.twWorld() : ''}
       ${DP ? '' : A1.objects.filter(drawn).map((o) => {
         const sp = layerArt(o);
         return sp && !(o.ev && has(o.ev)) ? `<img class="b1-sprite" src="${sp}" alt="" draggable="false" style="left:${o.box[0]}%;top:${o.box[1]}%;width:${o.box[2]}%;height:${o.box[3]}%">` : '';
@@ -570,7 +577,7 @@ function sceneView() {
         return `<button class="e1-obj${noimg ? ' b1-noimg' : ''}${sel === o.id ? ' sel' : ''}${done ? ' done' : ''}${hint ? ' hint' : ''}${o.ev ? ' b1-evobj' : ''}" style="left:${o.box[0] + o.box[2] / 2}%;top:${o.box[1] + o.box[3] / 2}%;width:${o.box[2]}%;height:${o.box[3]}%" data-obj="${o.id}" aria-label="${esc(objName(o))}"><span>${esc(objName(o))}</span></button>`;
       }).join('')}
       ${hintAt.lv === 2 ? (() => { const o = A1.objects.find((x) => x.id === hintAt.target); if (!o) return ''; const r = Math.max(o.box[2], o.box[3]) * 1.6 + 14, cx = o.box[0] + o.box[2] / 2 + (o.box[1] % 7) - 3, cy = o.box[1] + o.box[3] / 2 + (o.box[0] % 5) - 2; return `<div class="b1-hintzone" style="left:${cx}%;top:${cy}%;width:${r}%;height:${r * 1.3}%"></div>`; })() : ''}
-    </div><button class="b1-pan l" aria-label="Sahneyi sola kaydır" onclick="b1.panStep(1)">‹</button><button class="b1-pan r" aria-label="Sahneyi sağa kaydır" onclick="b1.panStep(-1)">›</button>${DP ? DP.ui() : ''}</div>
+    </div><button class="b1-pan l" aria-label="Sahneyi sola kaydır" onclick="b1.panStep(1)">‹</button><button class="b1-pan r" aria-label="Sahneyi sağa kaydır" onclick="b1.panStep(-1)">›</button>${DP ? DP.ui() : TW ? TW.twUi() : ''}</div>
     ${topStrip()}
     ${bottomBar()}
     <div id="e1-closeup"></div>
@@ -685,6 +692,7 @@ function bindScene() {
   sc.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); if (Date.now() - dragged < 300) return; if (window.b1.mini?.avTap?.(b.dataset.obj)) return; /* V4.5 ayrıntı avı: yalnız sahnedeki doğrudan dokunuş */ pickObj(b.dataset.obj); }));
   requestAnimationFrame(panEdges);
   if (sc.classList.contains('dp-scene')) window.b1.depo?.bind();
+  else if (sc.classList.contains('dp-tw')) window.b1.depo?.bindTw();
 }
 // Kaydırma sınırı: dünya sahneden genişse (telefonda dikey) yakınlaştırmadan da yatay kaydırılabilir.
 function setPan(x, y) {

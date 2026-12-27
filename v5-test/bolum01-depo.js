@@ -36,11 +36,62 @@
     arka: { tool: 'fener', box: [68.6, 14, 3.4, 58], ms: 900 },
     toz: { tool: 'buyutec', box: [45.3, 53.6, 12.2, 3.6], ms: 750 },
   };
+  // A2: sokak ve avluda aynı araçlar. Her taramanın bir sonucu var ama çoğu boş ya da yalnız gözlem;
+  // kanıt veren tek tarama mevcut inceleme adımını tamamlar (avlu · izler · büyüteç).
+  const AREA_SCAN = {
+    sokak: {
+      merdiven: { tool: 'buyutec', box: [53, 58, 16, 10], ms: 800, obj: 'merdiven', flag: 'merdiven', t: 'Basamak kenarlarındaki yosun bozulmamış; taşta ne kan var ne sürtünme izi.' },
+      kedi: { tool: 'buyutec', box: [12, 78, 10, 9], ms: 700, obj: 'kedi', flag: 'kedi', t: 'Mama taze, henüz şişmemiş: biri burayı bu sabah beslemiş.' },
+      gecit: { tool: 'fener', box: [73, 46, 8, 26], ms: 900, t: 'Dar, karanlık bir aralık. Yerdeki ıslak ayak izleri birbirine karışmış.' },
+      afis: { tool: 'fener', box: [16, 9, 17, 38], ms: 900, t: 'Islak afişlerin ardında taş duvardan başka bir şey yok.' },
+    },
+    avlu: {
+      izler: { tool: 'buyutec', box: [14, 76, 15, 6], ms: 800, obj: 'izler', flag: 'surukleme', step: ['izler', 'bak'], dlg: 'izler', t: 'Çamurda iki paralel, sığ çizgi; avludan geçide doğru gidiyor.' },
+      esik: { tool: 'buyutec', box: [44, 67.8, 14.5, 5], ms: 800, obj: 'esik', t: 'Eşiğin köşesinde yağmurun tam silemediği koyu bir iz. Ne olduğu çıplak gözle anlaşılmıyor.' },
+      oluk: { tool: 'fener', box: [70, 55, 10, 18], ms: 900, obj: 'oluk', t: 'Izgaranın dibinde ıslak kâğıt parçaları sıkışmış. Izgarayı kaldırmak gerek.' },
+      birikinti: { tool: 'fener', box: [29, 83, 11, 8], ms: 900, obj: 'birikinti', t: 'Işık bulanık suyun dibine inmiyor.' },
+      cop: { tool: 'fener', box: [0, 38, 14, 50], ms: 900, t: 'Konteynerin dibi karanlık; üstteki poşetlerden başka bir şey seçilmiyor.' },
+    },
+  };
+  const scanSet = () => (E()?.area === 'depo' ? SCAN : AREA_SCAN[E()?.area] || {});
   // Klasör içerikleri: gündelik; garanti belgeleri defterdeki “radyo, daktilo” satırını ve raftaki izi destekler
   const KLASOR = {
     sari: { t: 'Faturalar', p: ['Elektrik ve su faturaları, 2019’dan bugüne.', 'Her birinin üstünde kurşun kalemle “ödendi” ve bir tarih.', 'Sami borç bırakmayı sevmezmiş.'] },
     gri: { t: 'Garanti belgeleri', p: ['Bir radyonun garanti belgesi, 2009.', 'Bir daktilonun tamir fişi, 2014.', 'Bir ütü, bir çaydanlık. Sami her makbuzu saklamış.'] },
     mavi: { t: 'Gazete kupürleri', p: ['Beyoğlu’nun eski sinemaları üzerine kesilmiş yazılar.', 'Kenarlarına tarih düşülmüş: 1994, 1996, 1999.', 'Soruşturmayla bir ilgisi yok; bir hayatın izi.'] },
+  };
+  // --- Yedi fark: Rauf'un verdiği kira dosyasındaki eski oda fotoğrafı -------------------
+  // Eski fotoğraf aynı katmanlardan kurulur (yeni görsel yok): yedi kontrollü değişiklik.
+  // Dört fark gerçek aramaya yön verir (takvim, kutu, gri klasör, bölmedeki toz); üçü zararsız.
+  // Hiçbiri inceleme adımını kendiliğinden tamamlamaz; yedisini bulmak ilerleme için şart değil.
+  const GE = { yastik: [44, -16, 41.2, 38.9], battaniye: [30, 6, 60.34, 46.9] };
+  const FARK = [
+    { id: 'takvim', imp: 1, obj: 'takvim', box: [[75, 15, 11.5, 22]] },
+    { id: 'kutu', imp: 1, obj: 'kutu', box: [[73, 62.5, 10, 10]] },
+    { id: 'gri', imp: 1, obj: 'raflar', box: [[61.2, 32, 5.2, 15]] },
+    { id: 'toz', imp: 1, obj: 'radyo', box: [[44.5, 46.5, 13.3, 10.6]] },
+    { id: 'klasor', obj: 'raflar', box: [[48, 32, 5, 15], [37.8, 57, 5, 15]] },
+    { id: 'yastik', obj: 'yatak', box: [[14, 49, 18, 10]] },
+    { id: 'battaniye', obj: 'yatak', box: [[2, 60, 27, 13]] },
+  ];
+  const FSAY = {
+    takvim: 'Fotoğrafta duvar boş, çivi açıkta. Takvim sonradan asılmış.',
+    kutu: 'Fotoğrafta sandığın üstü boş. Bisküvi kutusu oraya sonradan konmuş.',
+    gri: 'Gri klasör fotoğrafta yok; rafta boş bir yuva var. Sami onu sonradan getirmiş.',
+    toz: 'Fotoğrafta bölmenin tabanı tozsuz. Şimdi tozlu, ortasında temiz bir dikdörtgen var.',
+    klasor: 'Sarı ve mavi klasörün yeri değişmiş. Sami raflarını yeniden dizmiş; olayla ilgisi yok.',
+    yastik: 'Yastık o zaman biraz daha ortadaymış. Önemli değil.',
+    battaniye: 'Battaniye o zaman yatağın ortasında duruyormuş. Önemli değil.',
+    yok: 'Burada bir fark görmüyorsun.', ilk: 'Rauf’un verdiği kira dosyasında bu odanın eski bir fotoğrafı var. Çizgiyi kaydır; değişen yere dokun.',
+    ilkTel: 'Rauf’un verdiği kira dosyasında bu odanın eski bir fotoğrafı var. Düğmeyle fotoğraf ve oda arasında geç; değişen yere dokun.',
+    tamam: 'Yedi farkın hepsini buldun.',
+  };
+  // Önemli farkta, ilgili arama hâlâ yapılmadıysa oyuncuya nereye bakacağı söylenir (cevap değil)
+  const FNEXT = {
+    takvim: () => (stepAt('takvim') >= 0 ? ' Takvime yakından bak.' : ''),
+    kutu: () => (has('kimlik') ? '' : ' İçine bak.'),
+    gri: () => (st().k.gri ? '' : ' İçinde ne var?'),
+    toz: () => (stepAt('radyo') >= 0 ? ' Büyüteçle bak.' : ''),
   };
   const SAY = {
     yastik: 'Yastığın altı boş.', battaniye: 'Battaniyenin altında bir şey yok; katları bozulmamış.',
@@ -56,17 +107,21 @@
   };
 
   // --- Durum (kayıtta: E().depo) ------------------------------------------------
-  const D0 = () => ({ y: 0, b: 0, s: 0, a: 0, r: 0, k: {}, p: null });
+  const D0 = () => ({ y: 0, b: 0, s: 0, a: 0, r: 0, k: {}, p: null, f: [] });
   const st = () => { const e = E(); if (!e.depo || typeof e.depo !== 'object') e.depo = D0(); return e.depo; };
   const has = (ev) => (E().ev || []).includes(ev);
   const stepAt = (id) => Z.stepOf(E(), id);
+  const ff = () => { const d = st(); if (!Array.isArray(d.f)) d.f = []; return d.f; };
+  const fotoOk = () => !!K.flag('kira');
+  const phone = () => matchMedia('(max-width: 700px)').matches;
+  let cut = 50;
   let mode = 'el', focus = null, ptr = null, dwell = {}, sayT = 0, lifted = null, lastPx = 0;
 
   const box = (b) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`;
   const inBox = (p, b) => p && p[0] >= b[0] && p[0] <= b[0] + b[2] && p[1] >= b[1] && p[1] <= b[1] + b[3];
   const $ = (s) => document.querySelector(s);
   const world = () => $('#e1-world');
-  const active = () => page === 'b1scene' && E()?.area === 'depo' && !!$('#e1-world .dp-layers');
+  const active = () => page === 'b1scene' && !!$('#e1-world.dp-world') && (E()?.area === 'depo' ? !!$('#e1-world .dp-layers') : !!AREA_SCAN[E()?.area]);
 
   // --- Görünüm -----------------------------------------------------------------
   function layers() {
@@ -99,7 +154,26 @@
           ${kartIn ? `<button class="dp-kart" data-dp="kart" style="${box(KART)}" aria-label="Kâğıdın altındaki kart"><img src="${art('nesne_o_kimlik')}" alt="" draggable="false"></button>` : ''}</div>
       </div>
       <div class="dp-glow" aria-hidden="true"></div>
+      ${fotoOk() ? eskiHtml() : ''}
     </div>`;
+  }
+  // Eski fotoğraf: aynı katmanlar, yedi kontrollü değişiklik; sabit (paralaks yok), sepya baskı
+  function eskiHtml() {
+    const im = (k, b, extra = '') => `<div class="dp-e" style="${box(b)}${extra}"><img src="${art(k)}" alt="" draggable="false"></div>`;
+    return `<div class="dp-eski" aria-hidden="true">
+      <img class="dp-plate" src="${art('depo_levha')}" alt="" draggable="false">
+      ${im('depo_klasor_sari', L.mavi)}${im('depo_klasor_mavi', L.sari)}
+      <div class="dp-e" style="${box(L.silte)}"><img src="${art('depo_silte')}" alt="" draggable="false">
+        ${im('depo_battaniye', GE.battaniye)}${im('depo_yastik', GE.yastik, ';transform:rotate(-5deg)')}</div>
+      <div class="dp-e" style="${box(L.sandik)}"><img src="${art('depo_sandik')}" alt="" draggable="false"></div>
+      <span class="dp-e-tag">Kira dosyası · eski fotoğraf</span>
+    </div>
+    <div class="dp-cut" aria-hidden="true"><i></i><b>Fotoğraf</b><b>Şimdi</b></div>
+    <button class="dp-fhit" aria-label="Fotoğrafla odayı karşılaştır: değişen yere dokun" tabindex="-1"></button>
+    <div class="dp-fmarks">${marksHtml()}</div>`;
+  }
+  function marksHtml() {
+    return ff().map((id) => { const f = FARK.find((x) => x.id === id); if (!f) return ''; const b = f.box[0]; return `<i class="dp-fmark${f.imp ? ' imp' : ''}" data-f="${id}" style="left:${b[0] + b[2] / 2}%;top:${b[1] + b[3] / 2}%"></i>`; }).join('');
   }
   function note() {
     const k = st().p; if (!k) return '';
@@ -113,7 +187,9 @@
   function uiHtml() { return `${toolsHtml()}<div class="dp-notes">${note()}</div><div class="dp-say" role="status" aria-live="polite"></div>`; }
   function toolsHtml() {
     const tool = (k, t, d) => `<button class="dp-t${mode === k ? ' on' : ''}" data-tool="${k}" aria-pressed="${mode === k}" title="${d}">${t}</button>`;
-    return `<div class="dp-tools" role="toolbar" aria-label="Araçlar">${tool('el', 'El', 'Dokun, kaldır, çek')}${tool('fener', 'Fener', 'Karanlık yerleri aydınlat')}${tool('buyutec', 'Büyüteç', 'Yüzeyi yakından incele')}${focus ? '<button class="dp-back" data-tool="geri">Odaya dön</button>' : ''}</div>`;
+    const foto = fotoOk() && E()?.area === 'depo' ? tool('foto', 'Fotoğraf', 'Kira dosyasındaki eski fotoğrafla karşılaştır') : '';
+    const fbar = mode === 'foto' ? `<button class="dp-flip" data-tool="flip">${cut >= 50 ? 'Odayı göster' : 'Fotoğrafı göster'}</button><span class="dp-fcount" role="status">Fark ${ff().length}/${FARK.length}</span>` : '';
+    return `<div class="dp-tools" role="toolbar" aria-label="Araçlar">${tool('el', 'El', 'Dokun, kaldır, çek')}${tool('fener', 'Fener', 'Karanlık yerleri aydınlat')}${tool('buyutec', 'Büyüteç', 'Yüzeyi yakından incele')}${foto}${fbar}${focus ? '<button class="dp-back" data-tool="geri">Odaya dön</button>' : ''}</div>`;
   }
 
   // --- Söz ---------------------------------------------------------------------
@@ -286,9 +362,10 @@
     const kt = w.querySelector('[data-dp="kart"]');
     if (kt) bindDrag(kt, { move: (dx, dy) => { if (focus !== 'kutu') return; kt.style.transform = `translate(${dx * 0.5}px,${dy * 0.5}px) rotate(14deg)`; }, end: (dx, dy) => { kt.style.transform = ''; if (focus !== 'kutu') { camTo('kutu'); return; } if (Math.hypot(dx, dy) > 16) takeKart(); }, tap: () => tap('kart') });
     // Paralaks + araçlar: imleç dünyanın üstünde
+    bindFoto(w);
     const sc = $('#b1-stage');
     sc.addEventListener('pointermove', onMove);
-    sc.addEventListener('pointerdown', (ev) => { if (mode !== 'el' && ev.target.closest('#e1-world')) { ev.stopPropagation(); onMove(ev); } }, true);
+    sc.addEventListener('pointerdown', (ev) => { if (mode !== 'el' && mode !== 'foto' && ev.target.closest('#e1-world')) { ev.stopPropagation(); onMove(ev); } }, true);
     sc.addEventListener('keydown', onKey);
     clearInterval(bind.t); bind.t = setInterval(tick, 100);
     if (focus) { const f = focus; focus = null; camTo(f); }
@@ -297,19 +374,64 @@
     document.querySelectorAll('.dp-tools [data-tool]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); setMode(b.dataset.tool); }; });
   }
   function setMode(m) {
-    if (m === 'geri') { camOut(); return; }
+    if (m === 'geri') { if (mode === 'foto') setMode('el'); camOut(); return; }
+    if (m === 'flip') { setCut(cut >= 50 ? 0 : 100); refreshUi(); return; }
     mode = mode === m && m !== 'el' ? 'el' : m;
     const w = world(); if (!w) return;
+    w.classList.toggle('dp-foto', mode === 'foto'); $('#b1-stage')?.classList.toggle('dp-fotoing', mode === 'foto');
+    if (mode === 'foto') { fotoOn(); refreshUi(); return; }
+    refreshUi();
     w.classList.toggle('dp-fener', mode === 'fener'); w.classList.toggle('dp-buyutec', mode === 'buyutec');
-    $('#b1-stage')?.classList.toggle('dp-tooling', mode !== 'el');
+    $('#b1-stage')?.classList.toggle('dp-tooling', mode !== 'el' && mode !== 'foto');
     document.querySelectorAll('.dp-tools [data-tool]').forEach((b) => { b.classList.toggle('on', b.dataset.tool === mode); b.setAttribute('aria-pressed', b.dataset.tool === mode); });
-    if (mode === 'buyutec') { const li = w.querySelector('.dp-lens-in'); li.innerHTML = ''; const c = w.querySelector('.dp-layers').cloneNode(true); c.querySelectorAll('button').forEach((b) => b.setAttribute('tabindex', '-1')); li.append(c); }
+    if (mode === 'buyutec') { const li = w.querySelector('.dp-lens-in'); li.innerHTML = ''; const c = (w.querySelector('.dp-layers') || w.querySelector('.e1-bg')).cloneNode(true); c.querySelectorAll('button').forEach((b) => b.setAttribute('tabindex', '-1')); li.append(c); }
     if (mode !== 'el') {
       ptr = ptr || [50, 55]; place();
       const g = E().guided || (E().guided = []), key = 'dp:' + mode;
       if (!g.includes(key)) { g.push(key); K.persist(); say(mode === 'fener' ? SAY.fenerIlk : SAY.buyutecIlk); }
       else say(mode === 'fener' ? 'Fener açık. Ok tuşlarıyla da gezdirebilirsin.' : 'Büyüteç elinde. Ok tuşlarıyla da gezdirebilirsin.');
     }
+  }
+  // --- Yedi fark: karşılaştırma ---------------------------------------------------
+  function setCut(v) { cut = Math.max(0, Math.min(100, v)); world()?.style.setProperty('--cut', cut + '%'); }
+  function fotoOn() {
+    if (focus) camOut();
+    const d = st();
+    if (d.s) toggleSilte(0); // karşılaştırma odanın olağan hâliyle yapılır
+    if (d.p) klasor(d.p);
+    const w = world(); w.style.setProperty('--px', 0); w.style.setProperty('--py', 0);
+    setCut(phone() ? 100 : 50);
+    const g = E().guided || (E().guided = []);
+    if (!g.includes('dp:foto')) { g.push('dp:foto'); K.persist(); say(phone() ? FSAY.ilkTel : FSAY.ilk); }
+    else say(`Fark ${ff().length}/${FARK.length}. Değişen yere dokun.`);
+  }
+  function fotoTap(p) {
+    if (mode !== 'foto' || !p) return;
+    const f = FARK.find((x) => x.box.some((b) => inBox(p, b)));
+    if (!f) { say(FSAY.yok, p); return; }
+    const list = ff(), again = list.includes(f.id);
+    if (!again) { list.push(f.id); seeObj(f.obj); }
+    const m = $('.dp-fmarks'); if (m && !again) m.innerHTML = marksHtml(); // yalnız yeni işaret canlanır
+    if (m && !again) m.querySelectorAll('.dp-fmark').forEach((x) => { if (x.dataset.f !== f.id) x.style.animation = 'none'; });
+    const c = $('.dp-fcount'); if (c) c.textContent = `Fark ${list.length}/${FARK.length}`;
+    let t = (again ? SAY.tekrar + ' ' : '') + FSAY[f.id] + (FNEXT[f.id]?.() || '');
+    const d = st();
+    if (!again && list.length >= FARK.length && !d.fx) { d.fx = 1; K.xp(10, 'Gözlem', 2); K.toast(FSAY.tamam + ' · Gözlem +2'); t += ' ' + FSAY.tamam; }
+    K.persist(); GA.audio?.sfx?.(again ? 'tik' : 'bulundu');
+    say(t, p);
+  }
+  function bindFoto(w) {
+    const hit = w.querySelector('.dp-fhit'); if (!hit) return;
+    let pd = null;
+    hit.addEventListener('pointerdown', (ev) => { pd = [ev.clientX, ev.clientY]; });
+    hit.addEventListener('click', (ev) => { ev.stopPropagation(); const moved = pd && ev.clientX != null && Math.hypot(ev.clientX - pd[0], ev.clientY - pd[1]) > 8; pd = null; if (moved) return; fotoTap(toWorld(ev)); });
+    const h = w.querySelector('.dp-cut'); if (!h) return;
+    h.addEventListener('pointerdown', (ev) => {
+      ev.stopPropagation(); ev.preventDefault(); h.setPointerCapture?.(ev.pointerId);
+      const mv = (e) => { const p = toWorld(e); if (p) setCut(p[0]); };
+      const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); refreshUi(); };
+      h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+    });
   }
   function toWorld(ev) {
     const w = world(); if (!w) return null; const r = w.getBoundingClientRect();
@@ -318,6 +440,7 @@
   function onMove(ev) {
     const p = toWorld(ev); if (!p) return;
     const w = world();
+    if (mode === 'foto') return; // fotoğraf sabit: karşılaştırırken paralaks yok
     if (!RM() && ev.pointerType !== 'touch') { w.style.setProperty('--px', ((p[0] - 50) / 50).toFixed(3)); w.style.setProperty('--py', ((p[1] - 50) / 50).toFixed(3)); }
     if (mode === 'el') return;
     if (ev.pointerType === 'mouse' || ev.buttons || ev.type === 'pointerdown') { ptr = p; place(); }
@@ -349,14 +472,16 @@
     if (!active()) { clearInterval(bind.t); return; }
     placeSay();
     if (mode === 'el' || !ptr) { dwell = {}; return; }
-    for (const [k, z] of Object.entries(SCAN)) {
+    const SC = scanSet();
+    for (const [k, z] of Object.entries(SC)) {
       if (z.tool !== mode || !inBox(ptr, z.box)) { dwell[k] = 0; continue; }
       dwell[k] = (dwell[k] || 0) + 100;
       if (dwell[k] >= z.ms && !dwell[k + ':done']) { dwell[k + ':done'] = true; found(k); }
     }
-    Object.keys(SCAN).forEach((k) => { if (!dwell[k]) dwell[k + ':done'] = false; });
+    Object.keys(SC).forEach((k) => { if (!dwell[k]) dwell[k + ':done'] = false; });
   }
   function found(k) {
+    if (E().area !== 'depo') { foundArea(k, AREA_SCAN[E().area]?.[k]); return; }
     const d = st();
     if (k === 'alt') { seeObj('yatak'); const a = d.a; d.a = 1; K.persist(); say(a ? SAY.tekrar + ' ' + SAY.alt : SAY.alt); return; }
     if (k === 'arka') { seeObj('raflar'); const a = d.r; d.r = 1; K.persist(); say(a ? SAY.tekrar + ' ' + SAY.arka : SAY.arka); return; }
@@ -367,10 +492,37 @@
     }
   }
 
+  // Sokak / avlu taraması: gözlem, gerekiyorsa bayrak (yakından bakmakla aynı) ve mevcut inceleme adımı
+  function foundArea(k, z) {
+    if (!z) return;
+    const e = E(), sk = 'tw:' + e.area + ':' + k, again = (e.guided || []).includes(sk);
+    if (!again) { (e.guided ||= []).push(sk); }
+    if (z.obj) seeObj(z.obj);
+    if (z.flag && !K.flag(z.flag)) { K.setFlag(z.flag); if (z.dlg && K.DLG[z.dlg]) setTimeout(() => K.say(K.DLG[z.dlg]), 600); }
+    if (z.step && stepAt(z.step[0]) >= 0 && Z.stepOf(e, z.step[0]) === X[z.step[0]].steps.findIndex((x) => x.id === z.step[1])) step(z.step[0], z.step[1]);
+    K.persist();
+    say((again ? SAY.tekrar + ' ' : '') + z.t, [z.box[0] + z.box[2] / 2, z.box[1] + z.box[3] / 2]);
+  }
+  // Sokak ve avlu: aynı araç çubuğu ve ışık/mercek katmanları (sahne görseli değişmez)
+  function twWorld() { return '<div class="dp-dark" aria-hidden="true"></div><div class="dp-beam" aria-hidden="true"></div><div class="dp-lens" aria-hidden="true"><div class="dp-lens-in"></div></div><div class="dp-cap" aria-hidden="true"></div>'; }
+  function twUi() { return `${toolsHtml()}<div class="dp-say" role="status" aria-live="polite"></div>`; }
+  function bindTw() {
+    const w = world(); if (!w || !AREA_SCAN[E()?.area]) return;
+    mode = 'el'; ptr = null; dwell = {}; focus = null;
+    w.classList.add('dp-world');
+    bindTools();
+    const sc = $('#b1-stage');
+    sc.addEventListener('pointermove', onMove);
+    sc.addEventListener('pointerdown', (ev) => { if (mode !== 'el' && ev.target.closest('#e1-world')) { ev.stopPropagation(); onMove(ev); } }, true);
+    sc.addEventListener('keydown', onKey);
+    clearInterval(bind.t); bind.t = setInterval(tick, 100);
+  }
+
   // --- Dış bağlantılar ------------------------------------------------------------
   window.b1.depo = {
     world: worldHtml, ui: uiHtml, bind, handles, focus: focusObj, mode: () => mode, state: st,
     // testler ve erişilebilirlik için: aynı eylemler, aynı kurallar
     tap, setMode, point: (x, y) => { ptr = [x, y]; place(); }, camOut,
+    foto: (x, y) => fotoTap([x, y]), twAreas: Object.keys(AREA_SCAN), twWorld, twUi, bindTw, fark: FARK, cut: (v) => (v == null ? cut : setCut(v)),
   };
 })();

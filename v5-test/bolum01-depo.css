@@ -95,7 +95,8 @@
 .dp-lens-in .dp-glow{display:none}
 .dp-buyutec .dp-lens{display:block}
 .dp-buyutec{cursor:none}
-.dp-tooling .dp-layers button{pointer-events:none}
+.dp-tooling .dp-layers button,.dp-tooling .e1-obj{pointer-events:none}
+.dp-tw .dp-lens-in .e1-bg{position:absolute;inset:0;width:100%;height:100%}
 
 /* Dokunuş yeri: kısa halka */
 .dp-cap{position:absolute;width:3cqw;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:2px solid #f2d39acc;opacity:0;pointer-events:none;z-index:9}
@@ -110,6 +111,28 @@
 .dp-say{position:absolute;left:50%;bottom:64px;translate:-50% 0;z-index:12;max-width:min(560px,calc(100% - 24px));padding:8px 14px;border-radius:10px;background:#0b151ae6;color:#f3efe5;font-size:15px;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center}
 .dp-say.on{opacity:1}
 .dp-scene .b1-stage:after{display:none}
+/* Yedi fark: kira dosyasındaki eski fotoğraf. Aynı katmanlar; sabit, sepya baskı. Sürgüyle ya da düğmeyle geçiş */
+.dp-eski,.dp-cut,.dp-fhit,.dp-fmarks{display:none}
+.dp-foto .dp-eski{display:block;position:absolute;inset:0;z-index:6;clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0);filter:sepia(.55) saturate(.8) contrast(.94) brightness(1.04);pointer-events:none}
+.dp-eski .dp-e{position:absolute}
+.dp-eski .dp-e img{position:absolute;inset:0;width:100%;height:100%}
+.dp-eski:after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 6cqw #2a1a0a88;pointer-events:none}
+.dp-e-tag{position:absolute;left:1.2cqw;top:9%;padding:.3cqw .9cqw;background:#f4ead3;color:#3b2a14;font:600 clamp(10px,1.1cqw,14px)/1.3 system-ui,sans-serif;border-radius:2px;box-shadow:0 1px 3px #0006}
+.dp-foto .dp-cut{display:block;position:absolute;top:0;bottom:0;left:var(--cut,50%);width:44px;margin-left:-22px;z-index:8;cursor:ew-resize;touch-action:none}
+.dp-cut i{position:absolute;left:50%;top:0;bottom:0;width:3px;margin-left:-1.5px;background:#f4ead3;box-shadow:0 0 6px #000a}
+.dp-cut:before{content:"⇆";position:absolute;left:50%;top:50%;translate:-50% -50%;width:40px;height:40px;border-radius:50%;background:#f4ead3;color:#3b2a14;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 8px #0008}
+.dp-cut b{position:absolute;top:50%;translate:0 34px;font:600 12px/1 system-ui,sans-serif;color:#f4ead3;text-shadow:0 1px 3px #000;white-space:nowrap}
+.dp-cut b:first-of-type{right:30px}.dp-cut b:last-of-type{left:30px}
+.dp-foto .dp-fhit{display:block;position:absolute;inset:0;z-index:7;cursor:crosshair;pointer-events:auto}
+.dp-foto .dp-layers button:not(.dp-fhit){pointer-events:none}
+.dp-foto .dp-fmarks{display:block;position:absolute;inset:0;z-index:9;pointer-events:none}
+.dp-fmark{position:absolute;width:5.2cqw;min-width:30px;aspect-ratio:1;translate:-50% -50%;border-radius:50%;border:4px solid #e8eef0;box-shadow:0 0 0 2px #000a,inset 0 0 0 2px #000a,0 0 12px #000c;animation:dpMark .4s ease-out}
+.dp-fmark.imp{border-color:#e0b76a}
+@keyframes dpMark{from{scale:1.6;opacity:0}}
+.dp-tools .dp-fcount{align-self:center;padding:4px 10px;border-radius:999px;background:#0b151acc;color:#f3efe5;font-size:13px}
+.dp-foto .dp-glow{opacity:.25}
+@media(max-width:700px){.dp-foto .dp-cut{display:none}.dp-fmark{width:7cqw}}
+@media(prefers-reduced-motion:reduce){.dp-fmark{animation:none}}
 @media(max-width:700px){
   /* Telefonda araçlar sol üstte dikey: alttaki konuşma satırı araçların üstüne binmez */
   .dp-tools{left:6px;top:8px;bottom:auto;gap:5px;flex-direction:column;align-items:flex-start}.dp-tools button{min-height:36px;padding:4px 12px;font-size:13px}
