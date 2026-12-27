@@ -116,6 +116,7 @@
   const phone = () => matchMedia('(max-width: 700px)').matches;
   let cut = 50;
   let mode = 'el', focus = null, ptr = null, dwell = {}, sayT = 0, lifted = null, lastPx = 0;
+  let toolsOpen = false; // telefonda araç listesi açık mı
 
   const box = (b) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`;
   const inBox = (p, b) => p && p[0] >= b[0] && p[0] <= b[0] + b[2] && p[1] >= b[1] && p[1] <= b[1] + b[3];
@@ -189,7 +190,10 @@
     const tool = (k, t, d) => `<button class="dp-t${mode === k ? ' on' : ''}" data-tool="${k}" aria-pressed="${mode === k}" title="${d}">${t}</button>`;
     const foto = fotoOk() && E()?.area === 'depo' ? tool('foto', 'Fotoğraf', 'Kira dosyasındaki eski fotoğrafla karşılaştır') : '';
     const fbar = mode === 'foto' ? `<button class="dp-flip" data-tool="flip">${cut >= 50 ? 'Odayı göster' : 'Fotoğrafı göster'}</button><span class="dp-fcount" role="status">Fark ${ff().length}/${FARK.length}</span>` : '';
-    return `<div class="dp-tools" role="toolbar" aria-label="Araçlar">${tool('el', 'El', 'Dokun, kaldır, çek')}${tool('fener', 'Fener', 'Karanlık yerleri aydınlat')}${tool('buyutec', 'Büyüteç', 'Yüzeyi yakından incele')}${foto}${fbar}${focus ? '<button class="dp-back" data-tool="geri">Odaya dön</button>' : ''}</div>`;
+    // A3 (telefon): araçlar tek bir katlanır düğmede; açık kaldığında sahnenin sol kenarındaki nesneleri (ör. şerit) örtmez
+    const NAMES = { el: 'El', fener: 'Fener', buyutec: 'Büyüteç', foto: 'Fotoğraf' };
+    const fold = `<button class="dp-tfold" data-tool="fold" aria-expanded="${toolsOpen}" aria-label="Araçlar: ${NAMES[mode] || 'El'}">${NAMES[mode] || 'El'} ${toolsOpen ? '▴' : '▾'}</button>`;
+    return `<div class="dp-tools${toolsOpen ? ' open' : ''}" role="toolbar" aria-label="Araçlar">${fold}${tool('el', 'El', 'Dokun, kaldır, çek')}${tool('fener', 'Fener', 'Karanlık yerleri aydınlat')}${tool('buyutec', 'Büyüteç', 'Yüzeyi yakından incele')}${foto}${fbar}${focus ? '<button class="dp-back" data-tool="geri">Odaya dön</button>' : ''}</div>`;
   }
 
   // --- Söz ---------------------------------------------------------------------
@@ -374,6 +378,8 @@
     document.querySelectorAll('.dp-tools [data-tool]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); setMode(b.dataset.tool); }; });
   }
   function setMode(m) {
+    if (m === 'fold') { toolsOpen = !toolsOpen; refreshUi(); return; }
+    toolsOpen = false;
     if (m === 'geri') { if (mode === 'foto') setMode('el'); camOut(); return; }
     if (m === 'flip') { setCut(cut >= 50 ? 0 : 100); refreshUi(); return; }
     mode = mode === m && m !== 'el' ? 'el' : m;

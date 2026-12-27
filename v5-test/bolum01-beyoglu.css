@@ -444,3 +444,18 @@ body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-
 .b1-docgrid{overflow:visible}
 .b1-cell .b1-piece.img{overflow:visible;z-index:1}
 .b1-cell .b1-piece.img img{position:absolute;width:101.67%;height:102.5%;max-width:none;left:var(--ox,0);top:var(--oy,0);object-fit:fill}
+
+/* A3: kanıt desteği (yüzde değil) */
+.b1-support{display:inline-flex;gap:6px;align-items:baseline;padding:3px 10px;border:1px solid #c9a45c55;border-radius:999px;font-size:13px;color:#ead9b3}
+.b1-support small{font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.75}
+.b1-support[data-s=none] em{color:#c8c2b4}
+.b1-support[data-s=clash]{border-color:#d0805e99;color:#f0c2ab}
+/* GDD V5 · A3: sorgu yaklaşımı ve temel / isteğe bağlı sorular */
+.e1-appr{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.e1-appr button{min-height:36px;padding:4px 14px;border-radius:999px;border:1px solid #c9a45c55;background:transparent;color:#e9e3d6;cursor:pointer;font-size:14px}
+.e1-appr button.on{background:#c9a45c;color:#1c1710;border-color:#c9a45c}
+.e1-appr button:focus-visible{outline:2px solid #f2d98c;outline-offset:2px}
+.e1-qh{margin:12px 0 6px;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#c9a45c}
+.e1-qh small{margin-left:6px;color:#e9e3d6;opacity:.7;letter-spacing:0}
+.e1-qs.opt .e1-q{opacity:.88}
+.e1-qmore{margin:4px 0 0;font-size:13px;color:#b9b2a3;font-style:italic}

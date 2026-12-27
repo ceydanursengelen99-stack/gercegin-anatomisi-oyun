@@ -22,6 +22,8 @@ const VIS = {
   kurban: { img: 'kurban_sami', z: { bak: [10, 20, 80, 60], dugme: [17, 18, 72, 40] }, // V4.2: “Paltoyu tara” → paltonun tamamı
     sp: { cuzdan: { img: 'nesne_o_cuzdan', at: [56, 51, 15, 8.4], rot: -8 }, dugme: { img: 'delil_kumas', at: [44, 50, 5, 5], rot: 20, faint: true } } },
   'ev:cuzdan': { img: 'delil_cuzdan', z: { fis: [8, 30, 36, 46], kimlik: [54, 26, 38, 52] },
+    // A3: fiş okunur belge; oyuncu not alacağı satırı kendisi seçer (otomatik açıklama yok). need: gözlemi veren satır
+    doc: { fis: { title: 'Buruşmuş fiş', lines: ['KESKİN BAKKAL', 'Beyoğlu · İstanbul', 'Tarih 18.03.2026 · Saat 07:24', 'Kedi maması · 1 adet · 45,00', 'TOPLAM 45,00 TL', 'Kasiyer: MURAT', 'Teşekkür ederiz'], need: [2] } },
     sp: { foto: { img: 'delil_foto', at: [60, 9, 26, 26], rot: 6, behind: true } } },
   'ev:foto': { img: 'delil_foto', z: { yazi: [4, 4, 92, 92] }, back: 'foto' },
   o_sise: { img: 'delil_sise', z: { etiket: [47, 41, 19, 17], al: [33, 4, 34, 94] }, ink: [{ at: [52, 47.5, 9, 4.5], rot: -9, t: 'KESKİN BKL.', cls: 'h-murat tiny' }] },
@@ -299,6 +301,7 @@ function arm() {
   cur.root.querySelector('.ix-fx').innerHTML = '';
   const st = curStep();
   if (!st) { showSummary(); return; }
+  if (X[cur.id].free) { armFree(); return; }
   prompt(st.label || '');
   cur.stage.classList.add('k-' + st.kind);
   // Yönlendirme oku her hareketin (büyüteç ve UV ayrı ayrı) ilk kullanımında bir kez çıkar
@@ -397,9 +400,44 @@ H.look = function (st) {
     const p = pct(ev);
     if (!inZone(p, z)) { cur.stage.classList.remove('nope'); void cur.stage.offsetWidth; cur.stage.classList.add('nope'); return; }
     focusOn(z);
-    complete(st);
+    lookDone(st);
   });
 };
+// Bakılan şey okunur bir belgeyse (fiş) satırlar açılır; gözlem oyuncunun seçtiği satırdan gelir
+function lookDone(st) { const d = VIS[cur.id]?.doc?.[st.id]; if (d) readDoc(st, d); else complete(st); }
+function readDoc(st, d) {
+  cur.root.querySelector('.ix-doc')?.remove();
+  const box = document.createElement('div'); box.className = 'ix-doc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', d.title);
+  box.innerHTML = `<small>${K.esc(d.title)}</small><p class="ix-doc-h">Not alacağın satırlara dokun.</p><div class="ix-doc-lines">${d.lines.map((l, i) => `<button data-l="${i}" aria-pressed="false">${K.esc(l)}</button>`).join('')}</div><div class="ix-doc-a"><button class="e1-primary" data-take>Not al</button><button data-cancel>Kapat</button></div>`;
+  cur.root.append(box);
+  box.querySelectorAll('[data-l]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); }; });
+  const close = () => box.remove();
+  box.querySelector('[data-cancel]').onclick = (ev) => { ev.stopPropagation(); close(); };
+  box.querySelector('[data-take]').onclick = (ev) => {
+    ev.stopPropagation();
+    const picked = [...box.querySelectorAll('[data-l].on')].map((b) => +b.dataset.l);
+    if (!picked.length) { box.querySelector('.ix-doc-h').textContent = 'Önce bir satıra dokun.'; return; }
+    const e = E(); e.notes ||= {}; e.notes[cur.id + ':' + st.id] = picked.map((i) => d.lines[i]); K.persist();
+    close();
+    if (d.need.every((i) => picked.includes(i))) complete(st);
+    else prompt('Not aldın. Bu satırlar bu sabah hakkında ne söylüyor? Fişe istediğin zaman yeniden bakabilirsin.');
+  };
+  box.addEventListener('click', (ev) => ev.stopPropagation());
+}
+// GDD V5 · A3: serbest sıralı inceleme (cüzdan). Kalan bütün adımlar aynı anda açık; dokunulan yer hangisiyse o.
+function armFree() {
+  const open = Z.open(E(), cur.id), looks = open.filter((s) => s.kind === 'look');
+  prompt(X[cur.id].prompt || 'İstediğin sırayla bak.');
+  tut('look');
+  open.filter((s) => s.kind !== 'look').forEach((s) => (H[s.kind] || H.look)(s));
+  if (looks.length) on(cur.stage, 'click', (ev) => {
+    if (cur.root.querySelector('.ix-doc')) return;
+    const p = pct(ev), s = looks.find((x) => inZone(p, zoneOf(x)));
+    if (!s) { cur.stage.classList.remove('nope'); void cur.stage.offsetWidth; cur.stage.classList.add('nope'); return; }
+    focusOn(zoneOf(s)); lookDone(s);
+  });
+  cur.kb = looks.length ? () => lookDone(looks[0]) : cur.kb;
+}
 function focusOn(z) {
   const cx = z[0] + z[2] / 2, cy = z[1] + z[3] / 2, k = Math.min(2.2, 70 / Math.max(z[2], z[3]));
   if (k <= 1.05) return;
@@ -822,8 +860,8 @@ mek.camera = function () {
   }, 'wide');
 };
 // Klavye: sıradaki adımı doğrudan uygula (erişilebilirlik; fare/dokunma şart değil)
-function kbDo() { if (cur?.kb) { const f = cur.kb; cur.kb = null; f(); } else { const st = cur && curStep(); if (st && (st.kind === 'look')) { focusOn(zoneOf(st)); complete(st); } } }
+function kbDo() { if (cur?.kb) { const f = cur.kb; cur.kb = null; f(); } else { const st = cur && curStep(); if (st && (st.kind === 'look')) { focusOn(zoneOf(st)); lookDone(st); } } }
 // Henüz bağlanmamış türler (kullan, şifre) sonraki katmanlarda tanımlanır
 mek.H = H;
-mek._t = { complete, arm, curStep, VIS, known, learn, prompt, note, cur: () => cur, on, flyFrom, box, src, back, why, zoneOf };
+mek._t = { lookDone, readDoc, complete, arm, curStep, VIS, known, learn, prompt, note, cur: () => cur, on, flyFrom, box, src, back, why, zoneOf };
 })();

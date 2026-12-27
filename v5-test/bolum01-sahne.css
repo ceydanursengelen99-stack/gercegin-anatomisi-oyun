@@ -20,7 +20,9 @@ body.b1-play:not(.e1-in-scene) #main{padding-top:calc(var(--b1-top) + 8px);paddi
 .b1-go{flex:0 0 auto;padding:0 12px;border-radius:8px;background:#c9a45c;color:#1b1407;border:0;font-weight:600;font-size:13px;white-space:nowrap;max-width:34vw;overflow:hidden;text-overflow:ellipsis}
 .b1-metrics{flex:0 0 auto;display:flex;gap:6px}
 .b1-metric{font-size:12px;padding:3px 8px;border-radius:999px;background:#10252d;border:1px solid #92ae9a44;color:#cfe0da;white-space:nowrap}
-.b1-metric[data-m=dogruluk]{border-color:#c9a45c66;color:#ead9b3}
+.b1-metric[data-m=destek]{border-color:#c9a45c66;color:#ead9b3}
+.b1-metric[data-m=destek][data-s=none]{color:#c8c2b4;font-style:italic}
+.b1-metric[data-m=destek][data-s=clash]{border-color:#d0805e99;color:#f0c2ab}
 
 /* Alt çubuk */
 .b1-bar{position:fixed;left:0;right:0;bottom:0;height:var(--b1-bar);z-index:40;display:flex;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));

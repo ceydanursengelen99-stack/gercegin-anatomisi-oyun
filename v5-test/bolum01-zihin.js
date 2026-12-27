@@ -62,11 +62,25 @@ Z.migrateV4 = function (c) {
 };
 // --- İnceleme adımları: saf durum geçişleri (sahne içi inceleme katmanı bunları kullanır)
 // stepOf: sıradaki adımın sırası; bitmişse -1. advance: yalnızca beklenen adım ilerler ('next' | 'done' | 'stale').
+// Serbest sıralı incelemede yapılmış adımlar (eski kayıtta: sıradaki adımdan öncekilerin hepsi)
+Z.got = (c, id) => { const r = c.x?.[id], st = D.X[id]?.steps || []; if (!r) return []; if (r.done) return st.map((s) => s.id); return Array.isArray(r.got) ? r.got.slice() : st.slice(0, r.at || 0).map((s) => s.id); };
+// Şu an yapılabilecek adımlar: sıralıda yalnız sıradaki, serbestte kalanların hepsi
+Z.open = (c, id) => { const at = Z.stepOf(c, id), st = D.X[id]?.steps || []; if (at < 0) return []; if (!D.X[id].free) return [st[at]]; const g = Z.got(c, id); return st.filter((s) => !g.includes(s.id)); };
 Z.stepOf = (c, id) => { const r = c.x?.[id]; return r?.done ? -1 : (r?.at || 0); };
 Z.advance = function (c, id, stepId) {
   const steps = D.X[id].steps;
   if (!c.x) c.x = {};
   const r = c.x[id] || (c.x[id] = { at: 0, done: false });
+  // GDD V5 · A3: serbest sıralı incelemede (free) kalan adımların hepsi kabul edilir; at = ilk yapılmamış adım
+  if (D.X[id].free) {
+    if (r.done) return 'stale';
+    const got = Z.got(c, id);
+    if (got.includes(stepId) || !steps.some((s) => s.id === stepId)) return 'stale';
+    got.push(stepId); r.got = got;
+    const first = steps.findIndex((s) => !got.includes(s.id));
+    if (first < 0) { r.at = steps.length; r.done = true; return 'done'; }
+    r.at = first; return 'next';
+  }
   if (r.done || steps[r.at]?.id !== stepId) return 'stale';
   r.at++;
   if (r.at >= steps.length) { r.done = true; return 'done'; }

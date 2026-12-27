@@ -575,7 +575,8 @@ const X = {
     { id: 'cuzdan', kind: 'drag', dir: 'out', label: 'Elinin yanındaki cüzdanı çek', ev: 'cuzdan', chain: 'ev:cuzdan' },
     { id: 'dugme', kind: 'tool', tool: 'buyutec', label: 'Paltoyu büyüteçle tara', obs: 'kumasDugme', ev: 'kumas' },
   ] },
-  'ev:cuzdan': { steps: [
+  // GDD V5 · A3: cüzdanın görünen üç parçası serbest sırada incelenir (fotoğrafın köşesi kartların ardından görünüyor)
+  'ev:cuzdan': { free: true, prompt: 'Cüzdanda neler var? İstediğin sırayla bak.', steps: [
     { id: 'fis', kind: 'look', label: 'Buruşmuş fişe bak', obs: 'fis0724' },
     { id: 'kimlik', kind: 'look', label: 'Nüfus cüzdanına bak', obs: 'kimlik2005' },
     { id: 'foto', kind: 'take', drag: true, label: 'Kartların arkasındaki fotoğrafı çek', ev: 'foto', chain: 'ev:foto' },
@@ -916,5 +917,20 @@ Object.entries(KISA_DLG).forEach(([k, L]) => { if (!DLG[k + '_tam']) DLG[k + '_t
 Object.entries(KISA_Q).forEach(([id, o]) => { const [pk, qid] = id.split('.'), q = PEOPLE[pk].q.find((x) => x.id === qid);
   if (o.a) { q.aTam = q.a; q.a = o.a; } if (o.reveal) { q.revealTam = q.reveal; q.reveal = o.reveal; } });
 Object.entries(KISA_R).forEach(([k, L]) => { const X = LAB[k] || JOBS[k]; X.resultTam = X.result; X.result = L; });
-return { ADLI, ADLI_SHORT, MINI, CHRONO_PUZ, TEACH, TEAMTALK, EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
+// GDD V5 · A3 (§18): kişi başına 2–4 temel soru; gerisi isteğe bağlı. Sıra serbest.
+// Yaklaşım (sakin / empatik / şüpheci) yalnız tanığın tepkisini değiştirir; cevaptaki bilgi her yaklaşımda aynıdır.
+// Şüpheci yaklaşım kanıtsız bir suçlamaya dönüşemez: itirazı kayda geçer, hiçbir ifadeyi çürütmez.
+const INTERVIEW = {
+  core: { hasan: ['h1', 'h2', 'h3'], ece: ['c2', 'c3', 'c4', 'c5'], mkeskin: ['m1', 'm2', 'm3'], nermin: ['n1', 'n2'], emre: ['e3', 'e4'] },
+  appr: [['sakin', 'Sakin', 'Açık ve kısa sorar.'], ['empatik', 'Empatik', 'Kişinin derdini önce dinler.'], ['supheci', 'Şüpheci', 'Cevabı sorgular; kanıt yerine geçmez.']],
+  react: {
+    hasan: { empatik: ['Sağ ol evladım. Kırk yıldır bu sokaktayım; böylesini görmedim.', 'endise'], supheci: ['Benden ne şüphen var? Ben çay ocağındaydım, herkes gördü.', 'kizgin'] },
+    ece: { empatik: ['Teşekkürler… Hâlâ ellerim titriyor.', 'endise'], supheci: ['Bana inanmıyor musunuz? Gördüğümü söylüyorum.', 'kizgin'] },
+    mkeskin: { empatik: ['Hepimiz sarsıldık. Sor, bildiğimi söylerim.', 'notr'], supheci: ['Bu ne tavır? Ben esnafım, saklayacak bir şeyim yok.', 'kizgin'] },
+    nermin: { empatik: ['Sağ olun… Her sabah kahvaltısını ben götürürdüm.', 'endise'], supheci: ['Beni mi suçluyorsunuz? Cesedi ben buldum!', 'kizgin'] },
+    emre: { empatik: ['Kötü bir sabah. Ne bilmek istiyorsunuz?', 'notr'], supheci: ['Avukatım olmadan bu tonla konuşmam. Ama sorun bakalım.', 'kizgin'] },
+  },
+  doubt: 'Şüpheci tavrın kayda geçti. Ama itiraz kanıt değildir: bir ifadeyi çürütmek için çelişen bilgiyi Zihin’de göster.',
+};
+return { INTERVIEW, ADLI, ADLI_SHORT, MINI, CHRONO_PUZ, TEACH, TEAMTALK, EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
 })();

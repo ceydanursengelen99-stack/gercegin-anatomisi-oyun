@@ -108,6 +108,7 @@
 .dp-tools button{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid #f3efe555;background:#0b151acc;color:#f3efe5;font-size:14px;cursor:pointer;backdrop-filter:blur(4px)}
 .dp-tools button.on{background:#e0b76a;color:#1d1408;border-color:#e0b76a;font-weight:600}
 .dp-tools .dp-back{background:#14303acc}
+.dp-tools .dp-tfold{display:none}
 .dp-say{position:absolute;left:50%;bottom:64px;translate:-50% 0;z-index:12;max-width:min(560px,calc(100% - 24px));padding:8px 14px;border-radius:10px;background:#0b151ae6;color:#f3efe5;font-size:15px;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .25s;text-align:center}
 .dp-say.on{opacity:1}
 .dp-scene .b1-stage:after{display:none}
@@ -136,6 +137,9 @@
 @media(max-width:700px){
   /* Telefonda araçlar sol üstte dikey: alttaki konuşma satırı araçların üstüne binmez */
   .dp-tools{left:6px;top:8px;bottom:auto;gap:5px;flex-direction:column;align-items:flex-start}.dp-tools button{min-height:36px;padding:4px 12px;font-size:13px}
+  /* A3: kapalıyken yalnız etkin aracın adı görünür; açınca liste */
+  .dp-tools .dp-tfold{display:inline-block;background:#e0b76a;color:#1d1408;border-color:#e0b76a;font-weight:600}
+  .dp-tools:not(.open) .dp-t{display:none}
   .dp-notes{top:56px}
   .dp-say{bottom:52px;font-size:13px}
 }

@@ -211,7 +211,17 @@ function personArt(k, big) {
   return src ? `<img class="e1-sus-img" src="${src}" alt="${esc(P.name)}">` : `<div class="e1-sus-slot"><b>${esc(P.name)}</b><span>Portre bekleniyor</span>${big ? `<small>${ART}${esc(ASSET[P.img]?.dosya || P.img + '.webp')}</small>` : ''}</div>`;
 }
 function items() { const e = E(); return e.ev.concat(Object.keys(FINDINGS).filter((k) => cond(FINDINGS[k].need))); }
-function perfBar() { const p = E().perf; return `<span class="b1-perf" title="Gerçeğe yakınlık: doğru çıkarımlar artırır, yanlışlar azaltır."><i style="width:${p}%"></i><em>Gerçeğe yakınlık %${p}</em></span>`; }
+// GDD V5 · A3 (§17): oyun sırasında “doğruluk yüzdesi” gösterilmez; delil bulmak bir yüzdeyi artırmaz.
+// Kanıt desteği oyuncunun kendi teorisine bakar: teori yoksa “Değerlendirilmedi”; varsa elindeki bilgiyle çelişen seçim sayısı.
+// (İç puan e.perf değişmedi: yalnız dosya kapanınca sonuç ekranında “Soruşturma başarısı” olarak gösterilir.)
+function support() {
+  const e = E(), th = Object.keys(e.mind?.theory || {}), n = th.length;
+  if (!n) return { k: 'none', t: 'Değerlendirilmedi', tip: 'Kanıt desteği: Analitik Zihin’de bir teori seçmeden değerlendirilmez. Delil bulmak tek başına bir yüzdeyi artırmaz.' };
+  const cf = window.B1_ZIHIN?.conflicts?.(e).length || 0;
+  return cf ? { k: 'clash', t: `${cf} çelişki`, tip: `Teorindeki ${n} seçimden ${cf} tanesi elindeki bir bilgiyle çelişiyor. Analitik Zihin’de gözden geçir.` }
+    : { k: 'ok', t: `${n} seçim · çelişki yok`, tip: 'Teorin elindeki bilgilerle şimdilik çelişmiyor. Bu, doğru olduğu anlamına gelmez.' };
+}
+function perfBar() { const x = support(); return `<span class="b1-support" data-s="${x.k}" title="${esc(x.tip)}"><small>Kanıt desteği</small> <em>${esc(x.t)}</em></span>`; }
 function logEvent(t) { const e = E(); e.log.push(t); if (e.log.length > 60) e.log.shift(); }
 
 // ---------------------------------------------------------------------------
@@ -292,7 +302,7 @@ function plan() {
     add({ k: 'scene:' + a + ':' + o.id, t: `${AREA_IN[a]} ${n > 1 ? n + ' iş' : 'bir iş'} kaldı. Sıradaki: ${GA.help() === 'uzman' ? '' : region(o) + 'de '}${kind}.`, full, hereBtn: started ? 'Kaldığın yerden devam et' : 'Sıradakini incele', dir: `${AREAS[a].short}: ${AREA_DIR[a] || 'gözden kaçan bir yer var.'}`, loc: `${AREAS[a].short} · ${o.ev && o.needs && o.needs !== 'victim' && o.needs !== 'ev:cuzdan' ? 'az önce açtığın yerin çevresi' : region(o)}`, where: AREAS[a].short, area: a, obj: o.id, act: `b1.goObj('${a}','${o.id}')`, btn: AREAS[a].short + '’a git' });
   };
   if (victimDone() && !e.adli?.read) add(e.adli ? { k: 'adli:oku', t: 'Adli Tıp’ta otopsi raporu hazır: raporla iddiaları sına.', dir: 'Kurbanın raporu seni bekliyor.', loc: 'Adli Tıp', where: 'Adli Tıp', act: "go('b1adli')", btn: 'Adli Tıp’a git' }
-    : { k: 'adli:gonder', t: 'Kurbanın incelemesi bitti. Cesedi Adli Tıp’a gönder.', hereBtn: 'Cesedi Adli Tıp’a gönder', dir: 'Ölümün nasıl olduğunu beden söyler.', loc: 'Sokak · kurban', where: 'Sokak', act: 'b1.adli.send()', btn: 'Cesedi Adli Tıp’a gönder' });
+    : { k: 'adli:gonder', t: 'Kurbanın incelemesi bitti. Cesedi Adli Tıp’a gönder.', dir: 'Ölümün nasıl olduğunu beden söyler.', loc: 'Sokak · kurban', where: 'Sokak', area: 'sokak', obj: 'kurban', act: "b1.goObj('sokak','kurban')", btn: 'Kurbana git' }); // A3: gönderme kararı oyuncunun (kurbanın yanındaki düğme)
   areaStep('sokak');
   if (!e.met.includes('hasan')) add({ k: 'meet:hasan', t: 'Sokakta bu sabahı görmüş biri olabilir. Çevrene bak.', full: GA.dv('Sokaktaki çay ocağına dokun: çaycı Hasan Yıldız seni bekliyor.', 'Sokaktaki çay ocağına tıkla: çaycı Hasan Yıldız seni bekliyor.'), hereBtn: 'Çay ocağına bak', dir: 'Sokakta bu sabahı görmüş biri var.', loc: 'Sokak · sağ taraf', where: 'Sokak', area: 'sokak', obj: 'cayocagi', act: "b1.goObj('sokak','cayocagi')", btn: 'Çay ocağına git' });
   if (!e.met.includes('ece')) add({ k: 'meet:ece', t: 'Kalabalığın arasında konuşmak isteyen biri olabilir.', full: GA.dv('Soldaki güvenlik şeridine dokun: tanık Ece Acar orada.', 'Soldaki güvenlik şeridine tıkla: tanık Ece Acar orada.'), hereBtn: 'Şeride bak', dir: 'Kalabalığın arasında bir tanık var.', loc: 'Sokak · sol taraf', where: 'Sokak', area: 'sokak', obj: 'serit', act: "b1.goObj('sokak','serit')", btn: 'Şeride git' });
@@ -345,12 +355,20 @@ const hostOf = (a, id) => AREAS[a].objects.find((x) => x.id === id)?.in || id;
 function goObj(a, id) {
   id = hostOf(a, id); const mark = markNext; markNext = false;
   if (page !== 'b1scene' || E().area !== a) toArea(a);
-  // V4.1: Çaylak ve Araştırmacı seviyesinde görev düğmesi doğrudan etkileşimi, yarım kaldıysa kaldığı adımdan açar.
-  // Uzman seviyesinde yalnız mekâna götürür (nesneyi oyuncu bulur). 3. kademe ipucunun “Beni oraya götür”ü her seviyede açar.
+  // GDD V5 · A3: görev düğmesi işi oyuncunun yerine yapmaz. Mekâna götürür, kamerayı yöneltir ve yeri gösterir
+  // (Çaylak: nesne parlar · Araştırmacı: bölge işaretlenir · Uzman: yalnız mekân). Dokunmak oyuncunun işi.
+  // Yarıda bırakılmış bir inceleme (adım > 0) ise kaldığı yerden açılır: bu bir gezinme, yeni iş değil.
+  // 3. kademe ipucunun “Beni oraya götür”ü her seviyede nesneyi parlatır.
   if (GA.help() === 'uzman' && !mark) return;
-  const open = () => { if (page !== 'b1scene' || E().area !== a || window.b1.mek?.isOpen?.()) return; panTo(id); pickObj(id, true); };
   if (depoLocked() && a === 'depo') return; // kilit incelemesi toArea içinde açılır
-  setTimeout(open, 380);
+  const show = () => {
+    if (page !== 'b1scene' || E().area !== a || window.b1.mek?.isOpen?.()) return;
+    if (X[id] && ZH.stepOf(E(), ZH.resume(E(), id)) > 0) { panTo(id); pickObj(id, true); return; }
+    if (a === 'depo' && document.querySelector('.dp-scene')) { window.b1.depo?.focus(id); return; }
+    panTo(id); hintAt = { target: id, lv: GA.help() === 'caylak' || mark ? 3 : 2 }; refreshHud();
+    toast(GA.help() === 'caylak' || mark ? 'Parlayan yere dokun.' : 'İşaretli bölgeye bak.');
+  };
+  setTimeout(show, 380);
 }
 
 // --- Yenilikler: yeni mekân, kişi, soru, analiz, bulmaca açıldığında kalıcı ama sessiz bildirim
@@ -593,7 +611,13 @@ const isPlay = () => !!s?.b1 && active() && E().started && PLAY.includes(page);
 const HELP_TXT = { caylak: 'Oklar ve hareket öğreticileri; takılınca yön gösterilir.', arastirmaci: 'Hareket öğreticileri; ipucu yalnız istersen.', uzman: 'Öğretici ve ok yok; görev düğmesi yalnız mekâna götürür.' };
 // Tek temel hedef: ilk zorunlu, beklemeyen adım (yoksa bekleyen; o da yoksa herhangi biri)
 function mainGoal() { const S = plan(); return S.find((x) => !x.opt && !x.wait) || S.find((x) => !x.opt) || S[0] || null; }
-function btnLabel(x) { return x.area && x.hereBtn && page === 'b1scene' && E().area === x.area ? x.hereBtn : x.btn; }
+// A3: hedef mekândayken düğme işi yapmaz, yeri gösterir; yarım kalmış incelemede “kaldığın yerden” der
+function btnLabel(x) {
+  if (!(x.area && page === 'b1scene' && E().area === x.area)) return x.btn;
+  if (x.obj && X[x.obj] && ZH.stepOf(E(), ZH.resume(E(), x.obj)) > 0) return 'Kaldığın yerden devam et';
+  if (x.area === 'depo' && x.hereBtn) return x.hereBtn;
+  return GA.help() === 'caylak' ? 'Yerini göster' : 'Bölgeyi göster';
+}
 function topStrip() {
   const e = E(), x = mainGoal(), here = page === 'b1scene' ? AREAS[e.area].short : ({ b1adli: 'Adli Tıp', lab: 'Laboratuvar', digital: 'Bilişim', suspects: 'Görüşmeler', interview: 'Görüşmeler', archive: 'Arşiv', evidence: 'Deliller', b1board: 'Pano', b1final: 'Son sorgu', tablet: 'Tablet' })[page] || '';
   // Zaten hedef ekrandaysan “oraya git” düğmesi gösterilmez (işlevsiz düğme olmasın); Uzman o mekândaysa da gösterilmez
@@ -602,7 +626,7 @@ function topStrip() {
   const goBtn = x && x.act !== `go('${page}')` && !(x.area && page === 'b1scene' && e.area === x.area && GA.help() === 'uzman') ? `<button class="b1-go" onclick="b1.run(${esc(JSON.stringify(x.act))})" aria-label="${esc(lbl)}">${esc(lbl)}</button>` : '';
   return `<div id="b1-top" class="b1-top"><button class="b1-loc" onclick="b1.places()" aria-label="Mekân değiştir">${esc(here)} ▾</button>
     <div class="b1-goal"><button class="b1-goal-t" onclick="b1.dosya('gorevler')"><small>HEDEF</small><span>${esc(x ? x.t : 'Dosya kapandı.')}</span></button>${goBtn}</div>
-    <div class="b1-metrics"><span class="b1-metric" data-m="dava" title="Dava ilerlemesi: tamamlanan görevler">Dava %${progress()}</span><span class="b1-metric" data-m="dogruluk" title="Çıkarım doğruluğu: doğru çıkarımlar artırır, yanlışlar azaltır. Dava ilerlemesinden ayrıdır.">Doğruluk %${e.perf}</span></div></div>`;
+    <div class="b1-metrics"><span class="b1-metric" data-m="dava" title="Dava ilerlemesi: tamamlanan görevler. Teorinin doğru olup olmadığını söylemez.">Dava ilerlemesi %${progress()}</span>${(() => { const x = support(); return `<span class="b1-metric" data-m="destek" data-s="${x.k}" title="${esc(x.tip)}">Kanıt desteği: ${esc(x.t)}</span>`; })()}</div></div>`;
 }
 function bottomBar() {
   const e = E(), n = e.newsN || 0, ready = labReady() || jobReady();
@@ -1097,8 +1121,13 @@ function interviewView(k) {
       ${q ? `<button onclick="b1.reask('${k}','${q.id}')">Yeniden dinle</button>` : ''}${window.b1?.mini?.lieBtn?.(k) || ''}</div>
     ${GA.sum('reask') && P.reask && (e.talk[k] || []).length && !(e.fu || []).includes(k) ? `<p><button onclick="b1.followUp('${k}')">Yeniden sor: tamamlayıcı bir ayrıntı <small>uzmanlık</small></button></p>` : ''}
     ${GA.sum('moneyNote') ? `<p class="ga-insight"><b>Mali profil:</b> ${esc(P.money)}</p>` : ''}
-    <div class="e1-qs">${P.q.filter((x) => (x.needs || []).every(cond)).map((x) => // V4.6b: kilidi açılmamış soru gösterilmez; zamanı gelince listeye eklenir
-      `<button class="e1-q${asked(k, x.id) ? ' asked' : ''}${e.contra.includes(x.id) ? ' contra' : ''}" onclick="b1.ask('${k}','${x.id}')">${esc(x.t)}</button>`).join('')}</div>
+    ${(() => { // V4.6b: kilidi açılmamış soru gösterilmez. A3: temel / isteğe bağlı ayrımı + yaklaşım seçimi
+      const IV = D.INTERVIEW, core = IV.core[k] || [], open = P.q.filter((x) => (x.needs || []).every(cond)), ap = (e.appr || {})[k] || 'sakin';
+      const qb = (x) => `<button class="e1-q${asked(k, x.id) ? ' asked' : ''}${e.contra.includes(x.id) ? ' contra' : ''}" onclick="b1.ask('${k}','${x.id}')">${esc(x.t)}</button>`;
+      const cq = open.filter((x) => core.includes(x.id)), oq = open.filter((x) => !core.includes(x.id)), done = core.filter((id) => asked(k, id)).length;
+      return `<div class="e1-appr" role="radiogroup" aria-label="Yaklaşım">${IV.appr.map(([id, n, tip]) => `<button role="radio" aria-checked="${ap === id}" class="${ap === id ? 'on' : ''}" title="${esc(tip)}" onclick="b1.setAppr('${k}','${id}')">${n}</button>`).join('')}</div>
+        <h4 class="e1-qh">Temel sorular <small>${done}/${core.length}</small></h4><div class="e1-qs">${cq.map(qb).join('')}${cq.length < core.length ? `<p class="e1-qmore">${core.length - cq.length} temel soru yeni bir bulguyla açılacak.</p>` : ''}</div>
+        ${oq.length ? `<h4 class="e1-qh">İsteğe bağlı</h4><div class="e1-qs opt">${oq.map(qb).join('')}</div>` : ''}`; })()}
     <div class="e1-actions"><button onclick="b1.talkTo(null)">Listeye dön</button></div></div></section>`;
 }
 function talkTo(k, q) { if (k) meet(k); talkWith = k; lastQ = k && q && asked(k, q) ? { k, q } : null; GA.stopVoice(); if (page !== 'suspects') go('suspects'); else render(); }
@@ -1127,10 +1156,16 @@ function ask(k, qid) {
   if (first) { e.talk[k].push(qid); xp(5, 'Sorgulama', 2); logEvent(`${P.name}: “${q.t}”`); }
   if (q.meet) meet(q.meet);
   lastQ = { k, q: qid };
+  // A3: yaklaşım tanığın tepkisini değiştirir, cevaptaki bilgiyi değiştirmez. Şüpheci itiraz kayda geçer ama hiçbir şeyi çürütmez.
+  const ap = (e.appr || {})[k] || 'sakin', re = D.INTERVIEW.react[k]?.[ap];
+  (e.apprLog ||= []).push([k, qid, ap]); if (e.apprLog.length > 60) e.apprLog.shift();
   persist(); render(); stageToast();
-  say(e.contra.includes(qid) ? q.reveal : q.a);
+  const lines = e.contra.includes(qid) ? q.reveal : q.a;
+  say(re ? [[k, re[0], re[1]], ...lines] : lines);
+  if (ap === 'supheci' && q.claim && !e.contra.includes(qid)) setTimeout(() => toast(D.INTERVIEW.doubt), 600);
   if (first && qid === 'e3') setTimeout(() => toast('Bilişim masasında yeni inceleme açıldı: Emre’nin mazereti.'), 500);
 }
+function setAppr(k, a) { const e = E(); if (!D.INTERVIEW.appr.some(([id]) => id === a)) return; (e.appr ||= {})[k] = a; persist(); render(); }
 function reask(k, qid) { const q = PEOPLE[k].q.find((x) => x.id === qid); if (q) say(E().contra.includes(qid) ? (q.revealTam || q.reveal) : (q.aTam || q.a)); }
 function showEv() {
   if (window.b1.zihin?.open) { window.b1.zihin.open({ sel: 'q:' + lastQ.q, tab: 'kartlar' }); return; }
@@ -1728,7 +1763,7 @@ function tabletBody(tab) {
   const empty = (t, x) => `<div class="tablet-empty"><div class="tablet-symbol">?</div><h3>${t}</h3><p>${x}</p></div>`;
   if (tab === 'ozet') return `<div class="tablet-cover" style="background-image:linear-gradient(0deg,#142b35cc,transparent),url('${art('onizleme_beyoglu') || A.map}')"><small>SEZON 01 · İSTANBUL · BEYOĞLU</small><h3>${esc(EP.title)}</h3></div>
     <p>${esc(EP.summary)}</p><p><b>Zorluk:</b> ${EP.difficulty}</p>
-    ${e.started ? `<p><b>Şu anki aşama:</b> ${esc(currentStage().name)}</p><p><b>Sıradaki adım:</b> ${esc(nextSteps(1)[0]?.t || 'tamamlandı')}</p><p><b>Dava ilerlemesi:</b> %${progress()} · <b>Soruşturma başarısı:</b></p>${perfBar()}
+    ${e.started ? `<p><b>Şu anki aşama:</b> ${esc(currentStage().name)}</p><p><b>Sıradaki adım:</b> ${esc(nextSteps(1)[0]?.t || 'tamamlandı')}</p><p><b>Dava ilerlemesi:</b> %${progress()} · <b>Kanıt desteği:</b></p>${perfBar()}
       <div class="tablet-counts">${[['deliller', 'Delil', e.ev.length], ['ifadeler', 'İfade', Object.values(e.talk).flat().length], ['kisiler', 'Kişi', e.met.length]].map(([k, n, c]) => `<button onclick="openTablet('${k}')"><strong>${c}</strong>${n}</button>`).join('')}</div>`
       : `<button class="e1-primary" onclick="closeTablet();b1.openMapCase()">Soruşturma haritasını aç</button>`}`;
   if (tab === 'kurban') { const f = victimFacts(); return `<h3>Kurban</h3>${f.length ? `<div class="b1-vphotos">${victimPhotos()}</div><div class="tablet-record">${f.map(([a, b]) => `<p><b>${a}:</b> ${esc(b)}</p>`).join('')}</div>` : empty('Kimliği bilinmiyor', 'Mahallede “Sami Abi” deniyor. Olay yerinde kurbanı incele.')}`; }
@@ -1773,7 +1808,7 @@ function openB1Tablet(tab = 'ozet') {
     <div class="tablet-layout"><nav class="tablet-nav">${TABS.map(([k, n]) => `<button class="${tab === k ? 'active' : ''}" ${e.started || k === 'ozet' ? '' : 'disabled'} onclick="${k === 'pano' ? "closeTablet();go('b1board')" : `openTablet('${k}')`}">${n}${(k === 'analiz' && (labReady() || jobReady())) || (k === 'gorevler' && e.newsN) ? ' •' : ''}</button>`).join('')}</nav>
     <main class="tablet-content">${tabletBody(tab)}</main>
     <aside class="tablet-side"><small>DAVA İLERLEMESİ</small><strong class="tablet-percent">%${p}</strong><progress max="100" value="${p}"></progress><p>${allTasks().filter((t) => t.done).length} / ${allTasks().length} görev</p>
-    <small>SORUŞTURMA BAŞARISI</small><p class="b1-perfline" title="Gerçeğe yakınlık: doğru çıkarımlar artırır, yanlışlar azaltır. Dava ilerlemesinden ayrıdır.">Gerçeğe yakınlık <b>%${e.perf}</b></p>
+    <small>KANIT DESTEĞİ</small><p class="b1-perfline">${perfBar()}</p>
     ${myst.map(([n, v]) => `<div class="tablet-mystery"><span>${v ? '✓' : '?'}</span><div><b>${n}</b><small>${v ? esc(v) : 'Henüz bilinmiyor'}</small></div></div>`).join('')}</aside></div>
     <footer class="tablet-foot">${e.started ? 'Bilgiler soruşturma ilerledikçe açılır.' : 'Soruşturma haritasında Beyoğlu’nu seçerek davayı başlat.'}</footer><div class="tablet-home21"></div></section>`;
   document.body.append(el);
@@ -1910,7 +1945,7 @@ function decorateOffice() {
 }
 
 window.b1 = { panStep, canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
-  labStart, labRead, speed, jobStart, jobRead, replay, raufKey, talkTo, ask, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
+  labStart, labRead, speed, jobStart, jobRead, replay, raufKey, talkTo, ask, setAppr, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
   _state: () => s?.b1, _plan: () => plan(), _progress: () => progress(), _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), _teamGap: (ms) => { TEAM_GAP = ms; teamLast = 0; }, get _stuck() { return stuck; } };
 // Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).
 window.b1._k = { camTo, PAGES, isPlay: () => isPlay(), victimDone: () => victimDone(), flushSay, busy, E, has, flag, setFlag, persist, gain, lose, say, toast, xp, logEvent, art, esc, $, collectSilent, refreshAny, refreshHud, toArea, meet, AREAS, EV, DLG, D, PEOPLE, cond, stageToast, closeModal, modal, solved, render: () => render() };
