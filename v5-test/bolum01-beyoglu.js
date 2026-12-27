@@ -97,7 +97,8 @@ function teamTalk() {
   teamT = setTimeout(() => {
     const e = s?.b1; if (!e || !e.started || e.ending || !isPlay()) return;
     if (Date.now() - teamLast < TEAM_GAP) { teamT = setTimeout(teamTalk, TEAM_GAP - (Date.now() - teamLast) + 50); return; }
-    if (document.getElementById('ga-talk') || document.getElementById('b1-drawer') || document.querySelector('#b1-bark.on')) { teamT = setTimeout(teamTalk, 3000); return; }
+    // Pencere çakışması düzeltmesi: sorgu, Zihin ve modal açıkken ekip araya girmez (incelemede üstte çıkar, düğmeleri örtmez)
+    if (document.getElementById('ga-talk') || document.getElementById('b1-drawer') || window.b1?.mek?.laneBusy?.() || document.getElementById('b1-zihin') || document.getElementById('e1-modal') || (page === 'suspects' && talkWith)) { teamT = setTimeout(teamTalk, 3000); return; }
     // Ekip satırı alanı olmayan (V4.3 öncesi) kayıt: o ana kadar geçerli satırlar gösterilmeden söylenmiş sayılır,
     // böylece ilerlemiş bir oyunda “İlk delil” gibi başlangıç satırları bağlam dışı çıkmaz.
     if (!e.said) { e.said = (D.TEAMTALK || []).filter((x) => x.need(e)).map((x) => x.id); if (e.ev.length || e.started && Object.keys(e.lab).length) { try { gaStorage.setItem('ga-save-v5test', JSON.stringify(s)); } catch (er) { /* */ } return; } }
@@ -175,7 +176,7 @@ function teamSeen(lines) {
   if (ch) s.met.sort();
 }
 function flushSay() { setTimeout(() => { if (busy() || !pendingSay.length) return; const [l, o] = pendingSay.shift(); say(l, o); }, 120); }
-const toast = (t, k) => GA.toast(t, k);
+const toast = (t, k) => (window.b1?.mek?.toast ? window.b1.mek.toast(t, k) : GA.toast(t, k)); // tek mesaj şeridi
 // Bölüm içi deneyim küçük tutulur (×0,3): bölümün asıl ödülü sonda verilen 100 XP’dir; beceri puanları tam işlenir.
 function xp(n, sk, sn) { GA.addXp(Math.max(1, Math.round(n * 0.3)), sk, sn); }
 // Gerçeğe yakınlık: her doğru çıkarım bir kez, her farklı yanlış bir kez sayılır
@@ -757,6 +758,8 @@ function camTo(cx, cy, z) {
   setTimeout(() => w.classList.remove('glide'), 450);
 }
 function misClick() {
+  // Donma düzeltmesi: A3’ten sonra oyuncu nesneyi kendi arıyor; boş dokunuşlar sahneyi kilitlemez (yalnız Uzman’da kısa kilit)
+  if (GA.help() !== 'uzman') return;
   const now = Date.now();
   miss = miss.filter((t) => now - t < 4000); miss.push(now);
   const L = GA.lock();
@@ -836,7 +839,7 @@ function collectSilent(k) {
   if (!e.details.includes(k)) e.details.push(k);
   xp(10, 'Gözlem', 2); gain('ev:' + k, 2); logEvent(`Delil toplandı: ${EV[k].name}.`);
   if (k === 'kimlik') setFlag('sirket');
-  persist(); GA.audio.sfx('yeni_delil');
+  persist(); window.b1.mek?.stamp ? window.b1.mek.stamp('delil', EV[k].name, evThumb(k)) : GA.audio.sfx('yeni_delil');
   return true;
 }
 function collect(k) {
@@ -848,8 +851,7 @@ function collect(k) {
   if (k === 'kimlik') setFlag('sirket');
   persist();
   flyToBar();
-  GA.audio.sfx('yeni_delil');
-  toast(`${EV[k].name} delil çantasına eklendi`);
+  if (window.b1.mek?.stamp) window.b1.mek.stamp('delil', EV[k].name, evThumb(k)); else { GA.audio.sfx('yeni_delil'); toast(`${EV[k].name} delil çantasına eklendi`); }
   if (DLG[k]) { if (window.b1.mek?.barkSeq) window.b1.mek.barkSeq(DLG[k]); else say(DLG[k]); }
   reopen();
   setTimeout(refreshHud, 650);
@@ -934,7 +936,7 @@ function hint() {
   hintSt = { k: x.k, lv };
   e.hints++; persist();
   // V4.2: ilk iki kademe oyunu durdurmayan kısa satır; o işin ekip üyesi söyler. 3. kademe “Beni oraya götür” seçeneği sunar.
-  const who = WHO_AT[x.where] ?? 0, bark = (t) => (window.b1.mek?.bark ? window.b1.mek.bark(who, t) : say([[who, t, 'dusunme']]));
+  const who = WHO_AT[x.where] ?? 0, bark = (t) => (window.b1.mek?.bark ? window.b1.mek.bark(who, t, true) : say([[who, t, 'dusunme']]));
   if (lv === 1) { bark(`İpucu 1/3 · ${x.dir} Bir daha istersen nereye bakacağını söylerim.`); return; }
   if (lv === 2) {
     if (x.obj && page === 'b1scene' && e.area === x.area) { hintAt = { target: hostOf(x.area, x.obj), lv: 2 }; if (matchMedia('(max-width:1000px)').matches) taskOpen = false; refreshHud(); }
@@ -1112,7 +1114,10 @@ function peopleView() {
 function interviewView(k) {
   const P = PEOPLE[k], e = E(), q = lastQ && lastQ.k === k ? P.q.find((x) => x.id === lastQ.q) : null;
   const ans = q ? (e.contra.includes(q.id) ? q.reveal : q.a).filter((l) => l[0] === k).map((l) => l[1]).join(' ') : '';
-  return `<section class="e1-interview"><div class="e1-int-suspect">${personArt(k, true)}</div>
+  // Karakter canlılığı: portre nefes alır; son cevabın duygusuna göre kısa bir tepki verir (ağız hareketi değildir)
+  const emo = q ? ((e.contra.includes(q.id) ? q.reveal : q.a).find((l) => l[0] === k)?.[2] || 'notr') : 'notr';
+  const lastAp = (e.apprLog || []).slice(-1)[0], apEmo = q && lastAp && lastAp[0] === k && lastAp[1] === q.id ? D.INTERVIEW.react[k]?.[lastAp[2]]?.[1] : null;
+  return `<section class="e1-interview"><div class="e1-int-suspect b1-alive" data-emo="${apEmo || emo}" data-q="${q ? q.id : ''}">${personArt(k, true)}</div>
     <div class="e1-int-panel"><div class="tag">GÖRÜŞME · ${P.role === 'tanik' ? 'TANIK' : 'ŞÜPHELİ'} · ${esc(P.job.toUpperCase())}</div><h2>${esc(P.name)}, ${P.age}</h2>
     <div class="e1-int-say"><b>${q ? esc(q.t) : 'Not'}</b><p>${q ? '“' + esc(ans) + '”' : esc(P.look) + '.'}</p>
       ${q && q.claim && !e.contra.includes(q.id) ? '<button class="e1-primary" onclick="b1.showEv()">Zihin’de sına</button>' : ''}
@@ -1176,7 +1181,7 @@ function showEv() {
     root.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
       const x = b.dataset.k;
       if (q.contra.includes(x)) {
-        if (!e.contra.includes(q.id)) { e.contra.push(q.id); xp(20, 'Sorgulama', 6); gain('contra:' + q.id, 2); logEvent(`Çelişki: ${PEOPLE[k].name} — “${first}”`); }
+        if (!e.contra.includes(q.id)) { e.contra.push(q.id); xp(20, 'Sorgulama', 6); gain('contra:' + q.id, 2); logEvent(`Çelişki: ${PEOPLE[k].name} — “${first}”`); window.b1.mek?.stamp?.('celiski', PEOPLE[k].name); }
         persist(); closeModal(); render(); toast('Çelişki tablete kaydedildi'); stageToast();
         say(q.reveal);
       } else {

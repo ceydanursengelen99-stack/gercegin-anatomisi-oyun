@@ -110,6 +110,12 @@
 body:has(.b1-ix) #b1-bark{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
 body:has(.b1-zihin) #b1-bark{bottom:calc(12px + env(safe-area-inset-bottom))}
 #b1-bark b{color:#c9a46a;font-weight:600;margin-right:4px}
+/* Tek şerit: dokununca kapanır; bildirimler (lt) daha kısa ve sade */
+#b1-bark{pointer-events:none} /* dokunuşu yutmaz: alttaki nesneye geçer */
+#b1-bark.lt{background:rgba(20,48,58,.94);border:1px solid #7fa9b366;text-align:center}
+#b1-bark.lt.warn{background:rgba(74,36,24,.95);border-color:#d0805e88}
+#b1-bark.lt.stage{background:rgba(70,56,24,.95);border-color:#e0b76a99;font-weight:600}
+@media(max-width:700px){#b1-bark{font-size:13px;padding:7px 12px}}
 @media (max-width:700px){.ix-top b{font-size:16px}.ix-prompt{font-size:14px}.ix-note p{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.b1-ix.unlocked .ix-sp.after:not(.free):not(.gone),.ix-sp.rise{opacity:1}.ix-card,.ix-inner,.ix-sp,.ix-cover{transition:none}}
 .ix-sp.wet{-webkit-mask-image:linear-gradient(170deg,#000 45%,rgba(0,0,0,.6) 80%,rgba(0,0,0,.35));mask-image:linear-gradient(170deg,#000 45%,rgba(0,0,0,.6) 80%,rgba(0,0,0,.35));filter:brightness(.92) saturate(.8) blur(.25px) drop-shadow(0 0 6px rgba(255,220,150,.35))}
@@ -396,3 +402,26 @@ body:has(.ix-bag) .e1-evbar{visibility:hidden}
 .ix-doc-a{display:flex;gap:8px;margin-top:10px;font-family:system-ui,sans-serif}
 .ix-doc-a button{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid #8a7a5c;background:#fff;color:#26211a;cursor:pointer}
 .ix-doc-a .e1-primary{background:#2b4a55;color:#fff;border-color:#2b4a55}
+
+/* Donma düzeltmesi: inceleme bitince hemen “Devam”; alttaki çubuk otomatik geçişe kalan süreyi gösterir */
+.ix-next{position:relative;overflow:hidden;min-height:40px;padding:6px 18px;border-radius:999px}
+.ix-next i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#f2d98c;transform-origin:left;animation:ixNext var(--ms,3000ms) linear forwards}
+@keyframes ixNext{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.ix-next i{animation:none;display:none}}
+
+/* Keşif damgası: delil / çelişki bulununca ortada kısa bir an (dokunmayı engellemez) */
+#b1-stamp{position:fixed;left:50%;top:38%;z-index:90;transform:translate(-50%,-50%) scale(.6) rotate(-4deg);display:flex;align-items:center;gap:12px;max-width:min(88vw,460px);padding:12px 18px;border:3px solid #e0b76a;border-radius:8px;background:rgba(14,18,20,.92);color:#f3efe5;box-shadow:0 12px 40px #000a;pointer-events:none;opacity:0;animation:stampIn .32s cubic-bezier(.2,1.6,.4,1) forwards}
+#b1-stamp.k-celiski{border-color:#d0573e;transform:translate(-50%,-50%) scale(.6) rotate(3deg)}
+#b1-stamp small{display:block;white-space:nowrap;font:800 13px/1 system-ui,sans-serif;letter-spacing:.22em;color:#e0b76a}
+#b1-stamp.k-celiski small{color:#ff8a6e}
+#b1-stamp b{display:block;margin-top:4px;font:600 17px/1.25 Georgia,serif}
+#b1-stamp .st-img img{width:64px;height:64px;object-fit:contain;display:block}
+#b1-stamp.out{animation:stampOut .4s ease forwards}
+@keyframes stampIn{to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-2deg)}}
+@keyframes stampOut{from{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-2deg)}to{opacity:0;transform:translate(-50%,-60%) scale(.9) rotate(-2deg)}}
+@media(prefers-reduced-motion:reduce){#b1-stamp{animation:none;opacity:1;transform:translate(-50%,-50%)}#b1-stamp.out{animation:none;opacity:0}}
+@media(max-width:700px){#b1-stamp b{font-size:15px}#b1-stamp .st-img img{width:48px;height:48px}}
+
+/* Sorgu ekranında şerit üstte: alttaki soru ve yaklaşım düğmelerini örtmez */
+body:has(.b1-p-int) #b1-bark,body:has(.e1-interview) #b1-bark{bottom:auto;top:calc(var(--b1-toph,76px) + 8px + env(safe-area-inset-top))}
+@media(max-width:700px){body:has(.e1-interview) #b1-bark{--b1-toph:118px}}

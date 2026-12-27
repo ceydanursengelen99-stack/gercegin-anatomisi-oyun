@@ -282,7 +282,7 @@ Z.attach = function (b1) {
     if (Z.p4Done(c) && !c.puz.p4) K.solved('p4', 30, 'Sorgulama', 'Murat’ın iki ifadesi çürüdü');
     K.persist(); sel = null; msg = '';
     const P = D.PEOPLE[CLAIM_WHO[qid]], qq = P.q.find((x) => x.id === qid);
-    zi.close(); K.toast('Çelişki kayda geçti'); K.stageToast?.();
+    zi.close(); if (window.b1.mek?.stamp) window.b1.mek.stamp('celiski', `${who(CLAIM_WHO[qid])} · “${D.MIND.claims[qid]}”`); else K.toast('Çelişki kayda geçti'); K.stageToast?.();
     if (qq.reveal) K.say(qq.reveal);
   }
   function elimPick(c, q, o) {

@@ -288,7 +288,7 @@ body:has(#main.b1-p-int) .ga-talk-figure,body:has(#main.b1-p-b1final) .ga-talk-f
   .b1-p-int .e1-int-suspect .e1-sus-img{height:min(74vh,660px);filter:drop-shadow(0 18px 30px #000c)}
 }
 .b1-p-int .e1-int-suspect{display:flex;justify-content:center;align-items:flex-end}
-.b1-p-int .e1-int-panel{max-height:calc(100svh - 150px);overflow:auto}
+.b1-p-int .e1-int-panel{max-height:calc(100svh - 150px);overflow:auto;padding-bottom:96px} /* mesaj şeridi son düğmeleri örtmesin */
 body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-int-panel{padding-bottom:230px}
 @media(max-width:800px){
   .b1-p-int .e1-int-suspect .e1-sus-img{height:30svh}
@@ -459,3 +459,18 @@ body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-
 .e1-qh small{margin-left:6px;color:#e9e3d6;opacity:.7;letter-spacing:0}
 .e1-qs.opt .e1-q{opacity:.88}
 .e1-qmore{margin:4px 0 0;font-size:13px;color:#b9b2a3;font-style:italic}
+
+/* Karakter canlılığı (2.5D, sahte 3D değil): nefes, hafif ağırlık aktarımı ve duyguya göre kısa tepki.
+   Düz resim döndürülmez; yalnız alttan sabitlenmiş, insan nefesi ölçeğinde hareket. Hareket azaltma tercihinde kapalı. */
+.b1-alive .e1-sus-img{transform-origin:50% 100%;animation:b1Breathe 4.6s ease-in-out infinite}
+.b1-alive[data-emo="kizgin"] .e1-sus-img{animation:b1Jolt .45s ease-out 1,b1Breathe 3.2s ease-in-out .45s infinite}
+.b1-alive[data-emo="endise"] .e1-sus-img{animation:b1Lean .8s ease-out 1 forwards,b1BreatheLean 4.2s ease-in-out .8s infinite}
+.b1-alive[data-emo="sasirma"] .e1-sus-img{animation:b1Hop .5s ease-out 1,b1Breathe 4.6s ease-in-out .5s infinite}
+.b1-alive[data-emo="dusunme"] .e1-sus-img{animation:b1Think 5.5s ease-in-out infinite}
+@keyframes b1Breathe{0%,100%{transform:translateX(0) scale(1,1)}25%{transform:translateX(.6px) scale(1.004,1.010)}50%{transform:translateX(1px) scale(1.006,1.014)}75%{transform:translateX(.4px) scale(1.003,1.008)}}
+@keyframes b1Jolt{0%{transform:translateX(0)}20%{transform:translateX(-4px) scale(1.01)}45%{transform:translateX(3px)}70%{transform:translateX(-1.5px)}100%{transform:translateX(0)}}
+@keyframes b1Lean{to{transform:rotate(-1.2deg) translateX(-3px)}}
+@keyframes b1BreatheLean{0%,100%{transform:rotate(-1.2deg) translateX(-3px) scale(1,1)}50%{transform:rotate(-1.2deg) translateX(-3px) scale(1.005,1.016)}}
+@keyframes b1Hop{0%{transform:translateY(0)}35%{transform:translateY(-7px) scale(1.01)}100%{transform:translateY(0)}}
+@keyframes b1Think{0%,100%{transform:rotate(0)}50%{transform:rotate(.9deg) translateX(1px) scale(1.004,1.01)}}
+@media(prefers-reduced-motion:reduce){.b1-alive .e1-sus-img{animation:none!important}}
