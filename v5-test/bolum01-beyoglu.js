@@ -194,7 +194,7 @@ function lose(key, n) {
   e.bad.push(key);
   const pen = VERDICT.test(key) ? Math.min(1, n) : 0;
   e.perf = Math.max(0, e.perf - (GA.sum('wrongHalf') && e.wrong % 2 ? 0 : pen));
-  persist(); window.tone && tone(180);
+  persist(); GA.audio.sfx('yanlis');
   return true;
 }
 const fmt = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
@@ -433,7 +433,8 @@ function playIntro() {
 function briefing() {
   GA.audio.sfx('telefon');
   say(DLG.merkez, { choices: [
-    ['Hazırım, Beyoğlu’na gidelim.', () => { markIntro(); say(DLG.merkez_hazir, { done: openMapCase }); }],
+    // Oyuncu “gidelim” dedi: haritada bir kez daha dosya seçtirmeden doğrudan olay yerine (menü atlaması yok)
+    ['Hazırım, Beyoğlu’na gidelim.', () => { markIntro(); say(DLG.merkez_hazir, { done: startCase }); }],
     ['Önce ekipmanımı kontrol edeyim.', () => { markIntro(); say(DLG.merkez_ekipman, { done: () => go('inventory') }); }],
   ] });
 }

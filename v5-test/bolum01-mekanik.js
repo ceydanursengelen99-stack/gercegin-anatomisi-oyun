@@ -133,7 +133,7 @@ mek.stamp = function (kind, title, img) {
   document.getElementById('b1-stamp')?.remove();
   const el = document.createElement('div'); el.id = 'b1-stamp'; el.className = 'k-' + kind; el.setAttribute('aria-hidden', 'true');
   el.innerHTML = `${img ? `<span class="st-img">${img}</span>` : ''}<span class="st-tx"><small>${kind === 'celiski' ? 'ÇELİŞKİ' : kind === 'gozlem' ? 'YENİ GÖZLEM' : 'YENİ DELİL'}</small><b>${K.esc(title)}</b></span>`;
-  document.body.append(el); GA.audio?.sfx?.(kind === 'celiski' ? 'gorev_tamam' : 'yeni_delil');
+  document.body.append(el); GA.audio?.sfx?.(kind === 'celiski' ? 'celiski' : kind === 'gozlem' ? 'gozlem' : 'yeni_delil');
   if (navigator.vibrate && kind === 'celiski') try { navigator.vibrate(40); } catch (e) { /* */ }
   setTimeout(() => el.classList.add('out'), 1300); setTimeout(() => el.remove(), 1750);
 };
@@ -188,7 +188,7 @@ mek.step = function (id, stId) {
   if (st.ev) K.toast(`Delil eklendi: ${K.EV[st.ev].name}`);
   if (r === 'done') finish(id);
   K.persist();
-  GA.audio?.sfx?.(st.ev ? 'yeni_delil' : st.obs ? 'bulundu' : 'tik');
+  if (!st.ev) GA.audio?.sfx?.(st.obs ? 'bulundu' : 'tik'); // delilde sesi damga çalar (çift ses olmasın)
   return r;
 };
 mek.inspect = function (id, sub) {
@@ -284,7 +284,7 @@ function complete(st) {
   if (st.ev && K.collectSilent(st.ev) && K.DLG[st.ev] && !BARK[id]) setTimeout(() => mek.barkSeq(K.DLG[st.ev]), 700); // delilin kısa ekip yorumu, akışı durdurmaz
   K.persist();
   applyDone(st, false);
-  GA.audio?.sfx?.(st.ev ? 'yeni_delil' : st.obs ? 'bulundu' : 'tik');
+  if (!st.ev) GA.audio?.sfx?.(st.obs ? 'bulundu' : 'tik'); // delilde sesi damga çalar (çift ses olmasın)
   if (cur) { cur.stage.classList.remove('ok'); void cur.stage.offsetWidth; cur.stage.classList.add('ok'); } // kısa başarı parıltısı
   if (st.chain && X[st.chain] && Z.stepOf(e, st.chain) >= 0) {
     setTimeout(() => { if (!cur || cur.id !== id) return; stack.push(id); mek.inspect(st.chain, true); }, 320);
