@@ -115,8 +115,11 @@ function laneNext() {
   void el.offsetWidth; el.classList.add('on');
   clearTimeout(barkT); barkT = setTimeout(laneOff, laneMs(x));
 }
+// Ekip satırı hangi ekranda söylendiyse orada geçerlidir; açık inceleme de ayrı bir ekran sayılır (sahnede “önce kurbana bak” denmişse, kurban açılınca satır düşer)
+// İnceleme içinde söylenen tepki ise pencere kapanınca da sahnede geçerli kalır.
+const ixOpen = () => typeof cur !== 'undefined' && !!cur;
 const curPage = () => (typeof page !== 'undefined' ? page : '');
-const stale = (x) => !x.toast && !x.urgent && x.pg && x.pg !== curPage();
+const stale = (x) => !x.toast && !x.urgent && x.pg && (x.pg !== curPage() || (!x.ix && ixOpen()));
 let cur_ = null;
 // Sayfa değişince ekrandaki bağlamı geçmiş ekip satırı hemen kalkar
 setInterval(() => { if (laneOn && cur_ && stale(cur_)) laneOff(); }, 400);
@@ -131,7 +134,7 @@ function lanePush(x) {
 mek.bark = function (who, text, now) {
   const sp = GA.speakerInfo ? GA.speakerInfo(who) : { name: '' };
   if (now) { lane = lane.filter((y) => y.text !== text); lane.unshift({ name: sp.name, text, urgent: true }); clearTimeout(barkT); document.getElementById('b1-bark')?.classList.remove('on'); laneNext(); return; }
-  lanePush({ name: sp.name, text, pg: curPage() });
+  lanePush({ name: sp.name, text, pg: curPage(), ix: ixOpen() });
 };
 mek.toast = function (text, kind) { GA.audio?.sfx?.(kind === 'stage' ? 'gorev_tamam' : 'bildirim'); lanePush({ toast: true, text, kind, urgent: kind === 'warn' || kind === 'stage' }); };
 mek.laneBusy = () => laneOn || lane.length > 0;

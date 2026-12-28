@@ -427,6 +427,6 @@ body:has(.b1-p-int) #b1-bark,body:has(.e1-interview) #b1-bark{bottom:auto;top:ca
 @media(max-width:700px){body:has(.e1-interview) #b1-bark{--b1-toph:118px}}
 
 /* Telefonda sahne: nesneler sahnenin alt yarısında; mesaj şeridi üstte (duvar/gök) durur, kurbanı ve delilleri örtmez */
-@media(max-width:700px){body:has(#main.b1-p-b1scene) #b1-bark{bottom:auto;top:calc(122px + env(safe-area-inset-top))}}
+@media(max-width:700px){body:has(#main.b1-p-b1scene):not(:has(.b1-ix)) #b1-bark{bottom:auto;top:calc(122px + env(safe-area-inset-top))}}
 /* Telefon: mesaj şeridi her sayfada aynı yerde, üst şeridin hemen altında (alttaki düğmeleri ve okunan metni örtmez) */
 @media(max-width:700px){body:has(#b1-bar):not(:has(.b1-ix)):not(:has(.b1-zihin)) #b1-bark{bottom:auto;top:calc(122px + env(safe-area-inset-top))}}
