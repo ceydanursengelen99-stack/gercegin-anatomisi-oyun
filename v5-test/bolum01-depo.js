@@ -390,7 +390,7 @@
     w.classList.toggle('dp-fener', mode === 'fener'); w.classList.toggle('dp-buyutec', mode === 'buyutec');
     $('#b1-stage')?.classList.toggle('dp-tooling', mode !== 'el' && mode !== 'foto');
     document.querySelectorAll('.dp-tools [data-tool]').forEach((b) => { b.classList.toggle('on', b.dataset.tool === mode); b.setAttribute('aria-pressed', b.dataset.tool === mode); });
-    if (mode === 'buyutec') { const li = w.querySelector('.dp-lens-in'); li.innerHTML = ''; const c = (w.querySelector('.dp-layers') || w.querySelector('.e1-bg')).cloneNode(true); c.querySelectorAll('button').forEach((b) => b.setAttribute('tabindex', '-1')); li.append(c); }
+    if (mode === 'buyutec') { const li = w.querySelector('.dp-lens-in'); li.innerHTML = ''; const c = (w.querySelector('.dp-layers') || w.querySelector('.e1-bg')).cloneNode(true); c.querySelectorAll('button').forEach((b) => b.setAttribute('tabindex', '-1')); li.append(c); w.querySelectorAll(':scope > .avl-img').forEach((x) => li.append(x.cloneNode(true))); }
     if (mode !== 'el') {
       ptr = ptr || [50, 55]; place();
       const g = E().guided || (E().guided = []), key = 'dp:' + mode;
@@ -501,6 +501,7 @@
   // Sokak / avlu taraması: gözlem, gerekiyorsa bayrak (yakından bakmakla aynı) ve mevcut inceleme adımı
   function foundArea(k, z) {
     if (!z) return;
+    if (window.b1.avlu?.blocked(k)) return; // avlu: ızgaranın üstünde kova
     const e = E(), sk = 'tw:' + e.area + ':' + k, again = (e.guided || []).includes(sk);
     if (!again) { (e.guided ||= []).push(sk); }
     if (z.obj) seeObj(z.obj);
@@ -529,6 +530,6 @@
     world: worldHtml, ui: uiHtml, bind, handles, focus: focusObj, mode: () => mode, state: st,
     // testler ve erişilebilirlik için: aynı eylemler, aynı kurallar
     tap, setMode, point: (x, y) => { ptr = [x, y]; place(); }, camOut,
-    foto: (x, y) => fotoTap([x, y]), twAreas: Object.keys(AREA_SCAN), twWorld, twUi, bindTw, fark: FARK, cut: (v) => (v == null ? cut : setCut(v)),
+    foto: (x, y) => fotoTap([x, y]), say, twAreas: Object.keys(AREA_SCAN), twWorld, twUi, bindTw, fark: FARK, cut: (v) => (v == null ? cut : setCut(v)),
   };
 })();

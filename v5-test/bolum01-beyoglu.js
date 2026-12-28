@@ -600,7 +600,7 @@ function sceneView() {
   return `<div class="e1-scene b1-scene ${bg ? 'has-art' : 'no-art'} light-${A1.light} b1-area-${e.area}${e.area === 'depo' && depoLocked() ? ' b1-locked' : ''}${DP ? ' dp-scene' : ''}${TW ? ' dp-tw' : ''}" id="e1-scene">
     ${A1.light === 'rain' ? '<div class="b1-rain b1-rain-out"></div>' : ''}
     <div class="b1-stage" id="b1-stage"><div class="e1-world" id="e1-world" style="transform:translate(${panX}px,${panY}px) scale(${zoom})">
-      ${DP ? DP.world() : bg ? `<img class="e1-bg" src="${bg}" alt="${esc(A1.name)}" draggable="false">` : `<div class="b1-noart"><div class="b1-noart-shapes"></div><div class="b1-noart-label"><b>Sahne görseli bekleniyor</b><small>${ART}${esc(ASSET[A1.img]?.dosya || A1.img + '.webp')}</small></div></div>`}
+      ${DP ? DP.world() : bg ? `<img class="e1-bg" src="${bg}" alt="${esc(A1.name)}" draggable="false">` : `<div class="b1-noart"><div class="b1-noart-shapes"></div><div class="b1-noart-label"><b>Sahne görseli bekleniyor</b><small>${ART}${esc(ASSET[A1.img]?.dosya || A1.img + '.webp')}</small></div></div>`}${!DP && bg ? window.b1.avlu?.layers() || '' : ''}
       ${A1.light === 'rain' ? '<div class="b1-rain"></div><div class="b1-rain far"></div>' : '<div class="e1-ambient"></div>'}${TW ? TW.twWorld() : ''}
       ${DP ? '' : A1.objects.filter(drawn).map((o) => {
         const sp = layerArt(o);
@@ -612,8 +612,9 @@ function sceneView() {
         const noimg = bg && ASSET['nesne_' + o.id] && !layerArt(o);
         return `<button class="e1-obj${noimg ? ' b1-noimg' : ''}${sel === o.id ? ' sel' : ''}${done ? ' done' : ''}${hint ? ' hint' : ''}${o.ev ? ' b1-evobj' : ''}" style="left:${o.box[0] + o.box[2] / 2}%;top:${o.box[1] + o.box[3] / 2}%;width:${o.box[2]}%;height:${o.box[3]}%" data-obj="${o.id}" aria-label="${esc(objName(o))}"><span>${esc(objName(o))}</span></button>`;
       }).join('')}
+      ${!DP && bg ? window.b1.avlu?.hits() || '' : ''}
       ${hintAt.lv === 2 ? (() => { const o = A1.objects.find((x) => x.id === hintAt.target); if (!o) return ''; const r = Math.max(o.box[2], o.box[3]) * 1.6 + 14, cx = o.box[0] + o.box[2] / 2 + (o.box[1] % 7) - 3, cy = o.box[1] + o.box[3] / 2 + (o.box[0] % 5) - 2; return `<div class="b1-hintzone" style="left:${cx}%;top:${cy}%;width:${r}%;height:${r * 1.3}%"></div>`; })() : ''}
-    </div><button class="b1-pan l" aria-label="Sahneyi sola kaydır" onclick="b1.panStep(1)">‹</button><button class="b1-pan r" aria-label="Sahneyi sağa kaydır" onclick="b1.panStep(-1)">›</button>${DP ? DP.ui() : TW ? TW.twUi() : ''}</div>
+    </div><button class="b1-pan l" aria-label="Sahneyi sola kaydır" onclick="b1.panStep(1)">‹</button><button class="b1-pan r" aria-label="Sahneyi sağa kaydır" onclick="b1.panStep(-1)">›</button>${DP ? DP.ui() : TW ? TW.twUi() : ''}${!DP && bg ? window.b1.avlu?.ui() || '' : ''}</div>
     ${topStrip()}
     ${bottomBar()}
     <div id="e1-closeup"></div>
@@ -720,21 +721,22 @@ function bindScene() {
   let drag = null;
   // Sürükleme nesnelerin üstünden de başlayabilir (telefonda sahnenin çoğu nesneyle kaplı); sürüklemeden sonra gelen tıklama yok sayılır.
   let dragged = 0;
-  sc.addEventListener('pointerdown', (ev) => { if (ev.target.closest('#e1-closeup,#b1-top,#b1-bar') || (ev.target.closest('button') && !ev.target.closest('.e1-obj,.dp-layers button'))) return; drag = { x: ev.clientX, y: ev.clientY, px: panX, py: panY, moved: false }; });
+  sc.addEventListener('pointerdown', (ev) => { if (ev.target.closest('#e1-closeup,#b1-top,#b1-bar') || (ev.target.closest('button') && !ev.target.closest('.e1-obj,.dp-layers button,.avl-hit'))) return; drag = { x: ev.clientX, y: ev.clientY, px: panX, py: panY, moved: false }; });
   sc.addEventListener('pointermove', (ev) => {
     if (!drag) return;
     const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
     if (Math.hypot(dx, dy) > 6) drag.moved = true;
     if (drag.moved) { setPan(drag.px + dx, drag.py + dy); w.style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`; }
   });
-  sc.addEventListener('pointerup', (ev) => { if (drag && drag.moved) dragged = Date.now(); else if (drag && ev.target.closest('.e1-world') && !ev.target.closest('.e1-obj,.dp-layers button')) misClick(); drag = null; });
+  sc.addEventListener('pointerup', (ev) => { if (drag && drag.moved) dragged = Date.now(); else if (drag && ev.target.closest('.e1-world') && !ev.target.closest('.e1-obj,.dp-layers button,.avl-hit')) misClick(); drag = null; });
   sc.addEventListener('pointercancel', () => { drag = null; });
   sc.addEventListener('dblclick', (ev) => { if (ev.target.closest('#b1-top,#b1-bar,#e1-closeup')) return; if (zoom > 1.05) zoomReset(); else zoomBy(1.8); });
   sc.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0 ? 1.1 : 0.9); }, { passive: false });
-  sc.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); if (Date.now() - dragged < 300) return; if (window.b1.mini?.avTap?.(b.dataset.obj)) return; /* V4.5 ayrıntı avı: yalnız sahnedeki doğrudan dokunuş */ pickObj(b.dataset.obj); }));
+  sc.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); if (Date.now() - dragged < 300) return; if (window.b1.mini?.avTap?.(b.dataset.obj)) return; /* V4.5 ayrıntı avı: yalnız sahnedeki doğrudan dokunuş */ if (window.b1.avlu?.blocked(b.dataset.obj)) return; /* avlu: ızgaradaki kova */ pickObj(b.dataset.obj); }));
   requestAnimationFrame(panEdges);
   if (sc.classList.contains('dp-scene')) window.b1.depo?.bind();
   else if (sc.classList.contains('dp-tw')) window.b1.depo?.bindTw();
+  window.b1.avlu?.bind();
 }
 // Kaydırma sınırı: dünya sahneden genişse (telefonda dikey) yakınlaştırmadan da yatay kaydırılabilir.
 function setPan(x, y) {
