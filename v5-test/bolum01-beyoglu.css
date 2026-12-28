@@ -500,3 +500,15 @@ body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-
   .b1-room > h2 + .b1-support{display:none}
   .b1-room > h2 + .b1-support + p,.b1-room > h2 + p{font-size:14px;line-height:1.45;color:#b9c8c4;margin:6px 0 12px}
 }
+/* Telefon son sorgu: portre sağ üstte küçük; ilk soru kaydırmadan görünür (sorgu ekranıyla aynı düzen) */
+@media(max-width:800px){
+  .b1-confront{position:relative;display:block}
+  .b1-conf-art{position:absolute;right:6px;top:6px;width:30vw;height:min(26svh,230px);z-index:2;pointer-events:none;display:flex;justify-content:center;align-items:flex-end}
+  .b1-conf-art .e1-sus-slot{min-height:0;height:100%}
+  .b1-conf-art .e1-sus-img{height:100%;width:100%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 8px 14px #000a)}
+  .b1-confront .e1-int-panel{margin-top:0}
+  .b1-confront .e1-int-panel>.tag,.b1-confront .e1-int-panel>h2,.b1-confront .e1-int-panel>p:first-of-type{margin-right:calc(30vw - 8px)}
+  #main .b1-confront .e1-int-panel>p:first-of-type{font-size:14px;line-height:1.45;color:#b9c8c4}
+  .b1-confront .e1-int-panel>.tag{font-size:10px}
+  body:has(#ga-talk) .b1-conf-art{display:none}
+}
