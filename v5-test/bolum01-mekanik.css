@@ -425,3 +425,6 @@ body:has(.ix-bag) .e1-evbar{visibility:hidden}
 /* Sorgu ekranında şerit üstte: alttaki soru ve yaklaşım düğmelerini örtmez */
 body:has(.b1-p-int) #b1-bark,body:has(.e1-interview) #b1-bark{bottom:auto;top:calc(var(--b1-toph,76px) + 8px + env(safe-area-inset-top))}
 @media(max-width:700px){body:has(.e1-interview) #b1-bark{--b1-toph:118px}}
+
+/* Telefonda sahne: nesneler sahnenin alt yarısında; mesaj şeridi üstte (duvar/gök) durur, kurbanı ve delilleri örtmez */
+@media(max-width:700px){body:has(#main.b1-p-b1scene) #b1-bark{bottom:auto;top:calc(122px + env(safe-area-inset-top))}}

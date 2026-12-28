@@ -492,3 +492,11 @@ body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-
 @property --pa{syntax:'<number>';inherits:false;initial-value:0}
 @keyframes b1Ring{from{--pa:0}}
 @media(prefers-reduced-motion:reduce){.b1-ring{animation:none}}
+
+/* Dosya: okunmamış sayısı yerine sakin bir nokta (sayı baskı yaratıyordu); hazır analiz sonucu “!” ile öne çıkar */
+.b1-bar .b1-badge.dot{min-width:10px!important;width:10px!important;height:10px!important;padding:0!important;border-radius:50%;background:#e4b45f!important;box-shadow:0 0 0 2px #0e1d24;font-size:0}
+@media(max-width:700px){
+  /* Üst şeritte zaten yazan “Kanıt desteği” sayfa başlığında tekrar edilmez; asıl düğmeler yukarı çıkar */
+  .b1-room > h2 + .b1-support{display:none}
+  .b1-room > h2 + .b1-support + p,.b1-room > h2 + p{font-size:14px;line-height:1.45;color:#b9c8c4;margin:6px 0 12px}
+}

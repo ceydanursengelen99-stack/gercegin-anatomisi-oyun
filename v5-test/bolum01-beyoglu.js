@@ -652,7 +652,7 @@ function bottomBar() {
   return `<nav id="b1-bar" class="b1-bar" aria-label="Soruşturma">
     <button data-bar="canta" onclick="b1.canta()">Çanta${badge(e.ev.length)}</button>
     <button data-bar="zihin" onclick="b1.zihin.open()">Zihin${window.b1?.zihin?.badge?.() || ''}</button>
-    <button data-bar="dosya" onclick="b1.dosya()">Dosya${badge(n ? (n > 9 ? '9+' : n) : ready ? '!' : '', 'new')}</button>
+    <button data-bar="dosya" onclick="b1.dosya()" aria-label="Dosya${ready ? ', hazır sonuç var' : n ? ', yeni kayıt var' : ''}">Dosya${ready ? badge('!', 'new') : n ? '<i class="b1-badge dot" aria-hidden="true"></i>' : ''}</button>
     <button data-bar="ipucu" onclick="b1.hint()">İpucu</button>${window.b1?.mini?.avBtn?.() || ''}</nav>`;
 }
 // Çekmece (Çanta / Dosya / Mekânlar): sahnenin üstünde, kapatınca kaldığın yere dönersin
