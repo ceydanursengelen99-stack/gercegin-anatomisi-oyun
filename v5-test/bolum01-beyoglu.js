@@ -177,6 +177,22 @@ function teamSeen(lines) {
 }
 function flushSay() { setTimeout(() => { if (busy() || !pendingSay.length) return; const [l, o] = pendingSay.shift(); say(l, o); }, 120); }
 const toast = (t, k) => (window.b1?.mek?.toast ? window.b1.mek.toast(t, k) : GA.toast(t, k)); // tek mesaj şeridi
+// Sonuç ekranı: dava kapanınca gelen seviye/rozet/terfi bildirimleri üst üste yığılıp sonucu örtüyordu.
+// Kapanıştan sonraki kısa süre boyunca bunlar bildirim olarak değil, sonuç kartındaki “kazandıkların” listesine yazılır.
+let gainUntil = 0;
+const coreToast = GA.toast;
+GA.toast = function (t, kind) {
+  const e = s?.b1;
+  if (e && Date.now() < gainUntil && s.activeCase === 'b1') { addGain(t); return; }
+  return coreToast.call(this, t, kind);
+};
+function addGain(t) {
+  const e = E(); e.gains = e.gains || []; if (e.gains.includes(t)) return;
+  e.gains.push(t); try { gaStorage.setItem('ga-save-v5test', JSON.stringify(s)); } catch (er) { /* persist’te uyarılır */ }
+  const ul = document.querySelector('.b1-gains'); if (!ul) return;
+  const li = document.createElement('li'); li.className = 'new'; li.style.setProperty('--i', ul.children.length); li.textContent = t; ul.append(li);
+  setTimeout(() => GA.audio.sfx(/^Seviye|^Terfi/.test(t) ? 'seviye_atlama' : 'bulundu'), 250 + ul.children.length * 260);
+}
 // Bölüm içi deneyim küçük tutulur (×0,3): bölümün asıl ödülü sonda verilen 100 XP’dir; beceri puanları tam işlenir.
 function xp(n, sk, sn) { GA.addXp(Math.max(1, Math.round(n * 0.3)), sk, sn); }
 // Gerçeğe yakınlık: her doğru çıkarım bir kez, her farklı yanlış bir kez sayılır
@@ -537,7 +553,7 @@ function stuckTick() {
     // İnceleme açık: nasıl yapılacağını söyler; 2. kademede etkileşim bölgesi hafifçe belirir
     const txt = stuck.lv === 1 ? `${st.label}. ${mk._t.why(st)}` : stuck.lv === 2 ? 'Hafifçe işaretlediğim yere bak.' : `${st.label}: işaretli yerde dene. ${mk._t.why(st)}`;
     if (stuck.lv >= 2 && !ic.root.querySelector('.ix-aid')) ic.inner.insertAdjacentHTML('beforeend', `<span class="ix-aid" style="${mk._t.box(mk._t.zoneOf(st))}"></span>`);
-    mk.bark(1, txt);
+    mk.bark(1, txt, true); // takılma yardımı sırayı beklemez (oyuncu bir süredir hareketsiz)
   } else {
     const x = mainGoal(); if (!x) return;
     const who = WHO_AT[x.where] ?? 0, here = x.obj && page === 'b1scene' && E().area === x.area;
@@ -549,7 +565,7 @@ function stuckTick() {
       if (here) { hintAt = { target: hostOf(x.area, x.obj), lv: 3 }; refreshHud(); }
       const g = $('#b1-top .b1-go'); if (g) { g.classList.remove('pulse'); void g.offsetWidth; g.classList.add('pulse'); }
     }
-    window.b1.mek?.bark(who, txt);
+    window.b1.mek?.bark(who, txt, true);
   }
   if (stuck.lv < 3) stuckT = setTimeout(stuckTick, stuckMs());
 }
@@ -786,7 +802,7 @@ function pickObj(id, force) {
   document.querySelectorAll('.e1-obj').forEach((b) => b.classList.toggle('sel', b.dataset.obj === id));
   stageToast();
 }
-function meet(p) { if (Array.isArray(p)) { p.forEach(meet); return; } const e = E(); if (!e.met.includes(p)) { e.met.push(p); persist(); toast(`${PEOPLE[p].name} görüşmeler listesine eklendi.`); } }
+function meet(p, quiet) { if (Array.isArray(p)) { p.forEach((x) => meet(x)); return; } const e = E(); if (!e.met.includes(p)) { e.met.push(p); persist(); if (!quiet) toast(`${PEOPLE[p].name} görüşmeler listesine eklendi.`); } }
 function openCloseup(o) {
   const e = E(), box = $('#e1-closeup');
   if (!box) return;
@@ -1136,7 +1152,8 @@ function interviewView(k) {
         ${oq.length ? `<h4 class="e1-qh">İsteğe bağlı</h4><div class="e1-qs opt">${oq.map(qb).join('')}</div>` : ''}`; })()}
     <div class="e1-actions"><button onclick="b1.talkTo(null)">Listeye dön</button></div></div></section>`;
 }
-function talkTo(k, q) { if (k) meet(k); talkWith = k; lastQ = k && q && asked(k, q) ? { k, q } : null; GA.stopVoice(); if (page !== 'suspects') go('suspects'); else render(); }
+// Zaten onunla konuşuyor: “listeye eklendi” bildirimi gereksiz (meet sessiz)
+function talkTo(k, q) { if (k) meet(k, true); talkWith = k; lastQ = k && q && asked(k, q) ? { k, q } : null; GA.stopVoice(); if (page !== 'suspects') go('suspects'); else render(); }
 function readText(q) {
   if (!q.claim) return 'Ses tonu ve duraksamaları tutarlı. Belirgin bir kaçınma sezmedin. (Beden dili kanıt değildir.)';
   if (E().contra.includes(q.id)) return 'İfade çürütüldü; şimdi daha rahat konuşuyor.';
@@ -1713,7 +1730,7 @@ function complete() {
   const e = E();
   if (!e.ending) { e.ending = true; }
   if (!e.rewarded) {
-    e.rewarded = true;
+    e.rewarded = true; gainUntil = Date.now() + 4000;
     const R = EP.rewards;
     s.gold += R.gold; s.credit += R.credit; s.xp = (s.xp || 0) + R.xp;
     if (!s.badges.includes('ilk-dosyam')) s.badges.push('ilk-dosyam');
@@ -1722,8 +1739,8 @@ function complete() {
     GA.caseDone(0, { grade: e.grade, score: e.perf, hints: e.hints, wrong: e.wrong, contra: e.contra.length });
     GA.addClue('saracoglu-tutanak');
     GA.rel(4, 5);
-    toast(`Ödüller: ${R.gold} altın, ${R.credit} kriminal kredi, ${R.xp} XP, “İlk Dosyam” rozeti`, 'stage');
-    toast('Sıradaki dosya (Bölüm 02) haritada; yapım aşamasında.', 'stage');
+    // Ödüller ve sıradaki dosya notu sonuç ekranında zaten yazılı; ayrıca bildirim olarak yığılmaz
+    setTimeout(() => GA.audio.sfx('bulmaca_tamam'), 300);
   }
   persist();
 }
@@ -1735,7 +1752,8 @@ function resultView() {
   return `<section class="e1-room b1-result b1-res2"><div class="tag">SEZON 01 · BÖLÜM 01 TAMAMLANDI</div>
     <div class="b1-reshero"><div class="b1-ring" style="--p:${pf}" role="img" aria-label="Soruşturma başarısı: gerçeğe yakınlık yüzde ${pf}"><b>%${pf}</b><small>Gerçeğe yakınlık</small></div>
       <div><h2>${esc(EP.title)}</h2><p class="b1-slogan">${esc(EP.slogan)}</p><p class="b1-grade"><small>SORUŞTURMA BAŞARISI</small>${esc(e.grade || grade())}</p>
-      <p class="b1-rewst">${e.rewarded ? 'Ödüller hesabına aktarıldı' : 'Ödüller bekliyor'}</p></div></div>
+      <p class="b1-rewst">${e.rewarded ? 'Ödüller hesabına aktarıldı' : 'Ödüller bekliyor'}</p>
+      ${(e.gains || []).length || Date.now() < gainUntil ? `<ul class="b1-gains" aria-label="Bu dosyada kazandıkların" aria-live="polite">${(e.gains || []).map((g, i) => `<li style="--i:${i}">${esc(g)}</li>`).join('')}</ul>` : ''}</div></div>
     <div class="b1-tiles">${tiles.map(([a, b]) => `<div><b>${esc(b)}</b><span>${a}</span></div>`).join('')}</div>
     <div class="b1-rewards">${rew.map(([a, b]) => `<span><b>${esc(a)}</b> ${esc(b)}</span>`).join('')}</div>
     <h3>Gerçekte ne oldu?</h3><ol class="b1-timeline">${D.SUMMARY.olay.map(([a, b]) => `<li><time>${esc(a)}</time><p>${esc(b)}</p></li>`).join('')}</ol>
@@ -1954,7 +1972,7 @@ window.b1 = { panStep, canta, dosya, places, closeDrawer, mainGoal, setHelp: (v)
   labStart, labRead, speed, jobStart, jobRead, replay, raufKey, talkTo, ask, setAppr, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
   _state: () => s?.b1, _plan: () => plan(), _progress: () => progress(), _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), _teamGap: (ms) => { TEAM_GAP = ms; teamLast = 0; }, get _stuck() { return stuck; } };
 // Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).
-window.b1._k = { camTo, PAGES, isPlay: () => isPlay(), victimDone: () => victimDone(), flushSay, busy, E, has, flag, setFlag, persist, gain, lose, say, toast, xp, logEvent, art, esc, $, collectSilent, refreshAny, refreshHud, toArea, meet, AREAS, EV, DLG, D, PEOPLE, cond, stageToast, closeModal, modal, solved, render: () => render() };
+window.b1._k = { camTo, PAGES, isPlay: () => isPlay(), victimDone: () => victimDone(), flushSay, busy, E, has, flag, setFlag, persist, gain, lose, say, toast, xp, logEvent, art, esc, $, collectSilent, refreshAny, refreshHud, toArea, meet, AREAS, EV, DLG, D, PEOPLE, cond, stageToast, closeModal, complete, modal, solved, render: () => render() };
 window.B1_ZIHIN.attach?.(window.b1);
 
 if (s) { ensure(); lastStage = s.b1.started ? currentStage().name : null; render(); }

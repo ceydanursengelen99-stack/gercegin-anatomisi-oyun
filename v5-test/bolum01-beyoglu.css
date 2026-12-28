@@ -291,7 +291,13 @@ body:has(#main.b1-p-int) .ga-talk-figure,body:has(#main.b1-p-b1final) .ga-talk-f
 .b1-p-int .e1-int-panel{max-height:calc(100svh - 150px);overflow:auto;padding-bottom:96px} /* mesaj şeridi son düğmeleri örtmesin */
 body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-int-panel{padding-bottom:230px}
 @media(max-width:800px){
-  .b1-p-int .e1-int-suspect .e1-sus-img{height:30svh}
+  /* Telefon/dar tablet: portre kartın sağ üstünde; ad ve cevap yanında, sorular ilk ekranda görünür */
+  .b1-p-int .e1-interview{position:relative}
+  .b1-p-int .e1-int-suspect{position:absolute;right:6px;top:6px;width:31vw;height:min(27svh,250px);z-index:2;pointer-events:none}
+  .b1-p-int .e1-int-suspect .e1-sus-img{height:100%;width:100%;filter:drop-shadow(0 8px 14px #000a)}
+  .b1-p-int .e1-int-panel{margin-top:0}
+  .b1-p-int .e1-int-panel>.tag,.b1-p-int .e1-int-panel>h2,.b1-p-int .e1-int-panel>.e1-int-say{margin-right:calc(31vw - 8px)}
+  .b1-p-int .e1-int-panel>h2{font-size:clamp(22px,6.4vw,30px)}
   body:has(#ga-talk) .b1-p-int .e1-int-suspect{display:none}
 }
 .e1-sus-img{object-fit:contain;object-position:bottom}
@@ -398,7 +404,7 @@ body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-
 .b1-grade small{display:block;font-family:inherit;font-size:11px;letter-spacing:.18em;color:#9fb5ae}
 .b1-rewst{margin:8px 0 0;font-size:13px;color:#7fd1a0}
 .b1-ring{flex:none;width:150px;height:150px;border-radius:50%;display:grid;place-content:center;text-align:center;
-  background:radial-gradient(closest-side,#0e2028 78%,transparent 79% 100%),conic-gradient(#e4b45f calc(var(--p)*1%),#2a434c 0);box-shadow:0 0 40px #e4b45f33}
+  background:radial-gradient(closest-side,#0e2028 78%,transparent 79% 100%),conic-gradient(#e4b45f calc(var(--pa)*1%),#2a434c 0);box-shadow:0 0 40px #e4b45f33;--pa:var(--p);animation:b1Ring 1.6s cubic-bezier(.2,.8,.3,1) .2s both}
 .b1-ring b{font-family:Georgia,serif;font-size:40px;color:#f3efe5;line-height:1}
 .b1-ring small{font-size:11px;color:#9fb5ae;margin-top:4px}
 .b1-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px}
@@ -474,3 +480,15 @@ body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-
 @keyframes b1Hop{0%{transform:translateY(0)}35%{transform:translateY(-7px) scale(1.01)}100%{transform:translateY(0)}}
 @keyframes b1Think{0%,100%{transform:rotate(0)}50%{transform:rotate(.9deg) translateX(1px) scale(1.004,1.01)}}
 @media(prefers-reduced-motion:reduce){.b1-alive .e1-sus-img{animation:none!important}}
+
+/* Sonuç: kazanımlar bildirim yığını yerine kartın içinde sırayla belirir */
+
+.b1-gains{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.b1-gains li{background:linear-gradient(90deg,#e4b45f26,#e4b45f08);border:1px solid #e4b45f55;border-left:3px solid #e4b45f;border-radius:8px;padding:8px 12px;color:#f6e7c6;font-size:15px;animation:b1Gain .5s cubic-bezier(.2,1.3,.4,1) calc(var(--i,0) * .26s + .2s) both}
+@keyframes b1Gain{from{opacity:0;transform:translateX(-14px) scale(.97)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.b1-gains li{animation:none}}
+
+/* Sonuç halkası sıfırdan dolar (desteklemeyen tarayıcıda doğrudan dolu görünür) */
+@property --pa{syntax:'<number>';inherits:false;initial-value:0}
+@keyframes b1Ring{from{--pa:0}}
+@media(prefers-reduced-motion:reduce){.b1-ring{animation:none}}

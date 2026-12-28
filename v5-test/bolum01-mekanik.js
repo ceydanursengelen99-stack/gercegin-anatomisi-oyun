@@ -106,13 +106,20 @@ function laneNext() {
   if (!el) {
     el = document.createElement('div'); el.id = 'b1-bark'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.append(el);
   }
-  const x = lane.shift(); if (!x) { laneOn = false; return; }
-  laneOn = true;
+  // Ekip satırı bağlamına bağlıdır: yazıldığı sayfadan çıkılmışsa (ör. sahneden sorguya) gösterilmez
+  let x = lane.shift(); while (x && stale(x)) x = lane.shift();
+  if (!x) { laneOn = false; return; }
+  laneOn = true; cur_ = x;
   el.className = x.toast ? 'lt ' + (x.kind || '') : '';
   el.innerHTML = x.toast ? K.esc(x.text) : `<b>${K.esc(x.name || '')}</b> ${K.esc(x.text)}`; el.dataset.k = x.text;
   void el.offsetWidth; el.classList.add('on');
   clearTimeout(barkT); barkT = setTimeout(laneOff, laneMs(x));
 }
+const curPage = () => (typeof page !== 'undefined' ? page : '');
+const stale = (x) => !x.toast && !x.urgent && x.pg && x.pg !== curPage();
+let cur_ = null;
+// Sayfa değişince ekrandaki bağlamı geçmiş ekip satırı hemen kalkar
+setInterval(() => { if (laneOn && cur_ && stale(cur_)) laneOff(); }, 400);
 function laneOff() { const el = document.getElementById('b1-bark'); if (el) el.classList.remove('on'); laneOn = false; clearTimeout(barkT); barkT = setTimeout(laneNext, 220); }
 function lanePush(x) {
   if (lane.some((y) => y.text === x.text) || document.getElementById('b1-bark')?.dataset.k === x.text && laneOn) return;
@@ -124,7 +131,7 @@ function lanePush(x) {
 mek.bark = function (who, text, now) {
   const sp = GA.speakerInfo ? GA.speakerInfo(who) : { name: '' };
   if (now) { lane = lane.filter((y) => y.text !== text); lane.unshift({ name: sp.name, text, urgent: true }); clearTimeout(barkT); document.getElementById('b1-bark')?.classList.remove('on'); laneNext(); return; }
-  lanePush({ name: sp.name, text });
+  lanePush({ name: sp.name, text, pg: curPage() });
 };
 mek.toast = function (text, kind) { GA.audio?.sfx?.(kind === 'stage' ? 'gorev_tamam' : 'bildirim'); lanePush({ toast: true, text, kind, urgent: kind === 'warn' || kind === 'stage' }); };
 mek.laneBusy = () => laneOn || lane.length > 0;
