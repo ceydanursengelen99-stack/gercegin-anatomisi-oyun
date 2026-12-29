@@ -44,3 +44,9 @@
   .b1-adli .at-list{display:none}
 }
 @media (prefers-reduced-motion:reduce){.b1-adli .at-row.bad{animation:none}}
+/* V5 görsel revizyon: otopsi odası açık; rapor panoya kıskaçla tutturulmuş kâğıt; Defne sağda */
+.b1-adli.e1-room{background:linear-gradient(180deg,#07161dcc,#07161d55 55%,transparent);border:0;box-shadow:none}
+.b1-adli .at-doc{margin-top:16px;border:10px solid #3b2f22;border-top-width:14px;border-radius:8px;background:#f3ecdc}
+.b1-adli .at-doc::before{content:"";position:absolute;top:-24px;left:50%;width:120px;height:26px;margin-left:-60px;border-radius:6px 6px 3px 3px;background:linear-gradient(#c7cbcf,#7c8288);box-shadow:0 3px 6px #0008}
+.b1-adli .at-side{background:#0a1a22cc;border:1px solid #9fb9bd44;border-radius:12px;padding:12px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@media(min-width:1000px){.b1-adli.e1-room{margin-right:min(24vw,320px)}}

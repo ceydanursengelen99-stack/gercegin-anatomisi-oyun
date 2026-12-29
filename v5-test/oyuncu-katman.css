@@ -1,6 +1,8 @@
 /* Oyuncu katmanı: dedektifin kendi elleri (ön plan) ve görüşmelerde omuz üstü görünüm. Tıklamaları engellemez. */
 #oy-katman{position:fixed;inset:0;z-index:2400;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
 #oy-katman.on{opacity:1}
+/* laboratuvar ve bilişim masası: eller alttaki menü çubuğunun (z 40) arkasında kalır, düğmeleri örtmez */
+#oy-katman[data-yer="lab"],#oy-katman[data-yer="bilisim"]{z-index:35}
 .oy-el{position:absolute;left:0;top:0;will-change:transform;transition:transform .14s cubic-bezier(.2,.7,.3,1)}
 .oy-el[hidden]{display:none}
 #oy-katman.dinlen .oy-el{transition:transform .5s ease-in-out}
@@ -18,9 +20,11 @@
 html.ga-rm .oy-el,html.ga-rm .oy-el img{animation:none!important;transition:none!important}
 /* İnceleme penceresi (#b1-ix z-index 60) ve kipler (#e1-modal) üstünde, konuşma bandının (#ga-talk 2500) altında */
 /* Omuz üstü: konuşulan kişinin önünde, sağ alt ön planda oyuncunun arkadan görünüşü (yüz görünmez) */
-.oy-omuz{position:absolute;right:-6%;bottom:-2%;width:52%;max-width:340px;height:auto;pointer-events:none;z-index:3;
-  filter:brightness(.62) contrast(1.05) blur(.6px) drop-shadow(-8px 0 14px #000c);transform-origin:100% 100%;animation:oy-omuz 6s ease-in-out infinite}
-.ga-talk-figure .oy-omuz{right:0;bottom:0;width:50%}
+.oy-omuz{position:absolute;right:-6%;bottom:-2%;width:40%;max-width:270px;height:auto;pointer-events:none;z-index:3;
+  filter:brightness(.82) contrast(1.04) blur(.4px) drop-shadow(-8px 0 14px #000c);transform-origin:100% 100%;animation:oy-omuz 6s ease-in-out infinite}
+.ga-talk-figure .oy-omuz{right:0;bottom:0;width:42%}
 .ga-talk-figure:not(:has(.ga-talk-art)) .oy-omuz{display:none}
 @keyframes oy-omuz{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.oy-omuz{animation:none}}
+/* Elde tutulan eşya: parmak ucunda, elin önünde (eldivenin parmakları arasında kalır) */
+.oy-el .oy-tutan{position:absolute;left:calc(var(--ux) - var(--uh) * .2);top:calc(var(--uy) - var(--uh) * .28);width:calc(var(--uh) * .4);height:calc(var(--uh) * .4);object-fit:contain;transform:rotate(-28deg);filter:drop-shadow(0 6px 8px #000a);pointer-events:none}

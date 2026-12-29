@@ -338,7 +338,7 @@ const DLG = {
     [0, 'Sami bunu göğsüne bastırarak taşıyormuş; parçaları bakkalın arka avlusunda çıktı. Atlas, Murat’ın hesap dökümünü iste.', 'ciddi'],
   ],
   p2: [
-    [1, 'C örneği: Murat Keskin’in iş önlüğü. Renk, dokuma, dikiş ve toz birebir.', 'ciddi'],
+    [1, 'B örneği: Murat Keskin’in iş önlüğü. Renk, dokuma, dikiş ve toz birebir.', 'ciddi'],
     [3, 'Önlük her gün o dükkânda. Bu eşleşme önemli ama tek başına yetmez; neden Sami’nin düğmesinde olduğunu açıklamalıyız.', 'dusunme'],
   ],
   p3: [
@@ -817,7 +817,7 @@ const KISA_DLG = {
   atlas_ilk: [[2, 'Hoş geldin! Gizli sisteme sızmayız; izinli kayıtlara bakarız. Getirdiğini masaya bırak.', 'gulumseme']],
   idil_ilk: [[3, 'Bir ifade delille çelişiyorsa “delil göster”. Tavır kanıt değildir.', 'dusunme']],
   p1: [[2, 'Emanet senedi! “Sami Aydın’dan elden 42.500 TL emaneten teslim aldım. 21.01.2026 · Murat Keskin.”', 'sasirma'], [0, 'Atlas, Murat’ın hesap dökümünü iste.', 'ciddi']],
-  p2: [[1, 'C örneği, Murat Keskin’in önlüğü: renk, dokuma, dikiş, toz birebir.', 'ciddi'], [3, 'Önemli ama tek başına yetmez.', 'dusunme']],
+  p2: [[1, 'B örneği, Murat Keskin’in önlüğü: renk, dokuma, dikiş, toz birebir.', 'ciddi'], [3, 'Önemli ama tek başına yetmez.', 'dusunme']],
   p3: [[2, 'Senet 42.500; iade 12.500; kalan 30.000. “Kapandı” sözü yalan.', 'ciddi'], [0, 'Sami bu sabah kalan 30.000’i istedi. Murat’ta para yoktu. İşte neden.', 'ciddi']],
   p4: [[3, 'İki çelişki de delilli: Murat bu sabah Sami’yle arka avluda karşılaştı.', 'ciddi']],
   p5: [[2, 'Çizelge oturdu: 07:50 Sami avluda, 08:05 Murat önlüksüz, 08:15 Nermin cesedi buluyor.', 'ciddi'], [0, 'Panoya geç; teorini kur.', 'notr']],

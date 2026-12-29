@@ -744,8 +744,10 @@ function pieces(st) {
 // Kullan: çantadaki bir eşyayı hedefe sürükle (ya da eşyaya, sonra hedefe dokun). Yanlış eşya reddedilir, çantadan düşmez.
 H.use = function (st) {
   const bag = document.createElement('div'); bag.className = 'ix-bag';
-  bag.innerHTML = E().ev.map((k) => `<button data-k="${k}" aria-label="${K.esc(K.EV[k].name)}"><img src="${src('delil_' + k)}" alt="" draggable="false"></button>`).join('');
+  // V5 görsel revizyon: envanter yuvaları (adıyla) ve seçili eşyayı gerçekten deneyen "Kullan" düğmesi
+  bag.innerHTML = `<small class="ix-bag-t">Envanter</small>${E().ev.map((k) => `<button data-k="${k}" aria-label="${K.esc(K.EV[k].name)}"><img src="${src('delil_' + k)}" alt="" draggable="false"><i>${K.esc(K.EV[k].name)}</i></button>`).join('')}<button class="ix-use" disabled>Bir eşya seç</button>`;
   cur.root.querySelector('.ix-bottom').after(bag);
+  const useB = bag.querySelector('.ix-use');
   cur.off.push(() => bag.remove());
   let pick = null;
   const tryK = (k) => {
@@ -755,9 +757,10 @@ H.use = function (st) {
     prompt(`${K.EV[k].name}: ${st.wrong}`);
     cur.stage.classList.remove('nope'); void cur.stage.offsetWidth; cur.stage.classList.add('nope');
     bag.querySelector(`[data-k="${k}"]`)?.classList.add('no');
-    pick = null; bag.querySelectorAll('.on').forEach((b) => b.classList.remove('on'));
+    pick = null; bag.querySelectorAll('.on').forEach((b) => b.classList.remove('on')); useB.disabled = true; useB.textContent = 'Bir eşya seç';
   };
-  bag.querySelectorAll('button').forEach((b) => {
+  on(useB, 'click', () => { if (pick) tryK(pick); });
+  bag.querySelectorAll('button[data-k]').forEach((b) => {
     let g = null, sx = 0, sy = 0;
     on(b, 'pointerdown', (ev) => { ev.preventDefault(); b.setPointerCapture?.(ev.pointerId); sx = ev.clientX; sy = ev.clientY; g = null; });
     on(b, 'pointermove', (ev) => {
@@ -772,7 +775,7 @@ H.use = function (st) {
         if (ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom) tryK(b.dataset.k);
         return;
       }
-      pick = b.dataset.k; bag.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      pick = b.dataset.k; bag.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); b.classList.add('on'); useB.disabled = false; useB.textContent = `Kullan · ${K.EV[pick].name}`;
       prompt(`${K.EV[pick].name} elinde. ${GA.dv('Hedefe dokun.', 'Hedefe tıkla.')}`);
     });
   });
@@ -815,6 +818,14 @@ H.code = function (st) {
     if (st.peek && c === st.peek.near) mek.bark(1, st.peek.nearTxt);
     else if (cur.codeWrong >= 2) mek.bark(1, st.peek ? st.peek.help : 'Bu kilidi Sami kurdu. Ona ait bir tarihe bak.');
   });
+  // V5 görsel revizyon: eylemler sandığın altında tek sıra (Fotoğrafın arkasına bak · Kilidi dene · İpucu); İpucu oyunun kendi kademeli ipucunu açar
+  const row = document.createElement('div'); row.className = 'ix-actrow';
+  const pk = pan.querySelector('.ix-peek'), pl = pan.querySelector('.ix-pull');
+  if (pk) row.append(pk);
+  pl.textContent = 'Kilidi dene'; pl.classList.add('ana'); row.append(pl);
+  row.insertAdjacentHTML('beforeend', '<button class="ix-hint">İpucu</button>');
+  on(row.querySelector('.ix-hint'), 'click', (ev) => { ev.stopPropagation(); window.b1?.hint?.(); });
+  cur.root.querySelector('.ix-bottom').after(row); cur.off.push(() => row.remove());
   cur.kb = null;
 };
 

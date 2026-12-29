@@ -457,3 +457,64 @@ body:has(.b1-p-int) #b1-bark,body:has(.e1-interview) #b1-bark{bottom:auto;top:ca
 .ix-door .ix-hasp{display:none}
 .ix-padlock{width:8.5%;aspect-ratio:243/360;top:44%;border-radius:0;background:url(bolum01/depo_kilit.webp) center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 6px 8px #000c)}
 .ix-padlock::before,.ix-padlock u{display:none}
+
+/* Analitik Zihin · Bağlantılar (V5 görsel revizyon): ifadeler | seçili ifade ve kanıt yuvası | kanıtlar */
+.b1-mind-card{background:radial-gradient(ellipse at 12% 0%,rgba(232,196,124,.16),transparent 45%),radial-gradient(ellipse at 90% 100%,rgba(60,90,80,.25),transparent 50%),linear-gradient(180deg,#14201f,#0d1514)}
+.b1-mind-card header{justify-content:center;position:relative}
+.b1-mind-card header>div{text-align:center}
+.b1-mind-card header small{display:none}
+.b1-mind-card header b{font-size:clamp(24px,3vw,36px);color:#f1e7cf;letter-spacing:.02em}
+.b1-mind-card header b::before,.b1-mind-card header b::after{content:"";display:inline-block;width:60px;height:1px;background:#c9a46a88;vertical-align:middle;margin:0 14px}
+.b1-mind-card header .e1-x{position:absolute;right:14px;top:12px}
+.b1-mind-card nav{justify-content:center}
+.b1-mind-card nav button{font-family:Georgia,serif;font-size:15px;padding:8px 20px}
+.b1-mind-help{text-align:center;font-style:italic;font-family:Georgia,serif}
+.b1-mind-3{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr) minmax(0,1.25fr);align-items:start}
+.b1-mind-left{display:grid;gap:12px}
+.b1-mind-3 section{background:rgba(10,16,15,.55)}
+.b1-mc.has-pic{display:grid;grid-template-columns:56px 1fr;column-gap:10px;align-items:start}
+.b1-mc.has-pic>small,.b1-mc.has-pic>span,.b1-mc.has-pic>.b1-mc-act{grid-column:2}
+.b1-mc-pic{grid-row:1/span 3;width:56px;height:62px;border-radius:3px;background:#22302e center/cover;border:3px solid #efe6d2;box-shadow:0 3px 8px #000a;transform:rotate(-2deg)}
+.b1-mc-pic.kisi{background-size:180%;background-position:50% 4%}
+.ifadeler .b1-mc.k-iddia,.ifadeler .b1-mc.k-celiski{background:#1c2422}
+.kanitlar{display:flex;flex-direction:column}
+.kanitlar>.b1-mc{margin-bottom:8px}
+@media(min-width:1000px){.kanitlar{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start}.kanitlar>h4,.kanitlar>.b1-mind-flt,.kanitlar>.b1-mind-empty{grid-column:1/-1}.kanitlar>.b1-mc{margin:0}
+  .kanitlar .b1-mc.has-pic{grid-template-columns:1fr;row-gap:6px}.kanitlar .b1-mc.has-pic>*{grid-column:1}.kanitlar .b1-mc-pic{grid-row:auto;width:100%;height:74px;transform:none;border-width:2px}}
+.b1-mind-flt{display:flex;gap:6px;margin:-2px 0 10px}
+.b1-mind-flt button{padding:4px 12px;border-radius:999px;border:1px solid rgba(201,164,106,.35);background:transparent;color:#d9d2c2;font-size:12px}
+.b1-mind-flt button.on{background:#c9a46a;color:#1b1711;border-color:#c9a46a}
+.b1-mind-focus{display:flex;flex-direction:column;align-items:center;gap:0;background:none!important;border:0!important;padding-top:28px!important}
+.b1-mind-sel{position:relative;display:flex;gap:12px;align-items:flex-start;width:100%;padding:16px 14px;background:linear-gradient(180deg,#f1e6cc,#ddcca7);color:#2a2116;border-radius:3px;box-shadow:0 12px 26px #000b;transform:rotate(-.6deg)}
+.b1-mind-sel::before{content:"";position:absolute;top:-12px;left:22px;width:14px;height:34px;border:3px solid #9aa0a6;border-radius:8px;border-bottom-color:transparent}
+.b1-mind-sel .b1-mc-pic{width:78px;height:92px;border-color:#fff;flex:none}
+.b1-mind-sel small{display:block;font:600 15px Georgia,serif;color:#2a2116}
+.b1-mind-sel b{display:block;font:600 13px system-ui;color:#5b4a32}
+.b1-mind-sel q{display:block;font:italic 600 clamp(16px,1.6vw,21px)/1.3 Georgia,serif;margin-top:6px}
+.b1-mind-sel.bos{justify-content:center;background:linear-gradient(180deg,#e7dcc3,#d2c19d);opacity:.8}
+.b1-mind-sel.bos q{font-size:16px;text-align:center}
+.b1-mind-link{width:2px;height:70px;border-left:2px dashed #c9d6d3aa;position:relative;margin-top:-1px}
+.b1-mind-link::before{content:"";position:absolute;top:-8px;left:-9px;width:12px;height:12px;border-radius:50%;border:2px solid #dfe9e7;background:#3e7f86}
+.b1-mind-link::after{content:"";position:absolute;bottom:-2px;left:-7px;border:6px solid transparent;border-top-color:#c9d6d3}
+.b1-mind-slot{width:80%;padding:22px 12px;border:2px dashed #c9d6d388;border-radius:10px;text-align:center;color:#c9d6d3}
+.b1-mind-slot b{display:block;font:italic 18px Georgia,serif}
+.b1-mind-slot small{color:#9fb5ae}
+.b1-mind-slot.acik{border-color:#e8c47c;color:#f3e6c4;box-shadow:0 0 0 4px #e8c47c22;animation:b1slot 1.6s ease-in-out infinite}
+@keyframes b1slot{50%{box-shadow:0 0 0 8px #e8c47c11}}
+@media(max-width:999px){.b1-mind-3{grid-template-columns:1fr}.b1-mind-focus{order:-1;padding-top:14px!important}.b1-mind-link{height:24px}.b1-mind-slot{padding:10px}}
+@media (prefers-reduced-motion:reduce){.b1-mind-slot.acik{animation:none}}
+
+/* Envanter yuvaları + Kullan düğmesi (V5 görsel revizyon) */
+.ix-bag{align-items:flex-end;padding:10px 12px 10px;border-radius:14px;background:linear-gradient(180deg,#1c2124e6,#101416f2);border:1px solid #9fb9bd33;box-shadow:0 10px 30px #0009;position:relative;padding-top:24px}
+.ix-bag-t{position:absolute;top:6px;left:14px;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:#9fb5ae}
+.ix-bag button[data-k]{width:72px;height:84px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:10px;background:radial-gradient(circle at 50% 35%,#2a3236,#15191b);border:1px solid #6d7a7d66;box-shadow:inset 0 2px 6px #000a}
+.ix-bag button[data-k] img{height:52px;flex:none}
+.ix-bag button[data-k] i{font-style:normal;font-size:10px;line-height:1.15;color:#c9d2cf;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ix-bag .ix-use{align-self:center;margin-left:8px;padding:10px 18px;border-radius:999px;background:#c9a46a;color:#1b1711;border:0;font-weight:600;cursor:pointer;width:auto;height:auto}
+.ix-bag .ix-use:disabled{background:#3a3f40;color:#9aa5a3;cursor:default;opacity:1}
+@media(max-width:700px){.ix-bag button[data-k]{width:58px;height:72px}.ix-bag button[data-k] img{height:42px}.ix-bag .ix-use{flex-basis:100%;margin:6px 0 0}}
+/* Sandık kilidi eylem sırası (V5 görsel revizyon) */
+.ix-actrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:min(92vw,640px);margin-top:4px}
+.ix-actrow button{margin:0;min-height:44px;padding:10px 20px;border-radius:999px;border:1px solid rgba(232,196,124,.5);background:rgba(20,16,10,.85);color:#f3e3c0;font:600 15px system-ui;cursor:pointer}
+.ix-actrow .ix-pull.ana{background:#c9a46a;color:#1b1711;border-color:#c9a46a}
+.ix-actrow button:hover{border-color:#e8c47c}

@@ -207,6 +207,12 @@ Z.attach = function (b1) {
   };
   zi.open = (o = {}) => { if (o.tab) tab = o.tab; sel = o.sel || null; msg = ''; hand = false; K.closeModal?.(); draw(); };
   zi.close = () => { document.getElementById('b1-zihin')?.remove(); K.refreshAny(); K.flushSay?.(); };
+  // V5 görsel revizyon: kartlarda kişinin kendi portresi ve delilin kendi görseli (yeni görsel yok)
+  const PIC = { L1: 'delil_kumas', L2: 'delil_sise', AT: 'kurban_guncel', F1: 'delil_defter', D1: 'ix_kam1_0741', p1: 'delil_belge', p2: 'bulmaca_kumas_b', p3: 'delil_defter', mektup: 'delil_mektup',
+    fis0724: 'delil_cuzdan', kimlik2005: 'delil_kimlik', fotoArka: 'delil_foto', ikiYazi: 'delil_foto', siseEtiket: 'delil_sise', siseIz: 'delil_sise', kumasDugme: 'delil_kumas', etiketHH: 'delil_anahtar',
+    takvim18: 'delil_takvim', defterListe: 'delil_defter', makbuzYazi: 'delil_arsiv', yaziEslesme: 'delil_arsiv', cam0741: 'ix_kam1_0741', cam0840: 'ix_kam1_0840', pos0758: 'ix_kam2_0758', fotoDamga: 'delil_foto', odemeAkis: 'delil_defter', merdivenKan: 'sahne_sokak', izler: 'sahne_avlu', esikUV: 'sahne_avlu', avluTur: 'sahne_avlu', rafBosluk: 'sahne_depo', onTest: 'delil_sise' };
+  const picOf = (x) => { if (x.kind === 'iddia' || x.kind === 'celiski') return K.art(D.PEOPLE[x.who]?.img); const k = x.id.slice(2); return PIC[k] ? K.art(PIC[k]) : ''; };
+  let flt = 'tum';
   const cardHtml = (x) => {
     const on = sel === x.id, cls = `b1-mc k-${x.kind}${x.state ? ' s-' + x.state : ''}${on ? ' on' : ''}`;
     const claim = x.kind === 'iddia' || x.kind === 'celiski';
@@ -214,17 +220,24 @@ Z.attach = function (b1) {
     const body = claim ? `“${esc(x.text)}”` : `<b>${esc(x.name || '')}</b> ${esc(x.text)}${x.q ? `<i class="b1-mc-q">${esc(x.q)}</i>${whereHtml(x.by)}` : ''}`;
     const tag = x.kind === 'celiski' ? '<em>çelişki</em>' : x.kind === 'iddia' && E().mind.flag?.[x.id.slice(2)] ? '<em class="flag">sınanmaya değer</em>' : x.kind === 'varsayim' ? `<em>${x.state === 'curuk' ? 'çürütüldü' : 'doğrulanmadı'}</em>` : '';
     const extra = x.id === 'o:ikiYazi' && E().obs.includes('makbuzYazi') && !E().mind.hand ? '<span class="b1-mc-act" data-hand="1">El yazılarını karşılaştır</span>' : '';
-    return `<button class="${cls}" data-id="${x.id}"><small>${head}${tag}</small><span>${body}</span>${extra}</button>`;
+    const pic = picOf(x), person = x.kind === 'iddia' || x.kind === 'celiski';
+    return `<button class="${cls}${pic ? ' has-pic' : ''}" data-id="${x.id}">${pic ? `<i class="b1-mc-pic${person ? ' kisi' : ''}" style="background-image:url('${pic}')" aria-hidden="true"></i>` : ''}<small>${head}${tag}</small><span>${body}</span>${extra}</button>`;
   };
   function kartlar(c) {
     const cs = Z.cards(c), g = (k) => cs.filter((x) => x.kind === k);
     const sx = cs.find((x) => x.id === sel);
     const help = sx ? (sx.kind === 'iddia' ? `Seçili: ${who(sx.who)} · “${sx.text}” Bununla çelişen bir bilgi kartı seç. Vazgeçmek için karta yeniden dokun.` : `Seçili varsayım: ${sx.name}. Neye dayanıyor, neyle sınanır? Bir bilgi kartı seç.`)
       : 'Bir ifadeye ya da varsayıma dokun, sonra onunla çelişen bilgiyi seç. Kart durumunu sen değiştirirsin.';
-    const col = (t, arr, empty) => `<section><h4>${t}</h4>${arr.length ? arr.map(cardHtml).join('') : `<p class="b1-mind-empty">${empty}</p>`}</section>`;
+    const col = (t, arr, empty, cls = '', top = '') => `<section class="${cls}"><h4>${t}</h4>${top}${arr.length ? arr.map(cardHtml).join('') : `<p class="b1-mind-empty">${empty}</p>`}</section>`;
+    const bil = [...g('analiz'), ...g('gercek'), ...g('acik')].filter((x) => flt === 'tum' || (flt === 'analiz' ? x.kind === 'analiz' : x.kind !== 'analiz'));
+    const chips = `<div class="b1-mind-flt" role="group" aria-label="Kanıt süzgeci">${[['tum', 'Tümü'], ['analiz', 'Analiz'], ['gozlem', 'Gözlem']].map(([k, n]) => `<button class="${flt === k ? 'on' : ''}" data-flt="${k}" aria-pressed="${flt === k}">${n}</button>`).join('')}</div>`;
+    const spic = sx && picOf(sx);
+    const focus = `<section class="b1-mind-focus" aria-live="polite">${sx ? `<div class="b1-mind-sel${sx.kind === 'varsayim' ? ' vars' : ''}">${spic ? `<i class="b1-mc-pic kisi" style="background-image:url('${spic}')"></i>` : ''}<div><small>${sx.kind === 'varsayim' ? 'Varsayım · ' + esc(sx.who) : esc(who(sx.who))}</small><b>${sx.kind === 'varsayim' ? esc(sx.name) : ''}</b><q>${esc(sx.text)}</q></div></div>`
+      : '<div class="b1-mind-sel bos"><q>Soldan bir ifade ya da varsayım seç.</q></div>'}
+      <div class="b1-mind-link" aria-hidden="true"></div><div class="b1-mind-slot${sx ? ' acik' : ''}"><b>Karşılaştırılacak kanıt</b><small>${sx ? 'Sağdan onunla çelişen kanıtı seç.' : 'Önce bir ifade seç.'}</small></div></section>`;
     return `<p class="b1-mind-help">${esc(help)}</p>${msg ? `<p class="b1-mind-msg">${esc(msg)}</p>` : ''}
-      <div class="b1-mind-cols${sx ? ' has-sel' : ''}">${col('İddialar', [...g('iddia'), ...g('celiski')], 'Görüşmelerde iddia edilenler burada toplanır.')}${col('Varsayımlar', g('varsayim'), '')}
-      ${col('Bilgiler', [...g('analiz'), ...g('gercek'), ...g('acik')], 'İncelemede bulduğun her şey burada.')}</div>
+      <div class="b1-mind-cols b1-mind-3${sx ? ' has-sel' : ''}"><div class="b1-mind-left">${col('İfadeler', [...g('iddia'), ...g('celiski')], 'Görüşmelerde iddia edilenler burada toplanır.', 'ifadeler')}${col('Varsayımlar', g('varsayim'), '', 'varsayimlar')}</div>
+      ${focus}${col('Kanıtlar', bil, flt === 'tum' ? 'İncelemede bulduğun her şey burada.' : 'Bu süzgeçte kart yok.', 'kanitlar', chips)}</div>
       <p class="b1-mind-legend"><span class="k-gercek">Gerçek</span><span class="k-analiz">Analiz</span><span class="k-acik">Açık soru</span><span class="k-iddia">İddia</span><span class="k-celiski">Çelişki</span><span class="k-varsayim">Varsayım</span></p>`;
   }
   function teoriler(c) {
@@ -263,8 +276,8 @@ Z.attach = function (b1) {
     let el = document.getElementById('b1-zihin');
     if (!el) { el = document.createElement('div'); el.id = 'b1-zihin'; el.className = 'b1-zihin'; document.body.append(el); }
     const cf = Z.conflicts(c).length;
-    el.innerHTML = `<div class="b1-mind-card" role="dialog" aria-label="Analitik Zihin"><header><div><small>ANALİTİK ZİHİN</small><b>Düşündüklerin ve bildiklerin</b></div><button class="e1-x" data-x="1" aria-label="Kapat">×</button></header>
-      <nav>${[['kartlar', 'Kartlar'], ['kisiler', 'Kişiler'], ['teoriler', 'Teoriler' + (cf ? ' ●' : '')], ['zaman', 'Zaman']].map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</nav>
+    el.innerHTML = `<div class="b1-mind-card" role="dialog" aria-label="Analitik Zihin"><header><div><small>ANALİTİK ZİHİN</small><b>Analitik Zihin</b></div><button class="e1-x" data-x="1" aria-label="Kapat">×</button></header>
+      <nav>${[['kartlar', 'Bağlantılar'], ['kisiler', 'Kişiler'], ['teoriler', 'Teoriler' + (cf ? ' ●' : '')], ['zaman', 'Zaman']].map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</nav>
       <div class="b1-mind-body">${hand ? handPanel(c) : tab === 'kartlar' ? kartlar(c) : tab === 'kisiler' ? kisiler(c) : tab === 'teoriler' ? teoriler(c) : zaman(c)}</div></div>`;
     el.onclick = onClick;
   }
@@ -272,6 +285,7 @@ Z.attach = function (b1) {
     const t = ev.target.closest('button,[data-hand]'); if (!t) { if (ev.target.id === 'b1-zihin') zi.close(); return; }
     const c = E();
     if (t.dataset.x) return zi.close();
+    if (t.dataset.flt) { flt = t.dataset.flt; return draw(); }
     if (t.dataset.tab) { tab = t.dataset.tab; sel = null; msg = ''; hand = false; return draw(); }
     if (t.dataset.handx) { hand = false; return draw(); }
     if (ev.target.closest('[data-hand]')) { hand = true; return draw(); }

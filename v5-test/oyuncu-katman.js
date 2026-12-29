@@ -12,13 +12,13 @@
   // Görünüm profilleri: v26 görünüm listesindeki sırayla (playerArts / looks). Ten ve kıyafet renkleri
   // görünüm portrelerinden alındı; cinsiyet v26'daki kuralla aynı (0–2 ve 6–13 kadın).
   const P = [
-    ['k', '#d6a487', '#d9ccb4', 'Fildişi gömlek'], ['k', '#c79673', '#5b5a38', 'Adaçayı ceket'], ['k', '#e2b398', '#1f2a40', 'Lacivert blazer'],
-    ['e', '#c48f6c', '#1e2532', 'Lacivert iş gömleği'], ['e', '#bf8a66', '#6a5e3e', 'Haki ceket'], ['e', '#d6a588', '#38383b', 'Antrasit palto'],
-    ['k', '#e8c0a4', '#22304a', 'Lacivert blazer'], ['k', '#6b4330', '#4e4a33', 'Haki saha ceketi'], ['k', '#e6b89a', '#d7cdb8', 'Fildişi gömlek'],
+    ['k', '#d6a487', '#cfc2a9', 'Fildişi gömlek'], ['k', '#c79673', '#5b5a38', 'Adaçayı ceket'], ['k', '#e2b398', '#23272f', 'Lacivert blazer'],
+    ['e', '#c48f6c', '#21252d', 'Lacivert iş gömleği'], ['e', '#bf8a66', '#6a5e3e', 'Haki ceket'], ['e', '#d6a588', '#38383b', 'Antrasit palto'],
+    ['k', '#e8c0a4', '#1d2538', 'Lacivert blazer'], ['k', '#6b4330', '#4e4a33', 'Haki saha ceketi'], ['k', '#e6b89a', '#cdc2ab', 'Fildişi gömlek'],
     ['k', '#c9966f', '#1c1b1b', 'Siyah deri ceket'], ['k', '#e2b49a', '#3a3840', 'Antrasit blazer'], ['k', '#9a6646', '#8a7656', 'Bej kanvas ceket'],
     ['k', '#c08e6c', '#1f1d1d', 'Siyah gömlek'], ['k', '#7a4c34', '#dcd2c0', 'Fildişi gömlek ve yelek'], ['e', '#d2a183', '#3e2a20', 'Kahverengi deri ceket'],
     ['e', '#5e3b2a', '#1a1a1c', 'Siyah gömlek'], ['e', '#e0ad92', '#4a3426', 'Kahverengi deri trençkot'], ['e', '#b98563', '#1b1a1a', 'Siyah deri ceket'],
-    ['e', '#dcae94', '#202022', 'Siyah ceket'], ['e', '#5a3828', '#222a3a', 'Lacivert takım'], ['e', '#c08c6a', '#2e2e32', 'Koyu gri gömlek'],
+    ['e', '#dcae94', '#202022', 'Siyah ceket'], ['e', '#5a3828', '#262b36', 'Lacivert takım'], ['e', '#c08c6a', '#2e2e32', 'Koyu gri gömlek'],
     ['e', '#c79a76', '#18181a', 'Siyah ceket ve kapüşonlu'],
   ];
   // Poz uç noktaları: [genişlik, yükseklik, uç x, uç y] (parmak ucu / fener ağzı / büyüteç merkezi / fare)
@@ -48,15 +48,20 @@
       x.clearRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0);
       const D = x.getImageData(0, 0, c.width, c.height), d = D.data;
       // ten için kaynak parlaklık ortalaması (renk oranı korunarak hedef tene taşınır)
-      let ls = 0, ln = 0;
-      for (let i = 0; i < d.length; i += 4) if (M[i + 1] > 128) { ls += (d[i] + d[i + 1] + d[i + 2]) / 3; ln++; }
-      const lsk = ln ? ls / ln : 150, K = rgb(p.kiyafet), T = rgb(p.ten);
+      let ls = 0, ln = 0, lk = 0, kn = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (M[i + 1] > 128) { ls += (d[i] + d[i + 1] + d[i + 2]) / 3; ln++; }
+        if (M[i] > 128) { lk += d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11; kn++; }
+      }
+      // kumaşın ortalama tonu tam olarak kıyafet rengine oturur; gölge ve kıvrımlar bu ortalamaya oranla korunur
+      const lsk = ln ? ls / ln : 150, lmk = kn ? lk / kn / 255 : 0.5, K = rgb(p.kiyafet), T = rgb(p.ten);
+      // açık kumaşta (fildişi) parlak kıvrımlar beyaza kaçmasın
+      const rmax = K[0] * 0.3 + K[1] * 0.59 + K[2] * 0.11 > 150 ? 1.1 : 1.3;
       for (let i = 0; i < d.length; i += 4) {
         const a = M[i] / 255, b = M[i + 1] / 255; if (!a && !b) continue;
         const L = (d[i] * 0.3 + d[i + 1] * 0.59 + d[i + 2] * 0.11) / 255, av = (d[i] + d[i + 1] + d[i + 2]) / 3;
         for (let j = 0; j < 3; j++) {
-          // kumaş: gri gölgeleme hedef rengin üstüne (koyu kumaş da kıvrımlarını korur)
-          const cl = Math.min(255, K[j] * (0.35 + 1.5 * L) + 40 * Math.max(0, L - 0.6));
+                    const r = Math.max(0.3, Math.min(rmax, L / lmk)), cl = Math.min(255, K[j] * r);
           const sk = Math.min(255, T[j] * av / lsk);
           d[i + j] = d[i + j] * (1 - a - b) + cl * a + sk * b;
         }
@@ -69,6 +74,8 @@
 
   // --- El katmanı: ekran dışındaki omuzdan uzanan kol, ucu imlecin/dokunuşun olduğu yerde -------------
   let layer = null, hand = null, left = null, cur = null, ptr = null, touchT = 0, raf = 0, mouse = false;
+  // Işık ya da mercek tutan el imleci izler (oyunun ışığı/merceği de imleçte); diğer eller yalnız tıklarken uzanır
+  const IZLE = { fener: 1, buyutec: 1, uv: 1 };
   const RM = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('ga-rm');
   function ensure() {
     if (layer) return;
@@ -78,20 +85,28 @@
     left = layer.querySelector('.oy-sol'); hand = layer.querySelector('.oy-sag');
   }
   // Eli konumla: ucu (tx,ty) noktasına, kolun dibi ekranın sağ-alt dışındaki omuza
-  function aim(el, poz, tx, ty, mirror, kf = 0.62) {
+  function aim(el, poz, tx, ty, mirror, kf = 0.46) {
     const p = profile(), z = POZ[`${p.g}_${poz}`]; if (!z) return;
     const vw = innerWidth, vh = innerHeight, [W, H, ax, ay] = z;
     // aynalanmış (sol) elde görsel içte çevrilir: uç (W-ax, ay), kol dibi sol-alt köşe
     const ux = mirror ? W - ax : ax, kx = mirror ? 0 : W;
     const sx = mirror ? -0.08 * vw : vw * 1.08, sy = vh * 1.12;   // ekran dışındaki omuz
     const vx = kx - ux, vy = H - ay, dx = sx - tx, dy = sy - ty;
-    // boy: ekranın kısa kenarının en çok ~%62'si (telefonda ekranı kaplamasın); kol ucu ön planda kararır (CSS maskesi)
+    // boy: el, ekranın kısa kenarının en çok ~%46'sı (sahneyi kapatmasın); kol ucu ön planda kararır (CSS maskesi)
     const k = Math.max(0.22, Math.min(kf * Math.min(vw, vh) / H, Math.hypot(dx, dy) / Math.hypot(vx, vy)));
     const ang = Math.atan2(dy, dx) - Math.atan2(vy, vx);
     el.style.width = W + 'px'; el.style.height = H + 'px';
     el.style.transformOrigin = `${ux}px ${ay}px`;
     el.style.transform = `translate(${tx - ux}px,${ty - ay}px) rotate(${ang}rad) scale(${k})`;
     el.classList.toggle('ayna', !!mirror);
+    el.style.setProperty('--ux', ux + 'px'); el.style.setProperty('--uy', ay + 'px'); el.style.setProperty('--uh', H + 'px');
+  }
+  // Elde tutulan eşya: bağlam `tutan` (görsel adresi) verirse parmak ucunda gösterilir (eşyanın kendi delil görseli)
+  function holdItem(el, src) {
+    let im = el.querySelector('.oy-tutan');
+    if (!src) { im?.remove(); return; }
+    if (!im) { im = document.createElement('img'); im.className = 'oy-tutan'; im.alt = ''; el.append(im); }
+    if (im.getAttribute('src') !== src) im.src = src;
   }
   async function setPose(el, poz) {
     if (el.dataset.poz === poz + profile().look) return;
@@ -104,21 +119,23 @@
     const c = cur;
     layer.classList.toggle('on', !!c && on());
     if (!c || !on()) return;
-    layer.dataset.mod = c.mode || 'izle';
+    layer.dataset.mod = c.mode || 'izle'; layer.dataset.yer = c.yer || '';
     setPose(hand, c.poz);
     const vw = innerWidth, vh = innerHeight;
     // dinlenme yeri: bağlamın verdiği nokta (yüzde) ya da sağ alt
     // dar ekranda masa başı eller küçülür ve alta iner (düğmeleri örtmesin)
-    const dar = vw < 700, kf = c.mode === 'masa' && dar ? 0.44 : 0.62, dy = c.mode === 'masa' && dar ? 0.07 : 0;
+    const dar = vw < 700, masa = c.mode === 'masa', kf = masa ? (dar ? 0.34 : 0.4) : 0.46, dy = masa && dar ? 0.05 : 0;
     const rest = c.rest || [0.78, 0.86];
     let tx = rest[0] * vw, ty = Math.min(0.97, rest[1] + dy) * vh;
     if (c.mode === 'masa') { if (ptr) { tx += (ptr[0] - vw / 2) * 0.06; ty += (ptr[1] - vh / 2) * 0.05; } }
-    else if (ptr && (mouse || Date.now() < touchT)) { tx = ptr[0]; ty = ptr[1]; }
-    // dokunmatikte el yalnız dokunuşla uzanır, sonra köşeye çekilir (ekranı kapatmasın)
-    const dinlen = !mouse && c.mode !== 'masa' && Date.now() >= touchT;
+    const uzan = !!ptr && (Date.now() < touchT || (mouse && IZLE[c.poz]));
+    if (!masa && uzan) { tx = ptr[0]; ty = ptr[1]; }
+    // el yalnız tıklayınca/dokununca (ya da sürüklerken) uzanır, sonra köşeye çekilir: sahne açık kalır
+    const dinlen = !masa && !uzan;
     layer.classList.toggle('dinlen', dinlen);
     if (dinlen) { tx = vw * 0.94; ty = vh * 0.95; }
     aim(hand, c.poz, tx, ty, false, kf);
+    holdItem(hand, c.tutan || '');
     if (c.sol) { left.hidden = false; setPose(left, c.sol); const sr = c.solRest || (dinlen ? [0.06, 0.95] : [0.22, 0.9]); aim(left, c.sol, sr[0] * vw, Math.min(0.97, sr[1] + dy) * vh, true, kf); }
     else left.hidden = true;
   }
@@ -150,19 +167,23 @@
   }
 
   // --- Olaylar ----------------------------------------------------------------------------------------
-  addEventListener('pointermove', (ev) => { if (ev.pointerType === 'mouse') { mouse = true; ptr = [ev.clientX, ev.clientY]; if (cur) kick(); } else if (ev.buttons) { ptr = [ev.clientX, ev.clientY]; touchT = Date.now() + 900; if (cur) kick(); } }, { passive: true });
+  addEventListener('pointermove', (ev) => {
+    if (ev.pointerType === 'mouse') mouse = true; else if (!ev.buttons) return;
+    ptr = [ev.clientX, ev.clientY]; if (ev.buttons) touchT = Date.now() + 700;
+    if (cur) kick();
+  }, { passive: true });
   addEventListener('pointerdown', (ev) => {
     ptr = [ev.clientX, ev.clientY];
-    mouse = ev.pointerType === 'mouse'; if (!mouse) touchT = Date.now() + 900;
+    mouse = ev.pointerType === 'mouse'; touchT = Date.now() + 750;
     if (!cur || !layer) return;
     hand.classList.remove('bas'); void hand.offsetWidth; hand.classList.add('bas');
-    kick(); if (ev.pointerType !== 'mouse') setTimeout(kick, 950);
+    kick(); setTimeout(kick, 800);
   }, { passive: true, capture: true });
   // Klavye: odaklanan denetimin üstüne uzanır (fareyle aynı geri bildirim)
   addEventListener('focusin', (ev) => {
     if (!cur || !ev.target?.getBoundingClientRect || ev.target === document.body) return;
     const r = ev.target.getBoundingClientRect(); if (!r.width) return;
-    ptr = [r.left + r.width / 2, r.top + r.height / 2]; touchT = Date.now() + 1500; kick();
+    ptr = [r.left + r.width / 2, r.top + r.height / 2]; touchT = Date.now() + 1500; kick(); setTimeout(kick, 1550);
   });
   addEventListener('resize', kick);
   // katmanın kendi değişiklikleri (el sınıfları, omuz görseli) yeniden taramayı tetiklemez
