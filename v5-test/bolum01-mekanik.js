@@ -201,6 +201,9 @@ mek.step = function (id, stId) {
   if (!st.ev) GA.audio?.sfx?.(st.obs ? 'bulundu' : 'tik'); // delilde sesi damga çalar (çift ses olmasın)
   return r;
 };
+// Depo kapısı (kilit incelemesi): iki ahşap kanat, demir lama ve asma kilit (CSS çizimi, görsel dosyası yok).
+// Kanatlar arasındaki aralıktan depo görünür; kilit açılınca kilit düşer, kanatlar içeri açılır.
+const DOOR = '<div class="ix-door" aria-hidden="true"><i class="l"></i><i class="r"></i><span class="ix-hasp"></span><b class="ix-padlock"><u></u></b></div>';
 mek.inspect = function (id, sub) {
   if (!X[id]) return false;
   if (!sub) stack.length = 0;
@@ -211,7 +214,7 @@ mek.inspect = function (id, sub) {
   root.id = 'b1-ix'; root.className = 'b1-ix';
   if (v.slit) root.classList.add('slit');
   root.innerHTML = `<div class="ix-top"><small>İNCELEME</small><b>${K.esc(titleOf(id))}</b><button class="ix-x" aria-label="Sahneye dön">×</button></div>
-    <div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div></div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div>
+    <div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div>${v.slit ? DOOR : ''}</div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div>
     <div class="ix-bottom"><p class="ix-prompt" aria-live="polite"></p><button class="ix-kb">Uygula</button></div>
     <div class="ix-note" aria-live="polite"></div>`;
   document.body.append(root);

@@ -169,3 +169,6 @@
   .avl-list li button{padding:3px 0;min-height:30px}
 }
 @media(prefers-reduced-motion:reduce){.avl-img,.avl-list li{transition:none}}
+
+/* İnceleme penceresi açıkken avlu listesi görünmez (pencerenin başlığını örtmesin) */
+body:has(#b1-ix) .avl-list{display:none}
