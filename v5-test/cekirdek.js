@@ -247,7 +247,7 @@ function say(lines, opts = {}) {
 function ctlHtml(last) {
   // Sade kutu: Devam/Kapat (ya da seçenekler), Atla ve “⋯” (ikincil ayarlar açılır menüde)
   return `${last && Q.opts.choices ? Q.opts.choices.map((c, j) => `<button class="e1-primary" data-c="${j}">${esc(c[0])}</button>`).join('') : `<button class="e1-primary" data-next>${last ? 'Kapat' : 'Devam'}</button>`}
-        ${last ? '' : '<button data-skip title="Konuşmanın sonuna geç">Atla</button>'}
+        ${last ? '' : '<button data-skip title="Konuşmayı geç (metin kayıtta kalır)"><span class="w">Konuşmayı geç</span><span class="n">Geç</span></button>'}
         <button data-more aria-expanded="false" title="Ses ve altyazı ayarları">⋯</button>
         <span class="ga-talk-more">
         <button data-replay title="Repliği yeniden dinle">Tekrar dinle</button>
@@ -284,6 +284,7 @@ function show() {
   const textEl = el.querySelector('[data-text]');
   textEl.textContent = '';
   el.querySelector('.ga-talk-box').addEventListener('click', (ev) => { if (ev.target.closest('button')) return; tap(); });
+  el.querySelector('.ga-talk-art')?.addEventListener('click', () => tap()); // karaktere dokunmak da cümleyi tamamlar / ilerletir
   el.querySelector('[data-next]')?.addEventListener('click', (ev) => { ev.stopPropagation(); tap(); });
   el.querySelector('[data-skip]')?.addEventListener('click', () => skip());
   el.querySelector('[data-more]')?.addEventListener('click', (ev) => { const b = ev.currentTarget, box = el.querySelector('.ga-talk-ctl'); box.classList.toggle('more'); b.setAttribute('aria-expanded', box.classList.contains('more')); });
@@ -392,7 +393,9 @@ function next() {
 function skip() {
   if (!Q) return;
   // V4.6: atlanan satırlar da konuşma geçmişine yazılır (tabletten/ayarlardan okunabilir)
-  for (let j = Q.i + 1; j < Q.lines.length - (Q.opts.choices ? 1 : 0); j++) logLine(speaker(Q.lines[j].who).name, Q.lines[j].text);
+  let n = 0;
+  for (let j = Q.i + 1; j < Q.lines.length - (Q.opts.choices ? 1 : 0); j++) { logLine(speaker(Q.lines[j].who).name, Q.lines[j].text); n++; }
+  if (n) setTimeout(() => (GA.skipNote ? GA.skipNote(n) : GA.toast('Geçilen konuşma kayıtta: Ayarlar › Konuşma geçmişi')), 150);
   if (Q.opts.choices) { Q.i = Q.lines.length - 1; show(); return; }
   const done = Q.opts.done; end(); done && done();
 }
@@ -864,11 +867,19 @@ function decorateSettings() {
     <label><input type="checkbox" data-ds="subtitles" ${dset.subtitles ? 'checked' : ''}> Altyazılar</label>
     <label>Seslendirme ${sel('source', [['dosya', 'Seslendirme dosyaları (dosya yoksa altyazı)'], ['kapali', 'Kapalı (yalnızca altyazı)']])}</label>
     <p><small>Oyun yalnızca önceden hazırlanmış ses dosyalarını çalar; ses üretmez ve robotik sentez ses kullanmaz. Kayıt defterindeki ${total} replikten ${n} tanesinin ses dosyası var${n ? '' : ' (seslendirme henüz yapılmadı; konuşmalar altyazıyla oynar)'}. Karakter konuşurken müzik ve ortam sesi otomatik kısılır.</small></p>
+    <label><input type="checkbox" data-typefx ${dset.speed !== 'aninda' ? 'checked' : ''}> Yazı efekti (daktilo) <small>· açıkken metne dokununca cümle hemen tamamlanır</small></label>
     <label>Yazı animasyonu hızı ${sel('speed', [['yavas', 'Yavaş'], ['normal', 'Normal'], ['hizli', 'Hızlı'], ['aninda', 'Anında']])}</label>
     <p><small>Ses dosyası olan repliklerde yazı, sesle birlikte ilerler.</small></p>
     <label><input type="checkbox" data-ds="auto" ${dset.auto ? 'checked' : ''}> Konuşmalar otomatik ilerlesin</label>
     <label>Otomatik bekleme <input type="range" min="0.5" max="4" step="0.5" data-ds="autoDelay" value="${dset.autoDelay}"> <output>${dset.autoDelay} sn</output></label>
     <div class="e1-actions"><button onclick="GA.showLog()">Konuşma geçmişi</button>${GA.devMode() ? `<button onclick="GA.studio && GA.studio.open('karakter')">Seslendirme stüdyosu (geliştirici)</button>` : ''}</div>`);
+  const fx = sec.querySelector('[data-typefx]'), spSel = sec.querySelector('select[data-ds="speed"]');
+  fx?.addEventListener('change', () => {
+    if (fx.checked) dset.speed = dset.speedOn && dset.speedOn !== 'aninda' ? dset.speedOn : 'normal';
+    else { if (dset.speed !== 'aninda') dset.speedOn = dset.speed; dset.speed = 'aninda'; }
+    if (spSel) spSel.value = dset.speed; GA.saveDset();
+  });
+  spSel?.addEventListener('change', () => { if (fx) fx.checked = spSel.value !== 'aninda'; });
   sec.querySelectorAll('[data-ds]').forEach((el) => el.addEventListener(el.type === 'range' ? 'input' : 'change', () => {
     const k = el.dataset.ds;
     dset[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;

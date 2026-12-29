@@ -133,7 +133,7 @@ main.ga-career-mode{padding:24px;display:flex;justify-content:center;align-items
 
 /* ---------- Ses: diyalog ekleri ---------- */
 .ga-talk-figure{position:relative;flex:none;pointer-events:none;display:flex;align-items:flex-end}
-.ga-talk-figure .ga-talk-art{display:block}
+.ga-talk-figure .ga-talk-art{display:block;pointer-events:auto;cursor:pointer} /* karaktere dokununca cümle tamamlanır */
 #ga-talk.speaking .ga-talk-figure:after{content:'';position:absolute;left:12%;right:12%;bottom:6px;height:10px;border-radius:50%;background:radial-gradient(#e4b45f88,transparent 70%);animation:gaPulse 1.2s ease-in-out infinite}
 @keyframes gaPulse{50%{opacity:.35}}
 #ga-talk.speaking .ga-talk-head b{color:var(--ga-kehribar)}
@@ -253,3 +253,7 @@ main.ga-career-mode{padding:24px;display:flex;justify-content:center;align-items
 .ga-second-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:8px}
 .ga-second-pick button{text-align:left;padding:10px 12px;min-height:44px}
 .ga-second-pick small{display:block;opacity:.8;margin-top:2px}
+
+/* Konuşmayı geç: geniş ekranda tam ad, telefonda kısa */
+#ga-talk [data-skip] .n{display:none}
+@media(max-width:700px){#ga-talk [data-skip] .w{display:none}#ga-talk [data-skip] .n{display:inline}}

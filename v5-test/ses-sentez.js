@@ -116,9 +116,21 @@ S.want = () => {
   return null;
 };
 S._t = { ctx: () => ctx, master: () => master }; // yalnız testler için (seviye ölçümü)
+// Kayıtlı ortam dosyası varsa (ses/kutuphane) sentez yerine o çalar; yoksa sentez boşluğu doldurur.
+const AMB_FILE = { yagmur: 'ortam_sokak', damla: 'ortam_avlu', oda: 'ortam_depo' };
+// Zen müzik: dava sürerken (Beyoğlu dosyası açıkken) her sayfada hafifçe çalar; konuşmada kısılır (ses-motoru duck).
+S.musicWant = () => {
+  if (muted() || document.hidden || vol('music') <= 0) return null;
+  const sv = typeof s !== 'undefined' ? s : null, e = sv && sv.b1;
+  return e && e.started && sv.activeCase === 'b1' ? 'muzik_merkez' : null;
+};
+const bgSet = (ch, key) => { const el = A.bg?.[ch]; if (!el) return; const k = key && A.libSrc?.(key) ? key : null; if ((el.dataset.key || null) === k && (!k || !el.paused)) return; A.playBg(ch, k); };
 setInterval(() => {
+  bgSet('music', S.musicWant());
+  const w0 = S.want(), fk = w0 && AMB_FILE[w0] && A.libSrc?.(AMB_FILE[w0]) ? AMB_FILE[w0] : null;
+  bgSet('ambient', fk);
   if (!live()) return;
-  const w = S.want();
+  const w = fk ? null : w0;
   if ((cur && cur.name) !== w) { stopAmb(); if (w) startAmb(w); }
   else if (cur) { const t = ctx.currentTime; cur.out.gain.setTargetAtTime(cur.p.g * vol('ambient'), t, 0.3); } // ses ayarı değişirse izle
 }, 1000);

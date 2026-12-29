@@ -530,3 +530,10 @@ div.b1-focus-pic{width:78%;height:78%;border-radius:6px}
 .b1-focus-bar input{flex:1;min-height:44px;accent-color:#f2d39a}
 .b1-focus-msg{min-height:1.3em;margin:0;color:#f2d39a}
 @media(prefers-reduced-motion:reduce){.b1-focus-pic{transition:none}}
+
+/* Dosya › Konuşma kaydı */
+.b1-talklog{margin-top:12px}
+.b1-talklog summary{cursor:pointer;color:#c9a46a}
+.b1-talklog ol{list-style:none;margin:8px 0;padding:0;max-height:38vh;overflow:auto;font-size:14px;line-height:1.45}
+.b1-talklog li{padding:4px 0;border-bottom:1px solid #ffffff10}
+.b1-talklog li b{color:#c9a46a;font-weight:600;margin-right:4px}

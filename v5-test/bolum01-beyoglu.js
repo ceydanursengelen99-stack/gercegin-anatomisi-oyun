@@ -159,8 +159,14 @@ const PNAME = { p1: 'Bulmaca 1 · Yırtılmış belge', p2: 'Bulmaca 2 · Kumaş
 // (ve günlüğe yazılır); seçenekli ya da devamı olan konuşma pencere kapanınca oynar.
 const busy = () => !!(document.getElementById('b1-ix') || document.getElementById('e1-modal') || document.getElementById('b1-zihin'));
 const pendingSay = [];
+// İpucu taşımayan konuşmalar (atmosfer, karakter tepkisi, kısa yönlendirme) oyunu durdurmaz: kısa baloncuk olarak akar,
+// satırları olay günlüğüne yazılır. Delil, ifade, çelişki, bulmaca sonucu ve pano/sorgu konuşmaları kutuda okunur.
+// Metinler aynıdır; değişen yalnız konuşmanın oyunu durdurup durdurmadığıdır.
+const AKAN_K = ['sokak', 'kurban_soru', 'depo_secim', 'lab_ilk', 'atlas_ilk', 'idil_ilk', 'ipucu_bos'];
+const akan = (lines) => AKAN_K.some((k) => DLG[k] === lines);
 function say(lines, opts = {}) {
   if (!lines || !lines.length) { opts.done?.(); return; }
+  if (!opts.choices && !opts.done && akan(lines) && window.b1?.mek?.barkSeq) { teamSeen(lines); window.b1.mek.barkSeq(lines); return; }
   if (busy()) {
     if (!opts.choices && !opts.done && window.b1?.mek?.barkSeq) { window.b1.mek.barkSeq(lines); return; }
     pendingSay.push([lines, opts]); return;
@@ -691,11 +697,20 @@ function dosya(tab) {
   drawer('Dosya', `<section><h4>Şimdi</h4><ol class="b1-steps">${x ? stepHtml(x) : '<li>Dosya kapandı.</li>'}</ol>
       ${opt.length ? `<h4>İsteğe bağlı</h4><ol class="b1-steps opt">${opt.map((y) => stepHtml(y)).join('')}</ol>` : ''}
       <details class="b1-stagelist"><summary>Aşama: ${esc(st.name)} · ${st.items.filter((t) => t.done).length}/${st.items.length}</summary><ul>${st.items.map((t) => `<li class="${t.done ? 'done' : ''}">${esc(t.name)}</li>`).join('')}</ul></details>
-      ${news.length ? `<h4>Yenilikler</h4><ul class="b1-news">${news.map((m) => `<li>${esc(m.t)}</li>`).join('')}</ul>` : ''}</section>
+      ${news.length ? `<h4>Yenilikler</h4><ul class="b1-news">${news.map((m) => `<li>${esc(m.t)}</li>`).join('')}</ul>` : ''}
+      ${talkLog()}</section>
     <section><h4>Ekip ve odalar</h4><div class="b1-rooms">${rooms.map(([p, t]) => `<button onclick="b1.closeDrawer();go('${p}')">${t}${(p === 'lab' && labReady()) || (p === 'digital' && jobReady()) ? '<i class="e1-dot"></i>' : ''}</button>`).join('')}</div></section>
     <section><h4>Yardım seviyesi</h4><div class="b1-help">${['caylak', 'arastirmaci', 'uzman'].map((k) => `<button class="${GA.help() === k ? 'on' : ''}" onclick="b1.setHelp('${k}')" aria-pressed="${GA.help() === k}"><b>${GA.HELP_NAMES[k]}</b><small>${HELP_TXT[k]}</small></button>`).join('')}</div>
       <p><small>Yardım seviyesi puanı ve ödülü değiştirmez; uzmanlığından bağımsızdır.</small></p></section>`, 'dosya');
 }
+// Konuşma kaydı: geçilen konuşmalar dahil son satırlar Dosya’da okunur (önemli ipucu kaybolmaz)
+function talkLog() {
+  const L = (s.log || []).slice(-40);
+  if (!L.length) return '';
+  return `<details class="b1-talklog"><summary>Konuşma kaydı · son ${L.length} satır</summary><ol>${L.map(([n, x]) => `<li><b>${esc(n || '')}</b> ${esc(x || '')}</li>`).join('')}</ol>
+    <button onclick="GA.showLog()">Tüm konuşma geçmişi</button></details>`;
+}
+GA.skipNote = () => { if (s?.activeCase === 'b1') toast('Geçilen konuşma Dosya’da: Konuşma kaydı'); else coreToast('Geçilen konuşma kayıtta: Ayarlar › Konuşma geçmişi'); };
 function places() {
   const e = E();
   drawer('Mekânlar', `<div class="b1-rooms">${Object.keys(AREAS).map((k) => `<button ${areaOpen(k) ? '' : 'disabled'} class="${page === 'b1scene' && e.area === k ? 'on' : ''}" onclick="b1.closeDrawer();b1.toArea('${k}')">${esc(AREAS[k].name)}${areaOpen(k) ? '' : ' · kilitli'}</button>`).join('')}
@@ -1741,9 +1756,26 @@ function finalView() {
       : '<div class="e1-actions"><button class="e1-primary" onclick="b1.verdict()">Hükmü açıkla</button></div>'}
     </div></section>`;
 }
+// Sorgu girişi: Demir’in satırından sonra oyuncu masaya ilk delili kendisi koyar, sonra İdil’in satırı gelir.
+// Satırlar aynıdır; araya yalnız bir eylem girer. Yanlış seçim puan düşürmez, nedenini söyler.
+const MASA_OK = ['cuzdan', 'kumas', 'b_kumas', 'belge', 'defter', 'mektup', 'b_para', 'b_celiski', 'b_krono'];
 function confront() {
   if (flag('sorgu')) return;
-  say(DLG.sorgu_giris, { done: () => { setFlag('sorgu'); persist(); render(); } });
+  const L = DLG.sorgu_giris, start = () => { setFlag('sorgu'); persist(); render(); };
+  if (L.length < 2) { say(L, { done: start }); return; }
+  say([L[0]], { done: () => masa(() => say(L.slice(1), { done: start })) });
+}
+function masa(next) {
+  modal(`<div class="tag">SON SORGU · MASAYA DELİL KOY</div><h2>Masaya ilk neyi koyuyorsun?</h2>
+    <p>Murat iki şeyi inkâr ediyor: bu sabah Sami’yle görüşmediğini ve emanetin kapandığını. Bu inkârlardan birini çürüten delili seç.</p>
+    <div class="e1-evpick b1-masa">${items().map((x) => `<button data-k="${x}">${evThumb(x)}<span>${esc(item(x).name)}</span></button>`).join('')}</div><p class="e1-msg" aria-live="polite"></p>`, (root) => {
+    root.querySelectorAll('[data-k]').forEach((b) => b.onclick = () => {
+      const x = b.dataset.k;
+      if (MASA_OK.includes(x)) { logEvent(`Masaya ilk konan delil: ${item(x).name}`); persist(); GA.audio?.sfx?.('kagit'); closeModal(); next(); return; }
+      b.classList.add('no');
+      root.querySelector('.e1-msg').textContent = `${item(x).name}: Murat’ın iki inkârından birine dokunmuyor. Sabahki görüşmeyi ya da kapanmamış emaneti gösteren bir şey seç.`;
+    });
+  }, 'wide');
 }
 function answer(id, k) {
   const e = E(), q = D.FINAL_Q.find((x) => x.id === id);
@@ -2023,7 +2055,7 @@ function decorateOffice() {
   else document.querySelector('.office-top20')?.insertAdjacentHTML('beforeend', `<p><small>Bölüm 01 ödülü: çerçeveli İstanbul fotoğrafı kazanıldı. Duvar görseli bekleniyor (${ART}${esc(ASSET.ofis_istanbul_fotografi?.dosya || 'ofis_istanbul_fotografi.webp')}).</small></p>`);
 }
 
-window.b1 = { panStep, panToX, canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
+window.b1 = { panStep, panToX, sayKey: (k, o) => say(DLG[k], o), canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
   labStart, labRead, speed, focusTask, _focusT: () => focusT, jobStart, jobRead, replay, raufKey, talkTo, ask, setAppr, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
   _state: () => s?.b1, _plan: () => plan(), _progress: () => progress(), _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), _teamGap: (ms) => { TEAM_GAP = ms; teamLast = 0; }, get _stuck() { return stuck; } };
 // Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).
