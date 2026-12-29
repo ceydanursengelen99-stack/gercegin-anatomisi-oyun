@@ -46,7 +46,7 @@
       afis: { tool: 'fener', box: [16, 9, 17, 38], ms: 900, t: 'Islak afişlerin ardında taş duvardan başka bir şey yok.' },
     },
     avlu: {
-      izler: { tool: 'buyutec', box: [14, 76, 15, 6], ms: 800, obj: 'izler', flag: 'surukleme', step: ['izler', 'bak'], dlg: 'izler', t: 'Çamurda iki paralel, sığ çizgi; avludan geçide doğru gidiyor.' },
+      izler: { tool: 'buyutec', box: [46, 77, 18, 7.5], ms: 800, obj: 'izler', flag: 'surukleme', step: ['izler', 'bak'], dlg: 'izler', t: 'Çamurda iki paralel, sığ çizgi; avludan geçide doğru gidiyor.' },
       esik: { tool: 'buyutec', box: [44, 67.8, 14.5, 5], ms: 800, obj: 'esik', t: 'Eşiğin köşesinde yağmurun tam silemediği koyu bir iz. Ne olduğu çıplak gözle anlaşılmıyor.' },
       oluk: { tool: 'fener', box: [70, 55, 10, 18], ms: 900, obj: 'oluk', t: 'Izgaranın dibinde ıslak kâğıt parçaları sıkışmış. Izgarayı kaldırmak gerek.' },
       birikinti: { tool: 'fener', box: [29, 83, 11, 8], ms: 900, obj: 'birikinti', t: 'Işık bulanık suyun dibine inmiyor.' },
@@ -63,7 +63,8 @@
   // --- Yedi fark: Rauf'un verdiği kira dosyasındaki eski oda fotoğrafı -------------------
   // Eski fotoğraf aynı katmanlardan kurulur (yeni görsel yok): yedi kontrollü değişiklik.
   // Dört fark gerçek aramaya yön verir (takvim, kutu, gri klasör, bölmedeki toz); üçü zararsız.
-  // Hiçbiri inceleme adımını kendiliğinden tamamlamaz; yedisini bulmak ilerleme için şart değil.
+  // Hiçbiri inceleme adımını kendiliğinden tamamlamaz. Yedisi süre içinde bulunmadan oda aranamaz;
+  // oyun sürerken yalnız sayı söylenir, farkların anlamı bitince işaretlere dokununca okunur.
   const GE = { yastik: [44, -16, 41.2, 38.9], battaniye: [30, 6, 60.34, 46.9] };
   const FARK = [
     { id: 'takvim', imp: 1, obj: 'takvim', box: [[75, 15, 11.5, 22]] },
@@ -84,7 +85,8 @@
     battaniye: 'Battaniye o zaman yatağın ortasında duruyormuş. Önemli değil.',
     yok: 'Burada bir fark görmüyorsun.', ilk: 'Rauf’un verdiği kira dosyasında bu odanın eski bir fotoğrafı var. Çizgiyi kaydır; değişen yere dokun.',
     ilkTel: 'Rauf’un verdiği kira dosyasında bu odanın eski bir fotoğrafı var. Düğmeyle fotoğraf ve oda arasında geç; değişen yere dokun.',
-    tamam: 'Yedi farkın hepsini buldun.',
+    tamam: 'Yedi farkın hepsini buldun.', sonra: 'İşaretlere dokunarak neyin değiştiğine bakabilir, sonra odayı arayabilirsin.',
+    gate: 'Önce yedi farkı bul.', gate0: 'Önce karşılaştırmayı başlat: yedi farkı bul.', doldu: 'Süre doldu. Karşılaştırma baştan başlıyor.',
   };
   // Önemli farkta, ilgili arama hâlâ yapılmadıysa oyuncuya nereye bakacağı söylenir (cevap değil)
   const FNEXT = {
@@ -113,6 +115,13 @@
   const stepAt = (id) => Z.stepOf(E(), id);
   const ff = () => { const d = st(); if (!Array.isArray(d.f)) d.f = []; return d.f; };
   const fotoOk = () => !!K.flag('kira');
+  // Süreli yedi fark: depoda kira dosyası alınmış ve farklar bitmemişse oda kilitli
+  const FSURE = 120;
+  const fdone = () => !!st().fx;
+  const gated = () => E()?.area === 'depo' && fotoOk() && !fdone();
+  const frun = () => gated() && !!st().fon;
+  const fleft = () => { const d = st(); if (typeof d.fleft !== 'number') d.fleft = FSURE; return d.fleft; };
+  const fmt = (n) => `${Math.floor(Math.max(0, n) / 60)}:${String(Math.max(0, n) % 60).padStart(2, '0')}`;
   const phone = () => matchMedia('(max-width: 700px)').matches;
   let cut = 50;
   let mode = 'el', focus = null, ptr = null, dwell = {}, sayT = 0, lifted = null, lastPx = 0;
@@ -185,15 +194,55 @@
     return `${layers()}<div class="dp-dark" aria-hidden="true"></div><div class="dp-beam" aria-hidden="true"></div><div class="dp-lens" aria-hidden="true"><div class="dp-lens-in"></div></div><div class="dp-cap" aria-hidden="true"></div>`;
   }
   // Sahnenin üstündeki araç çubuğu (e1-world dışı)
-  function uiHtml() { return `${toolsHtml()}<div class="dp-notes">${note()}</div><div class="dp-say" role="status" aria-live="polite"></div>`; }
+  function uiHtml() { return `${gateHtml()}${toolsHtml()}<div class="dp-notes">${note()}</div><div class="dp-say" role="status" aria-live="polite"></div>`; }
+  function gateHtml() {
+    if (!gated() || st().fon) return '';
+    const again = st().fleft === 0;
+    return `<div class="dp-gate"><div class="avl-intro" role="dialog" aria-label="Yedi fark"><b>${again ? 'Süre doldu' : 'Eski fotoğraf'}</b>
+      <p>${again ? 'Bulduğun işaretler silindi; karşılaştırma baştan başlıyor.' : 'Rauf’un verdiği kira dosyasında bu odanın eski bir fotoğrafı var. Odayı aramadan önce fotoğrafla karşılaştır.'}</p>
+      <p class="avl-rule"><span>7 fark</span><span>Süre ${fmt(FSURE)}</span><span>Süre dolarsa baştan</span></p>
+      <p class="avl-note">Farklar bitmeden oda aranamaz. Neyin değiştiğini karşılaştırma bitince okursun.</p>
+      <button type="button" class="e1-primary" data-dp-start>${again ? 'Yeniden başla' : 'Karşılaştırmayı başlat'}</button></div></div>`;
+  }
+  function fStart() {
+    if (!gated()) return;
+    const d = st(); d.fon = 1; d.fleft = FSURE; d.f = [];
+    K.persist();
+    $('.dp-gate')?.remove(); const fm = $('.dp-fmarks'); if (fm) fm.innerHTML = '';
+    mode = 'el'; setMode('foto'); fClock();
+  }
+  let fT = null, keepFoto = 0; // bitişte sahne yeniden çizilirse fotoğraf açık kalsın
+  function fClock() {
+    clearInterval(fT);
+    fT = setInterval(() => {
+      if (!frun() || page !== 'b1scene' || !active()) { clearInterval(fT); return; }
+      if (document.hidden || document.querySelector('#e1-modal, #b1-ix') || GA.dlg?.active?.()) return;
+      fTickN(1);
+    }, 1000);
+  }
+  function fTickN(n) {
+    const d = st(); d.fleft = fleft() - n;
+    const c = $('.dp-ftime'); if (c) { c.textContent = fmt(d.fleft); c.classList.toggle('low', d.fleft <= 20); }
+    if (d.fleft % 10 === 0) K.persist();
+    if (d.fleft <= 0) fTimeUp();
+  }
+  function fTimeUp() {
+    clearInterval(fT);
+    const d = st(); d.fon = 0; d.fleft = 0; d.f = [];
+    K.persist(); GA.audio?.sfx?.('yanlis');
+    K.render?.();
+    setTimeout(() => say(FSAY.doldu), 50);
+  }
+  function gateSay() { GA.audio?.sfx?.('tik'); say(st().fon ? FSAY.gate : FSAY.gate0); }
   function toolsHtml() {
     const tool = (k, t, d) => `<button class="dp-t${mode === k ? ' on' : ''}" data-tool="${k}" aria-pressed="${mode === k}" title="${d}">${t}</button>`;
-    const foto = fotoOk() && E()?.area === 'depo' ? tool('foto', 'Fotoğraf', 'Kira dosyasındaki eski fotoğrafla karşılaştır') : '';
-    const fbar = mode === 'foto' ? `<button class="dp-flip" data-tool="flip">${cut >= 50 ? 'Odayı göster' : 'Fotoğrafı göster'}</button><span class="dp-fcount" role="status">Fark ${ff().length}/${FARK.length}</span>` : '';
+    if (gated() && !st().fon) return '<div class="dp-tools" style="display:none"></div>';
+    const foto = fotoOk() && E()?.area === 'depo' && !gated() ? tool('foto', 'Fotoğraf', 'Kira dosyasındaki eski fotoğrafla karşılaştır') : '';
+    const fbar = mode === 'foto' ? `<button class="dp-flip" data-tool="flip">${cut >= 50 ? 'Odayı göster' : 'Fotoğrafı göster'}</button><span class="dp-fcount" role="status">Fark ${ff().length}/${FARK.length}</span>${frun() ? `<span class="dp-ftime${fleft() <= 20 ? ' low' : ''}" title="Kalan süre">${fmt(fleft())}</span>` : ''}` : '';
     // A3 (telefon): araçlar tek bir katlanır düğmede; açık kaldığında sahnenin sol kenarındaki nesneleri (ör. şerit) örtmez
     const NAMES = { el: 'El', fener: 'Fener', buyutec: 'Büyüteç', foto: 'Fotoğraf' };
     const fold = `<button class="dp-tfold" data-tool="fold" aria-expanded="${toolsOpen}" aria-label="Araçlar: ${NAMES[mode] || 'El'}">${NAMES[mode] || 'El'} ${toolsOpen ? '▴' : '▾'}</button>`;
-    return `<div class="dp-tools${toolsOpen ? ' open' : ''}" role="toolbar" aria-label="Araçlar">${fold}${tool('el', 'El', 'Dokun, kaldır, çek')}${tool('fener', 'Fener', 'Karanlık yerleri aydınlat')}${tool('buyutec', 'Büyüteç', 'Yüzeyi yakından incele')}${foto}${fbar}${focus ? '<button class="dp-back" data-tool="geri">Odaya dön</button>' : ''}</div>`;
+    return `<div class="dp-tools${toolsOpen ? ' open' : ''}" role="toolbar" aria-label="Araçlar">${gated() ? '' : fold + tool('el', 'El', 'Dokun, kaldır, çek') + tool('fener', 'Fener', 'Karanlık yerleri aydınlat') + tool('buyutec', 'Büyüteç', 'Yüzeyi yakından incele')}${foto}${fbar}${focus ? '<button class="dp-back" data-tool="geri">Odaya dön</button>' : ''}</div>`;
   }
 
   // --- Söz ---------------------------------------------------------------------
@@ -219,6 +268,7 @@
   // Alınmış bir eşyanın yarım kalan incelemesi (ör. defterin arkası) varsa onu yeniden açar
   function pendingChain(id) { const r = Z.resume(E(), id); return r && r !== id && Z.stepOf(E(), r) >= 0 ? r : null; }
   function focusObj(id) {
+    if (gated()) { gateSay(); return; }
     const ch = pendingChain(id); if (ch) { window.b1.mek.inspect(ch, false); return; }
     if (id === 'sandik') { window.b1.mek.inspect(Z.resume(E(), 'sandik'), false); return; }
     if (id === 'ocak' || id === 'raflar') { camTo('raf'); return; }
@@ -235,6 +285,7 @@
 
   // --- Eylemler --------------------------------------------------------------------
   function tap(key, ev) {
+    if (gated()) { gateSay(); return; }
     const d = st();
     const [k, arg] = key.split(':');
     const avId = { silte: 'yatak', yastik: 'yatak', battaniye: 'yatak', bolme: 'radyo', raf: 'raflar', klasor: 'raflar', ocak: 'ocak', takvim: 'takvim', gun: 'takvim' }[k];
@@ -341,6 +392,12 @@
     mode = 'el'; ptr = null; dwell = {};
     w.classList.add('dp-world');
     bindTools();
+    // Yedi fark bitmeden odadaki hiçbir şeye dokunulmaz (fotoğraf modundaki karşılaştırma dışında)
+    const block = (ev) => { if (!gated() || (mode === 'foto' && st().fon && ev.target.closest('.dp-fhit, .dp-cut'))) return; ev.stopPropagation(); if (ev.type === 'click') gateSay(); };
+    ['pointerdown', 'click'].forEach((tp) => w.addEventListener(tp, block, true));
+    document.querySelector('[data-dp-start]')?.addEventListener('click', (ev) => { ev.stopPropagation(); fStart(); });
+    if (frun()) { setTimeout(() => { if (mode !== 'foto') { mode = 'el'; setMode('foto'); } }, 0); fClock(); }
+    else if (Date.now() - keepFoto < 3000) setTimeout(() => { if (mode !== 'foto') setMode('foto'); }, 0);
     // Basit dokunuşlar (bölgeler, klasörler, takvim, kutu, sandık, günler). Bunların üstünden başlayan
     // sürükleme sahneyi kaydırır (telefonda sahnenin çoğu dokunma alanı); kaydırmadan sonra gelen tıklama yok sayılır.
     let pd = null, panned = 0;
@@ -378,11 +435,12 @@
     document.querySelectorAll('.dp-tools [data-tool]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); setMode(b.dataset.tool); }; });
   }
   function setMode(m) {
+    if (gated() && m !== 'foto' && m !== 'flip') { gateSay(); return; }
     if (m === 'fold') { toolsOpen = !toolsOpen; refreshUi(); return; }
     toolsOpen = false;
     if (m === 'geri') { if (mode === 'foto') setMode('el'); camOut(); return; }
     if (m === 'flip') { setCut(cut >= 50 ? 0 : 100); refreshUi(); return; }
-    mode = mode === m && m !== 'el' ? 'el' : m;
+    mode = gated() ? 'foto' : mode === m && m !== 'el' ? 'el' : m;
     const w = world(); if (!w) return;
     w.classList.toggle('dp-foto', mode === 'foto'); $('#b1-stage')?.classList.toggle('dp-fotoing', mode === 'foto');
     if (mode === 'foto') { fotoOn(); refreshUi(); return; }
@@ -408,6 +466,7 @@
     const w = world(); w.style.setProperty('--px', 0); w.style.setProperty('--py', 0);
     setCut(phone() ? 100 : 50);
     const g = E().guided || (E().guided = []);
+    if (gated()) { say(`Fark ${ff().length}/${FARK.length}. Süre başladı; değişen yere dokun.`); return; }
     if (!g.includes('dp:foto')) { g.push('dp:foto'); K.persist(); say(phone() ? FSAY.ilkTel : FSAY.ilk); }
     else say(`Fark ${ff().length}/${FARK.length}. Değişen yere dokun.`);
   }
@@ -415,14 +474,20 @@
     if (mode !== 'foto' || !p) return;
     const f = FARK.find((x) => x.box.some((b) => inBox(p, b)));
     if (!f) { say(FSAY.yok, p); return; }
+    const playing = gated();
+    if (playing && !st().fon) return;
     const list = ff(), again = list.includes(f.id);
     if (!again) { list.push(f.id); seeObj(f.obj); }
     const m = $('.dp-fmarks'); if (m && !again) m.innerHTML = marksHtml(); // yalnız yeni işaret canlanır
     if (m && !again) m.querySelectorAll('.dp-fmark').forEach((x) => { if (x.dataset.f !== f.id) x.style.animation = 'none'; });
     const c = $('.dp-fcount'); if (c) c.textContent = `Fark ${list.length}/${FARK.length}`;
-    let t = (again ? SAY.tekrar + ' ' : '') + FSAY[f.id] + (FNEXT[f.id]?.() || '');
+    // Oyun sürerken yalnız sayı; anlamı bitince
+    let t = playing ? (again ? 'Bunu zaten işaretledin.' : `Fark ${list.length}/${FARK.length}.`) : (again ? SAY.tekrar + ' ' : '') + FSAY[f.id] + (FNEXT[f.id]?.() || '');
     const d = st();
-    if (!again && list.length >= FARK.length && !d.fx) { d.fx = 1; K.xp(10, 'Gözlem', 2); K.toast(FSAY.tamam + ' · Gözlem +2'); t += ' ' + FSAY.tamam; }
+    if (!again && list.length >= FARK.length && !d.fx) {
+      d.fx = 1; d.fon = 0; clearInterval(fT); keepFoto = Date.now(); K.xp(10, 'Gözlem', 2); K.toast(FSAY.tamam + ' · Gözlem +2');
+      K.persist(); GA.audio?.sfx?.('bulmaca_tamam'); refreshUi(); say(FSAY.tamam + ' ' + FSAY.sonra, p); K.refreshHud?.(); return;
+    }
     K.persist(); GA.audio?.sfx?.(again ? 'tik' : 'bulundu');
     say(t, p);
   }
@@ -434,8 +499,10 @@
     const h = w.querySelector('.dp-cut'); if (!h) return;
     h.addEventListener('pointerdown', (ev) => {
       ev.stopPropagation(); ev.preventDefault(); h.setPointerCapture?.(ev.pointerId);
-      const mv = (e) => { const p = toWorld(e); if (p) setCut(p[0]); };
-      const up = () => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); refreshUi(); };
+      const x0 = ev.clientX, y0 = ev.clientY; let moved = false;
+      const mv = (e) => { if (!moved && Math.hypot(e.clientX - x0, e.clientY - y0) < 6) return; moved = true; const p = toWorld(e); if (p) setCut(p[0]); };
+      // Çizgiye kaydırmadan dokunmak altındaki yere dokunmaktır (çizgi ortadaki farkın üstüne denk gelebilir)
+      const up = (e) => { h.removeEventListener('pointermove', mv); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up); if (!moved && e?.type === 'pointerup') fotoTap(toWorld(e)); refreshUi(); };
       h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
     });
   }
@@ -530,6 +597,6 @@
     world: worldHtml, ui: uiHtml, bind, handles, focus: focusObj, mode: () => mode, state: st,
     // testler ve erişilebilirlik için: aynı eylemler, aynı kurallar
     tap, setMode, point: (x, y) => { ptr = [x, y]; place(); }, camOut,
-    foto: (x, y) => fotoTap([x, y]), say, twAreas: Object.keys(AREA_SCAN), twWorld, twUi, bindTw, fark: FARK, cut: (v) => (v == null ? cut : setCut(v)),
+    foto: (x, y) => fotoTap([x, y]), say, gated, fStart, _ftick: (n) => fTickN(n), twAreas: Object.keys(AREA_SCAN), twWorld, twUi, bindTw, fark: FARK, cut: (v) => (v == null ? cut : setCut(v)),
   };
 })();

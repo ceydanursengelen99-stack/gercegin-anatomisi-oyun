@@ -113,7 +113,7 @@ const AREAS = {
       { id: 'o_anahtar', ev: 'anahtar', in: 'birikinti', hide: true, box: [58.3, 73.2, 3.2, 3.7] },
       { id: 'oluk', name: 'Yağmur oluğu', box: [70, 40, 10, 33], sets: 'oluk', text: 'Çatıdan inen yağmur oluğu. Dibindeki ızgaraya ıslak kâğıt parçaları sıkışmış; su onları götürememiş.' },
       { id: 'o_belge', ev: 'belge', in: 'oluk', hide: true, box: [73.5, 70.4, 4.7, 5.3] }, // V4.6b: kâğıtlar ızgara kaldırılmadan görünmez
-      { id: 'izler', name: 'Çamurdaki izler', box: [14, 76, 15, 6], sets: 'surukleme', dlg: 'izler', stay: true, text: 'Avludan geçide doğru giden iki paralel, sığ çizgi.' },
+      { id: 'izler', name: 'Çamurdaki izler', box: [46, 77, 18, 7.5], sets: 'surukleme', dlg: 'izler', stay: true, text: 'Avludan geçide doğru giden iki paralel, sığ çizgi.' },
       { id: 'kasalar', name: 'Plastik kasalar', box: [83, 36, 17, 40], text: 'İstiflenmiş boş plastik kasalar. Toptancı salı günleri topluyor. Önemli bir şey yok.' },
       { id: 'pencere', name: 'Arka pencere', box: [16, 4, 21, 34], text: 'Buğulu camın ardında arka odadaki askılık seçiliyor. Askılar boş.' },
       { id: 'birikinti', name: 'Su birikintisi', box: [29, 83, 11, 8], text: 'Kapının önündeki bulanık su birikintisi. Dibini görmek mümkün değil.' },

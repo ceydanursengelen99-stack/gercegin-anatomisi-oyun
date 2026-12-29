@@ -318,8 +318,10 @@ function plan() {
     if (!todo.length || (a === 'sokak' && !e.victim)) return;
     const o = todo[0], n = todo.length, kind = workKind(o), started = X[o.id] && ZH.stepOf(e, o.id) > 0;
     // GDD V5: depoda hedef bir araştırma sorusu; nereye bakılacağını söylemez
+    if (a === 'depo' && window.b1.depo?.gated?.()) { add({ k: 'scene:depo:fark', t: 'Önce odayı kira dosyasındaki eski fotoğrafla karşılaştır: yedi farkı süre dolmadan bul.', full: 'Farklar bitmeden oda aranamaz. Süre dolarsa işaretler silinir ve baştan başlarsın.', hereBtn: 'Odaya bak', dir: 'Depo: önce yedi fark', loc: AREAS.depo.name, where: AREAS.depo.short, area: 'depo', act: "b1.toArea('depo')", btn: AREAS.depo.short + '’na git' }); return; }
     if (a === 'depo' && window.b1.depo) { add({ k: 'scene:depo:' + o.id, t: `Sami bu depoda ne saklıyordu? Odayı kendin ara.${GA.help() === 'caylak' ? ` (${region(o)})` : ''}`, full: 'Kaldır, çek, fenerle ve büyüteçle bak. Boş çıkan yerler de bir şey söyler.', hereBtn: 'Odaya bak', dir: 'Depo: ' + AREA_DIR.depo, loc: AREAS.depo.name, where: AREAS.depo.short, area: 'depo', obj: o.id, act: `b1.goObj('depo','${o.id}')`, btn: AREAS.depo.short + '’na git' }); return; }
     // GDD V5 · A2: avlu bir arama sahnesi; hedef soru sorar, kaç iz bulunduğunu sayar, hangisi olduğunu söylemez
+    if (a === 'avlu' && window.b1.avlu && !window.b1.avlu.passed()) { add({ k: 'scene:avlu:arama', t: 'Önce avluyu boşalt: alttaki eşyaları süre dolmadan bul.', full: 'Arama bitmeden avludaki izler incelenemez. Süre dolarsa eşyalar yerine konur ve arama baştan başlar.', hereBtn: 'Avluya bak', dir: 'Avlu: önce arama', loc: AREAS.avlu.name, where: AREAS.avlu.short, area: 'avlu', act: "b1.toArea('avlu')", btn: AREAS.avlu.short + '’ya git' }); return; }
     if (a === 'avlu' && window.b1.depo) { const f = AVLU_IZ.filter(izDone).length; add({ k: 'scene:avlu:' + o.id, t: `Sami bu sabah bu avluda mıydı? Bunu gösteren izleri kendin bul (${f}/${AVLU_IZ.length}).${GA.help() === 'caylak' ? ` (${region(o)})` : ''}`, full: 'Avludaki her şeye bakabilirsin; çoğu sıradan. Beş yer bu sabahı anlatıyor. Fener karanlığı, büyüteç küçük ayrıntıyı gösterir.', hereBtn: 'Avluya bak', dir: 'Avlu: ' + (AREA_DIR.avlu || 'gözden kaçan bir yer var.'), loc: AREAS.avlu.name, where: AREAS.avlu.short, area: 'avlu', obj: o.id, act: `b1.goObj('avlu','${o.id}')`, btn: AREAS.avlu.short + '’ya git' }); return; }
     const full = `${AREA_IN[a]} incelenecek ${n} şey kaldı. Sıradaki: ${o.ev ? (e.seen.includes(o.id) ? EV[o.ev].name + ' (topla)' : 'işaretli bölgedeki ayrıntı') : o.name}.`;
     // V4.2: kaç yer kaldığını değil, sıradaki işin türünü söyler (nesnenin adını vermez); Uzman’da bölge yok
@@ -385,6 +387,8 @@ function goObj(a, id) {
   // 3. kademe ipucunun “Beni oraya götür”ü her seviyede nesneyi parlatır.
   if (GA.help() === 'uzman' && !mark) return;
   if (depoLocked() && a === 'depo') return; // kilit incelemesi toArea içinde açılır
+  if (a === 'depo' && window.b1.depo?.gated?.()) return; // önce yedi fark
+  if (a === 'avlu' && window.b1.avlu && !window.b1.avlu.passed()) return; // önce avlu araması
   const show = () => {
     if (page !== 'b1scene' || E().area !== a || window.b1.mek?.isOpen?.()) return;
     if (X[id] && ZH.stepOf(E(), ZH.resume(E(), id)) > 0) { panTo(id); pickObj(id, true); return; }
@@ -605,7 +609,7 @@ function sceneView() {
   const DP = e.area === 'depo' && !depoLocked() && window.b1.depo ? window.b1.depo : null;
   // GDD V5 · A2: sokak ve avluda fener/büyüteç (aynı araç çubuğu)
   const TW = !DP && bg && window.b1.depo?.twAreas?.includes(e.area) ? window.b1.depo : null;
-  return `<div class="e1-scene b1-scene ${bg ? 'has-art' : 'no-art'} light-${A1.light} b1-area-${e.area}${e.area === 'depo' && depoLocked() ? ' b1-locked' : ''}${DP ? ' dp-scene' : ''}${TW ? ' dp-tw' : ''}" id="e1-scene">
+  return `<div class="e1-scene b1-scene ${bg ? 'has-art' : 'no-art'} light-${A1.light} b1-area-${e.area}${e.area === 'depo' && depoLocked() ? ' b1-locked' : ''}${DP ? ' dp-scene' : ''}${TW ? ' dp-tw' : ''}${e.area === 'avlu' && window.b1.avlu && !window.b1.avlu.passed() ? ' avl-gate' : ''}" id="e1-scene">
     ${A1.light === 'rain' ? '<div class="b1-rain b1-rain-out"></div>' : ''}
     <div class="b1-stage" id="b1-stage"><div class="e1-world" id="e1-world" style="transform:translate(${panX}px,${panY}px) scale(${zoom})">
       ${DP ? DP.world() : bg ? `<img class="e1-bg" src="${bg}" alt="${esc(A1.name)}" draggable="false">` : `<div class="b1-noart"><div class="b1-noart-shapes"></div><div class="b1-noart-label"><b>Sahne görseli bekleniyor</b><small>${ART}${esc(ASSET[A1.img]?.dosya || A1.img + '.webp')}</small></div></div>`}${!DP && bg ? window.b1.avlu?.layers() || '' : ''}
@@ -749,7 +753,7 @@ function bindScene() {
   sc.addEventListener('pointercancel', () => { drag = null; });
   sc.addEventListener('dblclick', (ev) => { if (ev.target.closest('#b1-top,#b1-bar,#e1-closeup')) return; if (zoom > 1.05) zoomReset(); else zoomBy(1.8); });
   sc.addEventListener('wheel', (ev) => { ev.preventDefault(); zoomBy(ev.deltaY < 0 ? 1.1 : 0.9); }, { passive: false });
-  sc.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); if (Date.now() - dragged < 300) return; if (window.b1.mini?.avTap?.(b.dataset.obj)) return; /* V4.5 ayrıntı avı: yalnız sahnedeki doğrudan dokunuş */ if (window.b1.avlu?.blocked(b.dataset.obj)) return; /* avlu: ızgaradaki kova */ pickObj(b.dataset.obj); }));
+  sc.querySelectorAll('[data-obj]').forEach((b) => b.addEventListener('click', (ev) => { ev.stopPropagation(); if (Date.now() - dragged < 300) return; if (window.b1.avlu?.blocked(b.dataset.obj)) return; /* avlu: arama bitmeden deliller kapalı */ if (window.b1.mini?.avTap?.(b.dataset.obj)) return; /* V4.5 ayrıntı avı: yalnız sahnedeki doğrudan dokunuş */ pickObj(b.dataset.obj); }));
   requestAnimationFrame(panEdges);
   if (sc.classList.contains('dp-scene')) window.b1.depo?.bind();
   else if (sc.classList.contains('dp-tw')) window.b1.depo?.bindTw();
@@ -811,6 +815,8 @@ function misClick() {
   if (miss.length >= L.at) { lockUntil = now + L.ms; miss = []; toast('Dikkatini topla. Rastgele dokunmak yerine ortamı incele.', 'warn'); }
 }
 function pickObj(id, force) {
+  if (E().area === 'avlu' && window.b1.avlu?.blocked(id)) return; // avlu araması bitmeden delil incelenmez
+  if (E().area === 'depo' && window.b1.depo?.gated?.()) { window.b1.depo.say('Önce yedi farkı bul.'); return; } // depo: farklar bitmeden arama yok
   if (!force && Date.now() < lockUntil) { toast('Birkaç saniye bekle ve ortama yeniden bak.', 'warn'); return; }
   const e = E(), o = AREAS[e.area].objects.find((x) => x.id === id);
   if (!o || !visible(o)) return;

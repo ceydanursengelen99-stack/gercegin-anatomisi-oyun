@@ -148,27 +148,53 @@
 }
 
 /* Kalabalık arka avlu (bolum01-avlu.js): listeden eşya bulma, ızgaradaki kova */
-.avl-img{position:absolute;pointer-events:none;object-fit:fill;z-index:1;transition:left .7s cubic-bezier(.3,.7,.2,1),top .7s cubic-bezier(.3,.7,.2,1)}
 .avl-hit,.avl-hit:hover,.avl-hit:active,.avl-hit:focus{background:transparent!important;box-shadow:none!important;-webkit-tap-highlight-color:transparent}
 .avl-hit{position:absolute;z-index:6;padding:0;border:0;cursor:pointer;border-radius:10px;min-width:30px;min-height:30px}
 .avl-hit:focus-visible{outline:2px solid #f2d39a;outline-offset:2px}
 .dp-tooling .avl-hit{pointer-events:none}
-.avl-list{position:absolute;right:10px;top:10px;z-index:11;width:210px;padding:8px 10px 6px;border-radius:12px;background:#0b151ae6;color:#f3efe5;font-size:13px;border:1px solid #f2d39a40;box-shadow:0 6px 18px #0007}
-.avl-list b{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#f2d39a;font-weight:600}
-.avl-list .avl-n{float:right;font-size:12px;color:#c9c3b6}
-.avl-list ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
-.avl-list li{border-top:1px solid #ffffff12;transition:opacity .4s,color .3s}
-.avl-list li button{all:unset;box-sizing:border-box;display:block;width:100%;padding:4px 0;min-height:28px;cursor:pointer;color:inherit}
-.avl-list li button:hover{color:#f2d39a}.avl-list li button:focus-visible{outline:2px solid #f2d39a;outline-offset:1px}
-.avl-list small{display:block;margin-top:4px;color:#8f9a9c;font-size:11px}
-.avl-list li.got{color:#bfe3b4;text-decoration:line-through;opacity:.45}
-.avl-list .avl-done{margin:6px 0 2px;color:#bfe3b4}
 @media(max-width:700px){
-  .avl-list{top:8px;right:8px;width:150px;padding:6px 8px;font-size:12px}
-  .avl-list b{font-size:10px}
-  .avl-list li button{padding:3px 0;min-height:30px}
 }
-@media(prefers-reduced-motion:reduce){.avl-img,.avl-list li{transition:none}}
 
 /* İnceleme penceresi açıkken avlu listesi görünmez (pencerenin başlığını örtmesin) */
+
+/* Avlu araması: süreli eşya bulma (bolum01-avlu.js). Şerit sahnenin altında, sahneyi örtmez. */
+:root{--avl-strip:62px}
+.avl-e{position:absolute;pointer-events:none;object-fit:fill;z-index:1;transition:opacity .5s ease,transform .5s ease}
+.avl-e.gone{opacity:0;transform:translateY(-3%) scale(.97)}
+body.b1-play .b1-scene.avl-gate .b1-stage{bottom:calc(var(--b1-bar) + var(--avl-strip))}
+.avl-list{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:11;width:max-content;max-width:min(96%,980px)}
+body.b1-play .avl-gate .avl-list{position:fixed;bottom:calc(var(--b1-bar) + 4px);z-index:41}
+body.b1-play .avl-gate .avl-list:has(.avl-intro){bottom:auto;top:50%;transform:translate(-50%,-50%)}
+.avl-strip{display:flex;align-items:center;gap:10px;height:calc(var(--avl-strip) - 8px);box-sizing:border-box;padding:0 12px;border-radius:14px;background:#0b151af0;border:1px solid #f2d39a55;box-shadow:0 8px 26px #000a;color:#f3efe5}
+.avl-strip ul{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+.avl-strip li{transition:opacity .4s,transform .4s}
+.avl-strip li button{all:unset;box-sizing:border-box;display:block;padding:7px 12px;border-radius:9px;background:#ffffff10;border:1px solid #ffffff22;font-size:15px;font-weight:600;cursor:pointer;white-space:nowrap}
+.avl-strip li button:hover{background:#f2d39a22;border-color:#f2d39a88}.avl-strip li button:focus-visible{outline:2px solid #f2d39a}
+.avl-strip li.got{opacity:0;transform:scale(.8)}
+.avl-time{font:700 20px/1 ui-monospace,Menlo,monospace;color:#f2d39a;min-width:58px;text-align:center}
+.avl-time.low{color:#ff8a7a;animation:avlPulse 1s infinite}
+@keyframes avlPulse{50%{opacity:.55}}
+.avl-n{font-size:13px;color:#c9c3b6;min-width:38px;text-align:right}
+.avl-intro{width:min(92vw,460px);padding:16px 18px;border-radius:14px;background:#0b151af5;border:1px solid #f2d39a77;box-shadow:0 10px 30px #000c;color:#f3efe5}
+.avl-intro b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#f2d39a}
+.avl-intro p{margin:8px 0;font-size:14px;line-height:1.45}
+.avl-intro .avl-rule{display:flex;gap:8px;flex-wrap:wrap}.avl-intro .avl-rule span{padding:4px 9px;border-radius:8px;background:#ffffff12;font-size:13px}
+.avl-intro .avl-note{color:#c9c3b6;font-size:12.5px}
+.avl-intro button{margin-top:4px}
+.avl-gate .e1-obj,.avl-gate .b1-sprite{opacity:0!important}
+.avl-gate .dp-tools,.avl-gate .b1-hintzone{display:none!important}
 body:has(#b1-ix) .avl-list{display:none}
+@media(max-width:700px){
+  :root{--avl-strip:84px}
+  .avl-list{max-width:98%;width:98%}
+  .avl-strip{display:grid;grid-template-columns:52px 1fr;grid-template-rows:1fr auto;gap:4px 6px;padding:5px 6px}
+  .avl-time{grid-row:1;grid-column:1;font-size:16px;min-width:0;align-self:end}
+  .avl-n{grid-row:2;grid-column:1;text-align:center;min-width:0;font-size:12px}
+  .avl-strip ul{grid-row:1/3;grid-column:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+  .avl-strip li button{font-size:12.5px;padding:5px 4px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;width:100%;min-height:32px}
+}
+@media(prefers-reduced-motion:reduce){.avl-e,.avl-strip li{transition:none}}
+/* Depo · yedi fark başlangıç kartı ve süre (bolum01-depo.js) */
+.dp-gate{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:#0006;pointer-events:auto}
+.dp-tools .dp-ftime{align-self:center;padding:4px 10px;border-radius:999px;background:#0b151acc;color:#f2d39a;font:700 15px/1 ui-monospace,Menlo,monospace}
+.dp-tools .dp-ftime.low{color:#ff8a7a;animation:avlPulse 1s infinite}

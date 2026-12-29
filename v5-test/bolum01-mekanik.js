@@ -30,7 +30,7 @@ const VIS = {
   merdiven: { scene: 'sahne_sokak', focus: [50, 52, 22, 29.33], z: { tara: [0, 35, 100, 65] } },
   oluk: { scene: 'sahne_avlu', focus: [64, 62, 22, 29.33], z: {}, cover: { izgara: [32, 35, 48, 14] } },
   esik: { scene: 'sahne_avlu', focus: [42, 56, 20, 26.67], z: { uv: [0, 42, 42, 24] }, uvTrace: { uv: { img: 'nesne_esik', at: [2, 48, 34, 12] } } },
-  izler: { scene: 'sahne_avlu', focus: [10, 66, 24, 32], z: { bak: [20, 25, 60, 40] }, sp: { _base: { img: 'nesne_izler', at: [12, 18, 76, 36], faint: true } } },
+  izler: { scene: 'sahne_avlu', focus: [43, 62, 24, 32], z: { bak: [20, 25, 60, 40] }, sp: { _base: { img: 'nesne_izler', at: [12, 18, 76, 36], faint: true } } },
   birikinti: { scene: 'sahne_avlu', focus: [20, 72, 22, 29.33], z: { ara: [20, 20, 65, 65] } },
   'ev:anahtar': { img: 'delil_anahtar', z: { etiket: [55, 50, 38, 34] } },
   yatak: { scene: 'sahne_depo', focus: [0, 44, 36, 48], z: {}, sp: { defter: { img: 'nesne_o_defter', at: [44, 80, 26, 15], rot: -6, clip: true } } },
