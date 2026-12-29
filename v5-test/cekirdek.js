@@ -893,6 +893,7 @@ function decorateSettings() {
     <p><small>Ses dosyası olan repliklerde yazı, sesle birlikte ilerler.</small></p>
     <label><input type="checkbox" data-ds="auto" ${dset.auto ? 'checked' : ''}> Konuşmalar otomatik ilerlesin</label>
     <label>Otomatik bekleme <input type="range" min="0.5" max="4" step="0.5" data-ds="autoDelay" value="${dset.autoDelay}"> <output>${dset.autoDelay} sn</output></label>
+    ${window.OYUNCU ? `<h3>Dedektif görünümü</h3>${OYUNCU.settingsHtml()}<p><small>Eller, kollar ve omuz kariyerde seçtiğin görünümden gelir (${esc(OYUNCU.profile().kiyafetAd)}). Kapatmak oynanışı değiştirmez.</small></p>` : ''}
     <div class="e1-actions"><button onclick="GA.showLog()">Konuşma geçmişi</button>${GA.devMode() ? `<button onclick="GA.studio && GA.studio.open('karakter')">Seslendirme stüdyosu (geliştirici)</button>` : ''}</div>`);
   const fx = sec.querySelector('[data-typefx]'), spSel = sec.querySelector('select[data-ds="speed"]');
   fx?.addEventListener('change', () => {

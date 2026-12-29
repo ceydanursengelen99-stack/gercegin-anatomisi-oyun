@@ -1,0 +1,26 @@
+/* Oyuncu katmanı: dedektifin kendi elleri (ön plan) ve görüşmelerde omuz üstü görünüm. Tıklamaları engellemez. */
+#oy-katman{position:fixed;inset:0;z-index:2400;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .25s}
+#oy-katman.on{opacity:1}
+.oy-el{position:absolute;left:0;top:0;will-change:transform;transition:transform .14s cubic-bezier(.2,.7,.3,1)}
+.oy-el[hidden]{display:none}
+#oy-katman.dinlen .oy-el{transition:transform .5s ease-in-out}
+.oy-el img{display:block;width:100%;height:100%;filter:drop-shadow(0 10px 18px #000a);
+  /* kolun ekran dışına uzanan ucu ön plan gölgesine karışır */
+  -webkit-mask-image:linear-gradient(to bottom right,#000 58%,transparent 97%);mask-image:linear-gradient(to bottom right,#000 58%,transparent 97%);
+  animation:oy-nefes 4.5s ease-in-out infinite}
+.oy-el.ayna img{transform:scaleX(-1)}
+.oy-el img:not([src]){visibility:hidden}
+@keyframes oy-nefes{0%,100%{translate:0 0}50%{translate:-2px -3px}}
+.oy-el.bas img{animation:oy-bas .28s ease-out}
+@keyframes oy-bas{40%{translate:-6px -8px;scale:.97}}
+#oy-katman[data-mod="masa"] .oy-el{transition-duration:.6s}
+@media (prefers-reduced-motion:reduce){.oy-el,.oy-el img{animation:none!important;transition:none!important}}
+html.ga-rm .oy-el,html.ga-rm .oy-el img{animation:none!important;transition:none!important}
+/* İnceleme penceresi (#b1-ix z-index 60) ve kipler (#e1-modal) üstünde, konuşma bandının (#ga-talk 2500) altında */
+/* Omuz üstü: konuşulan kişinin önünde, sağ alt ön planda oyuncunun arkadan görünüşü (yüz görünmez) */
+.oy-omuz{position:absolute;right:-6%;bottom:-2%;width:52%;max-width:340px;height:auto;pointer-events:none;z-index:3;
+  filter:brightness(.62) contrast(1.05) blur(.6px) drop-shadow(-8px 0 14px #000c);transform-origin:100% 100%;animation:oy-omuz 6s ease-in-out infinite}
+.ga-talk-figure .oy-omuz{right:0;bottom:0;width:50%}
+.ga-talk-figure:not(:has(.ga-talk-art)) .oy-omuz{display:none}
+@keyframes oy-omuz{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.oy-omuz{animation:none}}
