@@ -28,12 +28,26 @@ function stepDone(c, objId, st, known) {
   if (objId === 'kilit') return (c.flags || []).includes('kira') && (c.areas || []).includes('depo');
   return false;
 }
+// Onarım: delili çantada olduğu hâlde incelemesi o delilin adımına gelmemiş nesne (eski/yarım kayıt).
+// Delil artık sahnede olmadığı için o adıma kadar her şey yapılmış sayılır; aradaki gözlemler (ör. şişedeki
+// etiket) kayda geçer. Böylece görev “şişeyi topla” diye takılı kalmaz. Delil yoksa hiçbir şeye dokunmaz.
+function healTaken(c) {
+  for (const [id, x] of Object.entries(D.X)) {
+    const r = c.x[id]; if (!r || r.done || x.free) continue;
+    const i = x.steps.reduce((m, st, k) => (st.ev && (c.ev || []).includes(st.ev) ? k : m), -1);
+    if (i < (r.at || 0)) continue;
+    x.steps.slice(r.at || 0, i).forEach((st) => { if (st.obs && D.OBS[st.obs] && !c.obs.includes(st.obs)) c.obs.push(st.obs); });
+    r.at = i + 1; if (r.at >= x.steps.length) r.done = true;
+  }
+}
+Z.heal = (c) => { if (c?.x) healTaken(c); };
 Z.migrateV4 = function (c) {
   if (!c.obs) c.obs = [];
   // Çıkarım yalnız eski (v<4) kayıtta yapılır; v4 kaydında durum zaten adım adım tutulur
   if (c.v >= 4) {
     if (!c.x) c.x = {};
     for (const id of Object.keys(D.X)) if (!c.x[id]) c.x[id] = { at: 0, done: false };
+    healTaken(c);
     if (!c.mind) c.mind = { links: [], assume: { sarhos: 'sari' }, theory: {}, hand: false };
     ['alt', 'elim', 'flag'].forEach((k) => { if (!c.mind[k]) c.mind[k] = {}; }); // V4.1: olası/elenen teoriler, davranış işaretleri
     if (c.started && !(c.tools || []).length) c.tools = ['buyutec', 'uv'];

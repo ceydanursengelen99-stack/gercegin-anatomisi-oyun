@@ -301,6 +301,7 @@ function workKind(o) {
 function plan() {
   if (!s?.b1) return [];
   const e = E(), S = [], add = (x) => S.push(x);
+  ZH.heal(e); // delili çantadaki yarım inceleme görevde takılı kalmaz
   if (!e.intro && !e.started) add({ k: 'intro', t: 'Merkezde Demir’in brifingini dinle.', dir: 'Ekip seni merkezde bekliyor.', loc: 'Merkez · Demir Karaca', where: 'Merkez', act: 'b1.playIntro()', btn: 'Demir ile görüş' });
   if (!e.started) { add({ k: 'start', t: 'Soruşturma haritasında Beyoğlu dosyasını aç ve olay yerine git.', dir: 'Dosya açıldı; olay yerine gitme zamanı.', loc: 'Soruşturmalar · Beyoğlu', where: 'Harita', act: 'b1.startCase()', btn: 'Beyoğlu’na git' }); return S; }
   if (!e.victim) add({ k: 'victim', t: 'Asmalı Merdiven’de merdivenin dibindeki kurbanı yakından incele.', hereBtn: 'Kurbanı incele', dir: 'Olay yerinde her şey kurbanla başlar.', loc: 'Sokak · merdivenin dibindeki kurban', where: 'Sokak', area: 'sokak', obj: 'kurban', act: "b1.goObj('sokak','kurban')", btn: 'Kurbana git' });
@@ -437,11 +438,12 @@ function playIntro() {
     <button class="b1-cine-skip">Geç</button>`;
   document.body.append(ov);
   GA.audio.ambience?.('yagmur');
-  let ended = false;
+  let ended = false; const pg = page;
   const finish = () => {
     if (ended) return;
     ended = true; ov.classList.add('out');
-    setTimeout(() => { ov.remove(); go('center'); setTimeout(briefing, 350); }, 700);
+    // Bu arada oyun başka bir ekrana geçtiyse (vaka başlamışsa) brifing tekrar açılmaz
+    setTimeout(() => { ov.remove(); if (page !== pg) return; go('center'); setTimeout(briefing, 350); }, 700);
   };
   ov.querySelector('.b1-cine-skip').onclick = finish;
   setTimeout(finish, 7000);
@@ -737,6 +739,8 @@ function bindScene() {
   if (sc.classList.contains('dp-scene')) window.b1.depo?.bind();
   else if (sc.classList.contains('dp-tw')) window.b1.depo?.bindTw();
   window.b1.avlu?.bind();
+  // Odak ekrandaki bir alana geçince tarayıcı sahneyi kendisi kaydırmasın (kaydırma yalnız pan ile)
+  { const sc = $('#b1-stage'); if (sc) sc.addEventListener('scroll', () => { if (sc.scrollLeft || sc.scrollTop) sc.scrollLeft = sc.scrollTop = 0; }); }
 }
 // Kaydırma sınırı: dünya sahneden genişse (telefonda dikey) yakınlaştırmadan da yatay kaydırılabilir.
 function setPan(x, y) {
@@ -974,9 +978,51 @@ const jobSec = (k) => Math.max(5, Math.round(JOBS[k].sec * GA.mul(JOBS[k].kind))
 function labReady() { const e = s?.b1; return !!e && Object.keys(e.lab).some((k) => !e.lab[k].read && tLeft(e.lab[k]) === 0); }
 function jobReady() { const e = s?.b1; return !!e && Object.keys(e.jobs).some((k) => !e.jobs[k].read && tLeft(e.jobs[k]) === 0); }
 function timerHtml(kind, k, j) {
-  const left = tLeft(j), dur = Math.max(1, Math.round((j.end - j.start) / 1000)), cost = GA.speedCost(1);
+  const left = tLeft(j), dur = Math.max(1, Math.round((j.end - j.start) / 1000));
   return `<div class="e1-timer" data-b1t="${kind}:${k}">${fmt(left)}</div><progress max="${dur}" value="${dur - left}"></progress>
-    <small>Beklerken başka işlere geçebilirsin; süre oyun kapalıyken de işler.</small><button onclick="b1.speed('${kind}','${k}')" ${s.credit < cost ? 'disabled' : ''}>${cost} kredi ile hızlandır</button>`;
+    <button class="e1-primary" data-focus onclick="b1.focusTask('${kind}','${k}')">${esc(focusInfo(kind, k).btn)}</button>
+    <small>Ya da bekle: başka işlere geçebilirsin, süre oyun kapalıyken de işler.</small>`;
+}
+// Analizi kendin netleştir: kredi ile hızlandırma yerine kısa bir el işi (mikroskop / görüntü / döküm odağı).
+// Sonuç ve hikâye aynıdır; yalnız bekleme biter. Beklemek de serbest.
+let focusT = 50;
+function focusInfo(kind, k) {
+  if (kind === 'lab') {
+    const src = art('delil_' + LAB[k].needs[0]);
+    return { btn: 'Mikroskobu kendin ayarla', tag: 'LABORATUVAR · ' + LAB[k].name.toUpperCase(), title: 'Mikroskobu netleştir', txt: 'Odak çubuğunu kaydır. Görüntü netleşince analiz biter.', skill: LAB[k].skill,
+      pic: src ? `<img class="b1-focus-pic" src="${src}" alt="${esc(EV[LAB[k].needs[0]]?.name || '')}" draggable="false">` : '<div class="b1-focus-pic lab" aria-hidden="true"></div>' };
+  }
+  const J = JOBS[k], cam = J.kind === 'digital';
+  return { btn: cam ? 'Görüntüyü kendin netleştir' : 'Dökümü kendin netleştir', tag: 'BİLİŞİM · ' + J.name.toUpperCase(), title: cam ? 'Kamera görüntüsünü netleştir' : 'Taranmış dökümü netleştir', txt: 'Odak çubuğunu kaydır. Görüntü netleşince inceleme biter.', skill: J.skill,
+    pic: cam ? '<div class="b1-focus-pic cam" aria-hidden="true"><i class="door"></i><i class="shop"></i><b>● KAYIT</b></div>' : '<div class="b1-focus-pic doc" aria-hidden="true"></div>' };
+}
+function focusTask(kind, k) {
+  const job = () => (kind === 'lab' ? E().lab : E().jobs)[k];
+  if (!job() || !tLeft(job())) return;
+  const F = focusInfo(kind, k);
+  focusT = 18 + Math.floor(Math.random() * 64);
+  const v0 = focusT > 50 ? 6 : 94;
+  modal(`<div class="tag">${esc(F.tag)}</div><h2>${esc(F.title)}</h2><p>${esc(F.txt)}</p>
+    <div class="b1-focus"><div class="b1-focus-view">${F.pic}</div><label class="b1-focus-bar"><span>Odak</span><input type="range" min="0" max="100" value="${v0}" aria-label="Odak"></label><p class="b1-focus-msg" role="status" aria-live="polite"></p></div>
+    <div class="e1-actions"><button data-wait>Vazgeç, beklerim</button></div>`, (root) => {
+    const r = root.querySelector('input[type=range]'), pic = root.querySelector('.b1-focus-pic'), msg = root.querySelector('.b1-focus-msg');
+    let okT = null, done = false;
+    const finish = () => {
+      if (done) return; done = true; pic.style.filter = 'none'; r.disabled = true;
+      const j = job(); if (j && tLeft(j) > 0) { j.end = Date.now(); xp(3, F.skill, 1); persist(); }
+      msg.textContent = 'Netleşti. Sonuç hazır.'; GA.audio?.sfx?.('bulundu');
+      setTimeout(() => { if (document.querySelector('#e1-modal .b1-focus')) closeModal(); render(); }, 700);
+    };
+    const upd = () => {
+      if (done) return;
+      const d = Math.abs(+r.value - focusT);
+      pic.style.filter = `blur(${(d / 6).toFixed(1)}px)`;
+      msg.textContent = d < 4 ? 'Net. Bir an öyle tut…' : d < 12 ? 'Yaklaştın.' : '';
+      clearTimeout(okT); if (d < 4) okT = setTimeout(finish, 600);
+    };
+    r.addEventListener('input', upd); r.addEventListener('change', upd); upd();
+    root.querySelector('[data-wait]').onclick = () => closeModal();
+  }, 'b1-focus-card');
 }
 function labView() {
   const e = E();
@@ -994,7 +1040,7 @@ function labView() {
       return `<article class="e1-labcard${j && left === 0 && !j.read ? ' ready' : ''}"><small>${L.needs.map((n) => esc(EV[n].name)).join(' + ')}</small><h3>${esc(L.name)}</h3>${body}</article>`;
     }).join('')}
     <article class="e1-labcard${p2open && !e.puz.p2 ? ' ready' : ''}"><small>BULMACA 2 · MİKROSKOP</small><h3>Kumaş eşleştirme</h3>${e.puz.p2 ? '<p class="e1-okline">Eşleşti: Murat Keskin’in iş önlüğü</p><button onclick="b1.puzzle(\'p2\')">Karşılaştırmayı aç</button>' : p2open ? '<button class="e1-primary" onclick="b1.puzzle(\'p2\')">Örnekleri karşılaştır</button>' : '<small>Kumaş analizi tamamlanınca açılır.</small>'}</article></div>
-    <p><small>Kriminal kredi: ${s.credit} · Hızlandırma isteğe bağlıdır; beklemek ücretsiz.</small></p>
+    
     </section>`;
 }
 function labStart(k) {
@@ -1971,7 +2017,7 @@ function decorateOffice() {
 }
 
 window.b1 = { panStep, canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
-  labStart, labRead, speed, jobStart, jobRead, replay, raufKey, talkTo, ask, setAppr, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
+  labStart, labRead, speed, focusTask, _focusT: () => focusT, jobStart, jobRead, replay, raufKey, talkTo, ask, setAppr, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
   _state: () => s?.b1, _plan: () => plan(), _progress: () => progress(), _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), _teamGap: (ms) => { TEAM_GAP = ms; teamLast = 0; }, get _stuck() { return stuck; } };
 // Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).
 window.b1._k = { camTo, PAGES, isPlay: () => isPlay(), victimDone: () => victimDone(), flushSay, busy, E, has, flag, setFlag, persist, gain, lose, say, toast, xp, logEvent, art, esc, $, collectSilent, refreshAny, refreshHud, toArea, meet, AREAS, EV, DLG, D, PEOPLE, cond, stageToast, closeModal, complete, modal, solved, render: () => render() };

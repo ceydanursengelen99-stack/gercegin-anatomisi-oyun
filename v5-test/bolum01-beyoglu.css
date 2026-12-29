@@ -512,3 +512,21 @@ body:has(#ga-talk) .b1-p-int .e1-int-panel,body:has(#ga-talk) .b1-p-b1final .e1-
   .b1-confront .e1-int-panel>.tag{font-size:10px}
   body:has(#ga-talk) .b1-conf-art{display:none}
 }
+
+/* Analizi kendin netleştir (kredi ile hızlandırma yerine) */
+.b1-focus{display:grid;gap:10px;margin:8px 0}
+.b1-focus-view{height:min(34svh,260px);border-radius:12px;overflow:hidden;background:#0d1418;display:grid;place-items:center;box-shadow:inset 0 0 0 1px #ffffff14,inset 0 0 60px #000a;position:relative}
+.b1-focus-view::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 58%,#000c 72%)}
+.b1-focus-pic{max-width:92%;max-height:92%;object-fit:contain;transition:filter .08s linear;will-change:filter}
+div.b1-focus-pic{width:78%;height:78%;border-radius:6px}
+.b1-focus-pic.doc{background:#ece6d6 repeating-linear-gradient(180deg,transparent 0 14px,#2a2a2a55 14px 16px,transparent 16px 26px);box-shadow:0 0 0 10px #ece6d6 inset}
+.b1-focus-pic.cam{position:relative;overflow:hidden;background:linear-gradient(180deg,#3a4448 0 62%,#262d30 62%);filter:none}
+.b1-focus-pic.cam::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,#ffffff0d 0 1px,transparent 1px 3px);mix-blend-mode:screen}
+.b1-focus-pic.cam .door{position:absolute;left:14%;top:18%;width:20%;height:44%;background:#1f2a2b;box-shadow:inset 0 0 0 3px #4c5b5e}
+.b1-focus-pic.cam .shop{position:absolute;left:44%;top:12%;width:46%;height:50%;background:linear-gradient(180deg,#6d7a7e 0 18%,#9aa8a0 18% 22%,#2c3537 22%);box-shadow:inset 0 0 0 3px #55625f}
+.b1-focus-pic.cam b{position:absolute;left:6px;top:6px;font:600 11px/1 monospace;color:#ff6b5e;letter-spacing:.06em}
+.b1-focus-pic.lab{background:radial-gradient(circle at 40% 45%,#c9b28a 0 18%,#7d6a4c 19% 34%,#2b2620 35%)}
+.b1-focus-bar{display:flex;align-items:center;gap:10px;font-size:14px}
+.b1-focus-bar input{flex:1;min-height:44px;accent-color:#f2d39a}
+.b1-focus-msg{min-height:1.3em;margin:0;color:#f2d39a}
+@media(prefers-reduced-motion:reduce){.b1-focus-pic{transition:none}}

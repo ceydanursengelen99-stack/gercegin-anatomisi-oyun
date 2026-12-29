@@ -1,60 +1,66 @@
 // ============================================================================
-// Kalabalık arka avlu (Bölüm 01): bakkalın ıvır zıvırı arasında arama.
-//  - Gazete desteleri, ekmek poşeti, çuval: kaldırılıp altına bakılır (yerine bırakılır).
-//  - Kova: oluğun ızgarasının üstünde durur; kenara çekilmeden oluk incelemesi açılmaz.
-//  - Yerinden oynamayan eşyalar (kartonlar, kasa, tenekeler, tüp, bisiklet ...) dokunulunca anlatılır.
+// Kalabalık arka avlu (Bölüm 01): listeden eşya bulma.
+//  - Sahnede bakkalın ıvır zıvırı var. Listede birkaç eşya adı görünür; oyuncu sahnede onlara dokunur.
+//    Bulunan eşya listeden düşer, yerine sıradaki gelir. Yanlış eşya ceza vermez.
+//  - Kova: oluğun ızgarasının üstünde durur; kenara çekilmeden oluk incelemesi açılmaz (her zaman çekilebilir).
 // Hikâye değişmez: hiçbir eşya yeni delil, yeni şüpheli ya da yeni bulgu vermez.
-// Görseller: araclar/avlu_katman.py (sahne_avlu.webp zemini + avlu_<eşya>.webp katmanları).
-// Kayıt: s.b1.avlu = { bak: [aranan eşyalar], kova: 1 (kenarda), ok: 1 (ödül verildi) }.
+// Görseller: araclar/avlu_katman.py (sahne_avlu.webp tek parça zemin + avlu_kova.webp).
+// Kayıt: s.b1.avlu = { bak: [bulunan eşyalar], kova: 1 (kenarda), ok: 1 (ödül verildi) }.
 // ============================================================================
 (function () {
   const b1 = window.b1, K = b1._k, Z = window.B1_ZIHIN;
   const E = () => K.E();
   const st = () => { const e = E(); e.avlu ||= {}; e.avlu.bak ||= []; return e.avlu; };
-  // Kaldırılabilen eşyalar: [sol, üst, genişlik, yükseklik] (sahnenin yüzdesi)
   const KOVA_IZGARA = [72.6, 62.1, 8.69, 13.99], KOVA_KENAR = [63.4, 73.2, 8.69, 13.99];
-  const MOV = {
-    gazete1: { box: [4.5, 86.4, 14.06, 12.22], name: 'Gazete destesi', t: 'İple bağlı bir deste gazete: dünün, 17 Mart’ın gazeteleri. Bayiye geri gidecek. Altında ıslak taştan başka bir şey yok.' },
-    gazete2: { box: [19.2, 84.8, 13.09, 11.74], name: 'Gazete destesi', t: 'İkinci gazete destesi de dünün. Islanmış ama ipi çözülmemiş.' },
-    posetek: { box: [6.8, 69.3, 8.2, 12.29], name: 'Ekmek poşeti', t: 'Poşette bayat ekmekler. Bakkal atmamış, ayırmış.' },
-    cuval: { box: [37.07, 60.35, 10.12, 18.82], name: 'Çuval', t: 'Ağır bir çuval kuru fasulye. Ağzı dikili; açılmamış.' },
-    kova: { name: 'Kova', t: 'Kovayı ızgaranın üstünden çektin. Yarısına kadar yağmur suyu dolmuş. Izgara artık açıkta.', t2: 'Kova kenarda duruyor; içinde yağmur suyu.' },
+  // [sol, üst, genişlik, yükseklik] (sahnenin yüzdesi) · ad · bulununca söylenen
+  const IT = {
+    kova: { name: 'Kova', t: 'Kovayı ızgaranın üstünden çektin. Yarısına kadar yağmur suyu dolmuş. Izgara artık açıkta.' },
+    gazete: { box: [6.9, 79.9, 11.7, 10.4], name: 'Gazete destesi', t: 'İple bağlı dünkü gazeteler; bayiye geri gidecek.' },
+    ekmek: { box: [10, 70.1, 7.2, 11.8], name: 'Ekmek poşeti', t: 'Poşette bayat ekmekler. Bakkal atmamış, ayırmış.' },
+    cuval: { box: [37.7, 60.4, 9.2, 17.4], name: 'Çuval', t: 'Ağır bir çuval kuru fasulye. Ağzı dikili.' },
+    karton: { box: [13.4, 47.9, 12.4, 28.5], name: 'Karton koliler', t: 'Islak, boş koliler. Dokununca arkasından bir kedi fırlayıp kaçtı.' },
+    meyvekasa: { box: [26.4, 54.4, 11.6, 12.5], name: 'Meyve kasası', t: 'Boş bir tahta meyve kasası; dibinde çürük yapraklar.' },
+    teneke: { box: [22.8, 67.4, 15.6, 11.8], name: 'Yağ tenekeleri', t: 'Boş, paslı zeytinyağı tenekeleri. Aylardır burada.' },
+    supurge: { box: [65.5, 41, 3.9, 32.6], name: 'Süpürge', t: 'Saplı süpürge duvara dayalı.' },
+    paspas: { box: [69.4, 41, 4, 32.6], name: 'Paspas', t: 'Paspasın sapı yosun tutmuş.' },
+    bisiklet: { box: [80.1, 44.7, 3.5, 27.5], name: 'Bisiklet', t: 'Zinciri olmayan, paslı bir bisiklet.' },
+    beyazposet: { box: [80.1, 60, 6.2, 15.3], name: 'Beyaz çöp poşeti', t: 'Poşette boş pet şişeler; tıngırdıyor.' },
+    tup: { box: [85.3, 58.3, 7.4, 22.2], name: 'Tüp', t: 'Dolu bir tüp. Kımıldamıyor bile.' },
+    sise: { box: [92.8, 61.1, 7.2, 12.5], name: 'Boş şişeler', t: 'Depozitolu boş şişeler; toptancıya gidecek.' },
+    sandalye: { box: [82.8, 74.3, 17.2, 25.7], name: 'Devrik sandalye', t: 'Kırık bir sandalye; devrileli çok olmuş.' },
+    lamba: { box: [50, 0.7, 7.2, 12.8], name: 'Duvar lambası', t: 'Kapının üstündeki lamba yanıyor.' },
+    askilik: { box: [18, 19.4, 4.7, 11.1], name: 'Askılık', t: 'Pencerenin ardında boş bir askılık.' },
+    kule: { box: [79.1, 0, 4.1, 15.3], name: 'Galata Kulesi', t: 'Yağmurun ardında Galata Kulesi.' },
+    parmaklik: { box: [88.3, 6.9, 11.7, 15.3], name: 'Demir parmaklık', t: 'Duvarın üstünde sivri uçlu demir parmaklık.' },
   };
-  // Yerinden oynamayan eşyalar: yalnız dokunma alanı
-  const FIX = {
-    kartonlar: { box: [13.6, 48, 12, 28], name: 'Islak kartonlar', t: 'Islak, boş kartonlar. Dokununca arkasından bir kedi fırlayıp duvarın üstünden kaçtı.' },
-    tahtakasa: { box: [26.8, 54.4, 11.4, 11.8], name: 'Tahta kasa', t: 'Boş bir meyve kasası; dibinde birkaç çürük yaprak.' },
-    tenekeler: { box: [23, 67, 9, 12.6], name: 'Tenekeler', t: 'Boş zeytinyağı tenekeleri. Paslanmışlar; burada aylardır duruyorlar.' },
-    kagit: { box: [29.2, 77.4, 7.4, 4.4], name: 'Kâğıt parçaları', t: 'Yağmurdan hamur olmuş peçete parçaları. Üstlerinde yazı yok.' },
-    supurge: { box: [65.2, 41.5, 4.6, 32], name: 'Süpürge ve paspas', t: 'Süpürge ve paspas duvara dayalı. Sapları yosun tutmuş.' },
-    bisiklet: { box: [80.2, 44.5, 3.6, 16], name: 'Bisiklet', t: 'Zinciri olmayan, paslı bir bisiklet. Uzun zamandır yerinden oynamamış.' },
-    beyazposet: { box: [80.2, 60.6, 5.8, 14.2], name: 'Beyaz poşet', t: 'Poşette boş pet şişeler; dokununca tıngırdıyor.' },
-    tup: { box: [86, 58.6, 6.6, 21.6], name: 'Tüp', t: 'Dolu bir tüp. Kımıldatamıyorsun bile.' },
-    sisekasa: { box: [92.8, 61.2, 7.2, 10.2], name: 'Şişe kasası', t: 'Depozitolu boş şişeler; toptancıya geri gidecek.' },
-    sandalye: { box: [84, 76, 15.5, 22.5], name: 'Devrik sandalye', t: 'Kırık bir sandalye; bir ayağı yok. Devrileli çok olmuş; altına yaprak dolmuş.' },
-  };
-  const ALL = [...Object.keys(MOV), ...Object.keys(FIX)];
+  // Sıra sabit: herkes aynı listeyi görür (kova en başta, çünkü oluğun önünü o kapatıyor)
+  const ORDER = ['kova', 'gazete', 'lamba', 'tup', 'askilik', 'cuval', 'bisiklet', 'ekmek', 'kule', 'meyvekasa', 'paspas', 'sandalye', 'teneke', 'beyazposet', 'supurge', 'karton', 'sise', 'parmaklik'];
+  const ALL = ORDER;
+  const SHOW = () => (matchMedia('(max-width:700px)').matches ? 4 : 6);
   const BLOCK = 'Izgaranın üstünde bir kova duruyor. Önce kovayı kenara çek.';
   const has = (k) => E().ev.includes(k);
   const kovaOn = () => !st().kova && Z.stepOf(E(), 'oluk') === 0 && !has('belge');
-  const kovaBox = () => (kovaOn() ? KOVA_IZGARA : KOVA_KENAR);
-  const boxOf = (id) => (id === 'kova' ? kovaBox() : (MOV[id] || FIX[id]).box);
+  const boxOf = (id) => (id === 'kova' ? (kovaOn() ? KOVA_IZGARA : KOVA_KENAR) : IT[id].box);
   const pos = (b) => `left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%`;
   const on = () => E()?.area === 'avlu';
   const found = () => st().bak.filter((x) => ALL.includes(x)).length;
   const done = () => found() >= ALL.length;
-  const countTxt = () => (done() ? 'Avlu arandı ✓' : `Avlu araması ${found()}/${ALL.length}`);
+  const wanted = () => ORDER.filter((id) => !st().bak.includes(id)).slice(0, SHOW());
 
   function layers() {
     if (!on()) return '';
-    return Object.keys(MOV).map((id) => `<img class="avl-img${id === 'kova' && !kovaOn() ? ' moved' : ''}" data-avl="${id}" src="bolum01/avlu_${id}.webp" alt="" draggable="false" style="${pos(boxOf(id))}">`).join('');
+    return `<img class="avl-img${kovaOn() ? '' : ' moved'}" data-avl="kova" src="bolum01/avlu_kova.webp" alt="" draggable="false" style="${pos(boxOf('kova'))}">`;
   }
   function hits() {
     if (!on()) return '';
-    const d = st();
-    return ALL.map((id) => { const x = MOV[id] || FIX[id]; return `<button class="avl-hit${d.bak.includes(id) ? ' seen' : ''}" data-avl="${id}" style="${pos(boxOf(id))}" aria-label="${K.esc(x.name)}"></button>`; }).join('');
+    return ALL.map((id) => `<button class="avl-hit${st().bak.includes(id) ? ' seen' : ''}" data-avl="${id}" style="${pos(boxOf(id))}" aria-label="${K.esc(IT[id].name)}"></button>`).join('');
   }
-  const ui = () => (on() ? `<div class="avl-count${done() ? ' ok' : ''}" role="status">${countTxt()}</div>` : '');
+  function listHtml() {
+    if (done()) return `<b>Avluda bul</b><span class="avl-n">${ALL.length}/${ALL.length} ✓</span><p class="avl-done">Hepsini buldun.</p>`;
+    return `<b>Avluda bul</b><span class="avl-n">${found()}/${ALL.length}</span><ul>${wanted().map((id) => `<li data-avl="${id}">${K.esc(IT[id].name)}</li>`).join('')}</ul>`;
+  }
+  const ui = () => (on() ? `<div class="avl-list avl-count${done() ? ' ok' : ''}" role="status" aria-live="polite">${listHtml()}</div>` : '');
+  function refresh() { const c = document.querySelector('.avl-list'); if (c) { c.innerHTML = listHtml(); c.classList.toggle('ok', done()); } }
 
   function say(t, b) { const d = b1.depo; if (d?.say) d.say(t, b ? [b[0] + b[2] / 2, b[1] + b[3] / 2] : null); else K.toast(t); }
   function moveKova() {
@@ -62,30 +68,30 @@
     [im, bt].forEach((el) => { if (el) el.style.cssText = pos(KOVA_KENAR); });
     im?.classList.add('moved');
   }
-  function tap(id) {
-    if (!on() || !ALL.includes(id)) return;
-    const d = st(), first = !d.bak.includes(id), b = boxOf(id);
-    let t;
-    if (id === 'kova') {
-      if (kovaOn()) { d.kova = 1; moveKova(); t = MOV.kova.t; } else { d.kova = 1; t = MOV.kova.t2; }
-      GA.audio?.sfx?.('tik');
-    } else {
-      const im = document.querySelector(`.avl-img[data-avl="${id}"]`);
-      if (im) { im.classList.remove('lift'); void im.offsetWidth; im.classList.add('lift'); setTimeout(() => im.classList.remove('lift'), 1400); }
-      t = (MOV[id] || FIX[id]).t;
-      if (!first) t = 'Buraya zaten baktın. ' + t;
-      GA.audio?.sfx?.('tik');
-    }
-    if (first) d.bak.push(id);
+  function mark(id) {
+    const d = st(); if (d.bak.includes(id)) return false;
+    d.bak.push(id);
     document.querySelector(`.avl-hit[data-avl="${id}"]`)?.classList.add('seen');
-    if (first && done() && !d.ok) {
-      d.ok = 1; K.xp(10, 'Gözlem', 1);
-      K.toast('Avlu arandı · Gözlem +1');
+    const li = document.querySelector(`.avl-list li[data-avl="${id}"]`);
+    if (li) li.classList.add('got');
+    GA.audio?.sfx?.('bulundu');
+    if (done() && !d.ok) {
+      d.ok = 1; K.xp(10, 'Gözlem', 1); K.toast('Avludaki eşyaları buldun · Gözlem +1');
       setTimeout(() => b1.mek?.bark(1, 'Çoğu bakkalın ıvır zıvırı. Asıl soru hâlâ aynı: bu sabah burada ne oldu?'), 900);
     }
-    K.persist();
-    const c = document.querySelector('.avl-count'); if (c) { c.textContent = countTxt(); c.classList.toggle('ok', done()); }
-    say(t, b);
+    setTimeout(refresh, li ? 450 : 0);
+    return true;
+  }
+  function tap(id) {
+    if (!on() || !ALL.includes(id)) return;
+    const d = st(), b = boxOf(id);
+    if (id === 'kova') { // kova her zaman çekilebilir (oluğun önünü açar)
+      const was = kovaOn(); d.kova = 1; if (was) moveKova();
+      mark('kova'); K.persist(); say(was ? IT.kova.t : 'Kova kenarda duruyor; içinde yağmur suyu.', b); return;
+    }
+    if (d.bak.includes(id)) { say(`${IT[id].name}: bunu zaten buldun.`, b); return; }
+    if (!wanted().includes(id)) { GA.audio?.sfx?.('tik'); say(`${IT[id].name}. Şu an listede bu yok.`, b); return; }
+    mark(id); K.persist(); say(IT[id].t, b);
   }
   // Oluk incelemesi ve fener taraması kovaya takılır
   const blocks = (id) => on() && id === 'oluk' && kovaOn();
@@ -100,5 +106,5 @@
       bt.addEventListener('click', (ev) => { ev.stopPropagation(); if (Date.now() - panned < 350) return; if (b1.depo?.mode?.() && b1.depo.mode() !== 'el') return; tap(bt.dataset.avl); });
     });
   }
-  b1.avlu = { layers, hits, ui, bind, tap, blocks, blocked, done, BLOCK, ids: ALL };
+  b1.avlu = { layers, hits, ui, bind, tap, blocks, blocked, done, wanted, BLOCK, ids: ALL };
 })();
