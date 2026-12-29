@@ -257,3 +257,61 @@ main.ga-career-mode{padding:24px;display:flex;justify-content:center;align-items
 /* Konuşmayı geç: geniş ekranda tam ad, telefonda kısa */
 #ga-talk [data-skip] .n{display:none}
 @media(max-width:700px){#ga-talk [data-skip] .w{display:none}#ga-talk [data-skip] .n{display:inline}}
+/* Karakter oluşturma: iki adım, kaydırmasız */
+.create-character form.ga-step1 #ga-specpick,.create-character form.ga-step1 #create-submit,.create-character form.ga-step1 #ga-summary{display:none}
+.create-character form.ga-step2 .gender-pick,.create-character form.ga-step2 .avatar-studio,.create-character form.ga-step2 #ga-next,.create-character form.ga-step2 label:has(input[name=name]){display:none}
+.create-character #look-options{max-height:none;overflow:visible}
+.create-character .look-card img{aspect-ratio:auto;height:min(24vh,200px);object-fit:cover;object-position:50% 20%}
+.create-character .avatar-preview img{max-height:44vh;object-fit:cover;object-position:50% 15%}
+#ga-summary{display:flex;align-items:center;gap:14px;padding:10px;border:1px solid #92ae9a55;border-radius:8px;background:#0f222b}
+#ga-summary img{width:72px;height:72px;object-fit:cover;object-position:50% 15%;border-radius:6px;border:1px solid #92ae9a}
+#ga-summary div{flex:1;display:grid;gap:2px}#ga-summary small{color:#c5d5d3}
+#ga-stepmsg:empty{display:none}
+@media(max-width:650px){
+  .create-character form.ga-step1 .avatar-preview{display:none}
+  .create-character .look-card img{height:auto;aspect-ratio:1}
+  .create-character .look-card span{font-size:10px;padding:3px}
+}
+main .create-character{padding:16px 24px;margin-top:10px;margin-bottom:10px}
+.create-character h2{margin:2px 0 4px}.create-character>p{margin:0 0 6px}
+.create-character form{grid-template-columns:minmax(0,1fr) auto;gap:10px 14px}
+.create-character form>*{grid-column:1/-1}
+.create-character form>label:has(input[name=name]){grid-column:1;align-self:center}
+.create-character form>.gender-pick{grid-column:2}
+.create-character form.ga-step1 .look-card img{height:min(17vh,150px)}
+.create-character form.ga-step1 .avatar-preview img{max-height:36vh}
+.create-character .avatar-preview p{margin:6px 0 2px}
+@media(max-width:650px){.create-character form.ga-step1 .look-card img{height:auto}.create-character form{grid-template-columns:1fr}.create-character form>.gender-pick,.create-character form>label:has(input[name=name]){grid-column:1}}
+.ga-speccompact{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ga-speccompact .ga-spec{padding:8px 10px;gap:3px}
+.ga-speccompact .ga-spec small{font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#ga-specdetail{margin-top:10px;padding:10px 14px;border:1px solid #92ae9a55;border-radius:8px;background:#0f222b;min-height:3em}
+#ga-specdetail ul{margin:4px 0 0;padding-left:18px;columns:2;column-gap:24px;font-size:13px;line-height:1.35}
+#ga-specdetail li{break-inside:avoid;margin-bottom:3px}
+@media(max-width:650px){
+  main .create-character{padding:10px 12px;margin-top:4px}
+  .create-character>.tag,.create-character>p{display:none}
+  .create-character h2{font-size:22px;margin:0 0 4px}
+  .create-character form{gap:8px}
+  .create-character form>label:has(input[name=name]){display:flex;gap:8px;align-items:center}
+  .create-character form>label:has(input[name=name]) input{flex:1;min-width:0}
+  .create-character .gender-pick button{padding:6px 14px}
+  .create-character form .look-card{padding:3px;gap:2px}
+  .create-character form .look-card span{font-size:10px;line-height:1.2;padding:2px 3px}
+  .create-character #look-options{gap:6px}
+  .ga-speccompact{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ga-speccompact .ga-spec small{display:none}
+  #ga-specdetail{max-height:30vh;overflow:auto}
+  #ga-specdetail ul{columns:1;font-size:12px}
+  #ga-summary img{width:52px;height:52px}
+}
+@media(max-width:650px){
+  #ga-summary{padding:6px 8px;gap:10px}#ga-summary small{display:none}#ga-summary #ga-back{padding:6px 10px;font-size:13px}
+  #ga-specpick legend small{display:none}
+  #ga-specpick{padding:6px 8px;margin:0}
+  .ga-speccompact{gap:6px}
+  .ga-speccompact .ga-spec{padding:6px 8px}.ga-speccompact .ga-spec b{font-size:14px}
+  #ga-specdetail{margin-top:6px;padding:6px 10px;min-height:0}
+  #ga-specmsg:empty{display:none}
+}
+#ga-specmsg:empty{display:none}

@@ -559,15 +559,36 @@ let pickedSpec = null;
 function specCards(sel, attr) {
   return Object.entries(D.SPECS).map(([k, v]) => `<button type="button" class="ga-spec${sel === k ? ' on' : ''}" ${attr}="${k}" aria-pressed="${sel === k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small><ul>${v.perks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></button>`).join('');
 }
+// Görünüm seçimi: her cinsiyette 6 görünüm, kaydırmasız. Diğer görünümler eski kayıtlarda çizilmeye devam eder (s.look değişmez).
+const LOOK_KEEP = { 'Kadın': [0, 2, 6, 7, 9, 11], 'Erkek': [3, 5, 15, 16, 17, 19] };
+window.lookCards = (g) => (LOOK_KEEP[g] || LOOK_KEEP['Kadın']).map((i) => `<button type="button" class="look-card" data-look="${i}" aria-pressed="false" onclick="chooseLook(${i})"><img src="${playerArts[i]}" alt="${esc(looks[i])}"><span>${esc(looks[i])}</span></button>`).join('');
 function decorateCreate() {
   const act = $('#main .create-actions');
   if (!act || $('#ga-specpick')) return;
   pickedSpec = null;
-  act.insertAdjacentHTML('beforebegin', `<fieldset id="ga-specpick"><legend>Uzmanlık alanın <small>(görünüşten bağımsız; davaları kilitlemez)</small></legend><div class="ga-specgrid">${specCards(null, 'data-sp')}</div><p class="e1-msg" id="ga-specmsg"></p></fieldset>`);
+  // İki adım: 1) ad + görünüm, 2) uzmanlık
+  const form = act.closest('form');
+  form.classList.add('ga-step1');
+  if (!$('#look-options .look-card')) $('#look-options').innerHTML = lookCards('Kadın');
+  act.insertAdjacentHTML('beforeend', '<button type="button" id="ga-next" class="e1-primary">Devam: uzmanlık seç ›</button>');
+  act.insertAdjacentHTML('afterend', '<p class="e1-msg" id="ga-stepmsg" aria-live="polite"></p>');
+  const intro = form.previousElementSibling?.tagName === 'P' ? form.previousElementSibling : null, introTxt = intro?.textContent;
+  const step = (n) => { if (intro) intro.textContent = n === 2 ? 'Son adım: uzmanlık alanını seç.' : introTxt; form.classList.toggle('ga-step1', n === 1); form.classList.toggle('ga-step2', n === 2); $('#ga-stepmsg').textContent = ''; window.scrollTo(0, 0); $('#main')?.scrollTo?.(0, 0); };
+  $('#ga-next').onclick = () => {
+    const name = (form.elements.name?.value || '').trim(), msg = $('#ga-stepmsg');
+    if (!name) { msg.textContent = 'Önce adını ve soyadını yaz.'; form.elements.name?.focus(); return; }
+    if (chosenLook < 0) { msg.textContent = 'Bir görünüm seç.'; return; }
+    $('#ga-summary').innerHTML = `<img src="${playerArts[chosenLook]}" alt=""><div><b>${esc(name)}</b><small>${esc(looks[chosenLook])}</small></div><button type="button" id="ga-back">‹ Görünümü değiştir</button>`;
+    $('#ga-back').onclick = () => step(1);
+    step(2);
+  };
+  act.insertAdjacentHTML('beforebegin', `<div id="ga-summary"></div><fieldset id="ga-specpick"><legend>Uzmanlık alanın <small>(görünüşten bağımsız; davaları kilitlemez)</small></legend><div class="ga-specgrid ga-speccompact">${Object.entries(D.SPECS).map(([k, v]) => `<button type="button" class="ga-spec" data-sp="${k}" aria-pressed="false"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small></button>`).join('')}</div><div id="ga-specdetail"><small>Bir alan seç; neler kazandırdığı burada görünür.</small></div><p class="e1-msg" id="ga-specmsg"></p></fieldset>`);
   document.querySelectorAll('#ga-specpick [data-sp]').forEach((b) => b.onclick = () => {
     pickedSpec = b.dataset.sp;
     document.querySelectorAll('#ga-specpick [data-sp]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     $('#ga-specmsg').textContent = '';
+    const v = D.SPECS[pickedSpec];
+    $('#ga-specdetail').innerHTML = `<b>${esc(v.name)}</b><ul>${v.perks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
   });
 }
 const baseStart = window.start;
