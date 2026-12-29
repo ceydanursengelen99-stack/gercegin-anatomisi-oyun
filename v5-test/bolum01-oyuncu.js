@@ -47,9 +47,8 @@
     }
     return null; // görüşmeler: el yok, omuz üstü görünüm var
   });
-  // Görüşmeler: tanık ve şüpheli sorgusu, son sorgu, ekip üyeleriyle konuşma (konuşanın görselinin içinde kalır;
-  // oyuncunun kendi repliğinde yok)
+  // Görüşmeler: yalnız tanık/şüpheli sorgusu ve son sorgu ekranı (konuşanın görselinin içinde kalır)
   OYUNCU.omuz('.e1-int-suspect');
   OYUNCU.omuz('.b1-conf-art');
-  OYUNCU.omuz('#ga-talk:not([data-who="oyuncu"]) .ga-talk-figure');
+  // Ekip ve sahne içi konuşmalarda (Demir, Murat'ın avlu çıkışı…) omuz yok: konuşanın görselinin üstüne biniyordu
 })();

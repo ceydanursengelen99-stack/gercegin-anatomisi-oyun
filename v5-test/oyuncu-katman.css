@@ -28,3 +28,6 @@ html.ga-rm .oy-el,html.ga-rm .oy-el img{animation:none!important;transition:none
 @media (prefers-reduced-motion:reduce){.oy-omuz{animation:none}}
 /* Elde tutulan eşya: parmak ucunda, elin önünde (eldivenin parmakları arasında kalır) */
 .oy-el .oy-tutan{position:absolute;left:calc(var(--ux) - var(--uh) * .2);top:calc(var(--uy) - var(--uh) * .28);width:calc(var(--uh) * .4);height:calc(var(--uh) * .4);object-fit:contain;transform:rotate(-28deg);filter:drop-shadow(0 6px 8px #000a);pointer-events:none}
+/* El sürekli ekranda durmasın: dokunma/sürükleme bitince köşeye çekilirken kaybolur (masa başı eller kalır) */
+#oy-katman .oy-el{transition:opacity .35s ease}
+#oy-katman.dinlen[data-mod="dokun"] .oy-el{opacity:0;transition:transform .5s ease-in-out,opacity .45s ease .15s}

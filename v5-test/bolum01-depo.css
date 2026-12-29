@@ -198,3 +198,5 @@ body:has(#b1-ix) .avl-list{display:none}
 .dp-gate{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:#0006;pointer-events:auto}
 .dp-tools .dp-ftime{align-self:center;padding:4px 10px;border-radius:999px;background:#0b151acc;color:#f2d39a;font:700 15px/1 ui-monospace,Menlo,monospace}
 .dp-tools .dp-ftime.low{color:#ff8a7a;animation:avlPulse 1s infinite}
+/* Yedi fark: bölmedeki toz karşılaştırmada "Şimdi" tarafında görünür (yoksa 7. fark bulunamıyordu) */
+.dp-foto .dp-toz{opacity:1}

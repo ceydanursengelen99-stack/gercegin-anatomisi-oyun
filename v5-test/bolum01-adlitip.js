@@ -14,12 +14,17 @@
   let picked = null, wrongAt = null;
 
   const claimNow = (e) => A.claims.find((c) => !(e.adli.q || []).includes(c.id));
+  // V5: otopsi süreli (laboratuvar gibi; uzmanlık süreyi kısaltır). Eski kayıtlarda `end` yok: rapor hazır sayılır.
+  const SEC = 20;
+  const adliSec = () => Math.max(8, Math.round(SEC * (GA.mul?.('lab') || 1)));
+  const left = (e) => (e.adli?.end ? Math.max(0, Math.ceil((e.adli.end - Date.now()) / 1000)) : 0);
+  const fmt = (n) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
 
   function send() {
     const e = E();
     if (e.adli) { go('b1adli'); return; }
     if (!K.victimDone()) { K.toast('Önce kurbanın üstündekileri incele: cüzdan ve içindekiler bitmeden ceset gönderilmez.', 'info'); return; }
-    e.adli = { at: Date.now(), read: false, q: [] };
+    e.adli = { at: Date.now(), end: Date.now() + adliSec() * 1000, read: false, q: [] };
     K.logEvent('Ceset Adli Tıp’a gönderildi.');
     K.xp(5, 'Gözlem', 1);
     K.persist();
@@ -58,6 +63,14 @@
     if (!e.adli) {
       return `<section class="e1-room b1-room b1-adli"><div class="tag">ADLİ TIP</div><h2>Henüz bir ceset gelmedi</h2>
         <p>Kurbanın olay yerindeki incelemesi bitince cesedi buraya gönderebilirsin.</p><button class="e1-primary" onclick="go('b1scene')">Olay yerine dön</button></section>`;
+    }
+    const l = left(e);
+    if (l > 0 && !e.adli.read) {
+      const dur = Math.max(1, Math.round((e.adli.end - e.adli.at) / 1000)), c = GA.speedCost?.(1) || 1;
+      return `<section class="e1-room b1-room b1-adli"><div class="tag">ADLİ TIP · MORG ŞUBESİ · DEFNE SARAN</div><h2>Otopsi sürüyor</h2>
+        <div class="at-wait" role="status"><p>Defne ve adli tabip ön otopsiyi yapıyor. Rapor hazır olunca bildirim gelir; bu sırada başka işlere bakabilirsin.</p>
+          <div class="at-bar"><i style="width:${Math.round(100 * (1 - l / dur))}%"></i></div><p class="at-left">Kalan <b data-adli-t>${fmt(l)}</b></p>
+          <div class="e1-actions"><button onclick="go('b1scene')">Olay yerine dön</button><button onclick="b1.adli.speed()">Hızlandır · ${c} kredi</button></div></div></section>`;
     }
     const c = e.adli.read ? null : claimNow(e);
     const port = K.art('kurban_guncel') || K.art('kurban_portre');
@@ -118,8 +131,27 @@
     if (p === 'b1adli') {
       window.scrollTo(0, 0);
       const e = E();
-      if (e.adli && !e.adli.read && !e.adli.q.length && !e.adli.greeted) { e.adli.greeted = true; K.persist(); setTimeout(() => window.b1.mek?.barkSeq?.(A.arrive), 400); }
+      if (e.adli && !e.adli.read && !left(e) && !e.adli.q.length && !e.adli.greeted) { e.adli.greeted = true; K.persist(); setTimeout(() => window.b1.mek?.barkSeq?.(A.arrive), 400); }
     }
   };
-  window.b1.adli = { send, pick, ready: () => K.victimDone(), sent: () => !!E()?.adli, read: () => !!E()?.adli?.read };
+  // Süre sayacı ve bitince bildirim (laboratuvardaki gibi)
+  function speed() {
+    const e = E(), c = GA.speedCost?.(1) || 1;
+    if (!e?.adli || !left(e)) return;
+    if (s.credit < c) { K.toast('Kriminal kredin yetersiz. Otopsi kendiliğinden tamamlanacak.', 'warn'); return; }
+    s.credit -= c; e.adli.end = Date.now(); K.persist(); render();
+  }
+  setInterval(() => {
+    const e = typeof s !== 'undefined' && s?.b1 && E(); if (!e?.adli || e.adli.read || !e.adli.end) return;
+    const l = left(e), el = document.querySelector('[data-adli-t]');
+    if (el) { if (l === 0) render(); else el.textContent = fmt(l); }
+    if (l === 0 && !e.adli.told) {
+      e.adli.told = true; K.persist();
+      K.toast('Adli Tıp: otopsi raporu hazır. Raporu incelemek için Adli Tıp’a git.', 'stage');
+      GA.audio?.sfx?.('tablet_bildirim');
+      if (page === 'b1adli') { render(); if (!e.adli.greeted) { e.adli.greeted = true; K.persist(); setTimeout(() => window.b1.mek?.barkSeq?.(A.arrive), 400); } }
+      else if (['center', 'b1scene'].includes(page)) K.refreshHud?.();
+    }
+  }, 1000);
+  window.b1.adli = { send, pick, speed, left: () => left(E() || {}), ready: () => K.victimDone(), sent: () => !!E()?.adli, read: () => !!E()?.adli?.read };
 })();
