@@ -338,6 +338,9 @@ main .create-character{padding:16px 24px;margin-top:10px;margin-bottom:10px}
 #main.cc-v5>.cc-prev{position:absolute;right:4vw;bottom:0;width:min(36vw,560px);height:calc(100% - 20px);display:flex;align-items:flex-end;justify-content:center;z-index:1;pointer-events:none;text-align:left}
 #main.cc-v5>.cc-prev img{width:100%;height:auto;max-height:88%;aspect-ratio:1;object-fit:contain;object-position:50% 100%;border:0;border-radius:0;background:none;-webkit-mask-image:linear-gradient(#000 82%,transparent);mask-image:linear-gradient(#000 82%,transparent);filter:drop-shadow(0 12px 28px #000a)}
 #main.cc-v5>.cc-prev>small{display:none}
+/* Uzmanlık adımı: görsel yukarıda ve daha küçük, açıklama kartı altında; üst üste binmez */
+#main.cc-v5.cc-s2>.cc-prev{flex-direction:column;align-items:center;justify-content:center;gap:0;height:calc(100% - 40px);bottom:20px}
+#main.cc-v5.cc-s2>.cc-prev img{width:auto;height:auto;max-width:100%;max-height:min(52vh,440px);flex:0 1 auto;min-height:0}
 #main.cc-v5 .cc-chip{position:absolute;left:-12%;right:auto;top:30%;white-space:nowrap;margin:0;padding:7px 16px;border:1px solid #9fb9bd77;border-radius:6px 14px 6px 14px;background:#0c1f28d9;font-size:14px;color:#e8efe9}
 #main.cc-v5 .cc-chip::before{content:'Seçilen görünüm · ';color:#9fc9c3}
 #main.cc-v5 .create-actions{margin-top:6px}
@@ -361,7 +364,7 @@ main .create-character{padding:16px 24px;margin-top:10px;margin-bottom:10px}
 #main.cc-v5 .ga-spec.on::after{content:'✓';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:#8fd0c8;font-size:18px}
 #main.cc-v5.cc-s2 .cc-chip{display:none}
 #cc-card{display:none}
-#main.cc-v5.cc-s2 #cc-card{display:block;position:absolute;left:-16%;bottom:4%;width:min(340px,88%);padding:14px 18px;border:1px solid #9fb9bd55;border-radius:10px;background:#0a1a22e6;box-shadow:0 14px 40px #0009;text-align:left}
+#main.cc-v5.cc-s2 #cc-card{display:block;position:relative;left:auto;bottom:auto;flex:none;margin-top:10px;width:min(380px,92%);padding:14px 18px;border:1px solid #9fb9bd55;border-radius:10px;background:#0a1a22e6;box-shadow:0 14px 40px #0009;text-align:left}
 #cc-card .cc-who{color:#8fd0c8;font-size:13px}
 #cc-card h3{font-family:Georgia,serif;font-size:24px;margin:4px 0 8px;padding-top:6px;border-top:1px solid #9fb9bd33}
 #cc-card p{margin:0 0 8px;font-size:14px;line-height:1.4}
