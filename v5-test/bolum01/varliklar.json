@@ -571,9 +571,9 @@
   {
    "kimlik": "adlitip_defne",
    "dosya": "adlitip_defne.webp",
-   "tur": "Oda sahnesi (Defne masada) — KULLANIM DIŞI: yüz çarpık ve orijinal portreye benzemiyor; yerine oda_adlitip + orijinal Defne görseli",
+   "tur": "Oda sahnesi (Defne masada oturur; 2026-12-30 yeniden üretildi: oyundaki Defne görseli kimlik referansı, oda_adlitip ortam referansı)",
    "sahne": "Adli Tıp · otopsi raporu",
-   "hazir": false
+   "hazir": true
   },
   {
    "kimlik": "cuzdan_bos",
