@@ -68,6 +68,8 @@ body.b1-play .b1-scene .b1-pan-hint{bottom:8px}
 .b1-rooms{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .b1-rooms button{min-height:44px;position:relative}
 .b1-rooms button.on{border-color:#c9a45c}
+.b1-music{width:100%;min-height:44px;border-radius:10px;background:#163038;border:1px solid #92ae9a55;color:#c9d6d2;text-align:left;padding:0 14px}
+.b1-music.on{border-color:#6fd2a4aa;color:#e8efe9}
 .b1-help{display:grid;gap:6px}
 .b1-help button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:8px 10px;text-align:left}
 .b1-help button.on{border-color:#c9a45c;background:#2b2a1c}

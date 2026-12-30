@@ -927,6 +927,7 @@ function decorateSettings() {
   const AUc = GA.audio;
   const n = [...AUc.reg.byId.values()].filter((e) => AUc.playable(e)).length, total = AUc.reg.byId.size;
   sec.insertAdjacentHTML('beforeend', `<h3>Ses ve altyazı</h3>
+    <label><input type="checkbox" data-ds="musicOn" ${dset.musicOn !== false ? 'checked' : ''}> Arka plan müziği açık <small>· kapatınca ses düzeyi korunur</small></label>
     <div class="ga-mixer">${AUc.CHANNELS.map(([k, name]) => `<label><span>${name}</span><input type="range" min="0" max="1" step="0.05" data-ds="${k}" value="${dset[k]}"><output>${Math.round(dset[k] * 100)}</output></label>`).join('')}</div>
     <label><input type="checkbox" data-ds="subtitles" ${dset.subtitles ? 'checked' : ''}> Altyazılar</label>
     <label>Seslendirme ${sel('source', [['dosya', 'Seslendirme dosyaları (dosya yoksa altyazı)'], ['kapali', 'Kapalı (yalnızca altyazı)']])}</label>
@@ -949,6 +950,7 @@ function decorateSettings() {
     const k = el.dataset.ds;
     dset[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     GA.saveDset();
+    if (k === 'musicOn' && !el.checked) GA.audio?.bg?.music?.pause();
     const o = el.nextElementSibling;
     if (o && o.tagName === 'OUTPUT') o.textContent = k === 'autoDelay' ? el.value + ' sn' : Math.round(el.value * 100);
   }));

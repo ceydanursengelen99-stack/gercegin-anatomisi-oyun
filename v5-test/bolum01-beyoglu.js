@@ -743,8 +743,16 @@ function dosya(tab) {
       ${news.length ? `<h4>Yenilikler</h4><ul class="b1-news">${news.map((m) => `<li>${esc(m.t)}</li>`).join('')}</ul>` : ''}
       ${talkLog()}</section>
     <section><h4>Ekip ve odalar</h4><div class="b1-rooms">${rooms.map(([p, t]) => `<button onclick="b1.closeDrawer();go('${p}')">${t}${(p === 'lab' && labReady()) || (p === 'digital' && jobReady()) ? '<i class="e1-dot"></i>' : ''}</button>`).join('')}</div></section>
+    <section><h4>Ses</h4><button class="b1-music${GA.audio?.musicOn?.() === false ? '' : ' on'}" aria-pressed="${GA.audio?.musicOn?.() !== false}" onclick="b1.toggleMusic(this)">${musicLabel()}</button></section>
     <section><h4>Yardım seviyesi</h4>${helpCards((k) => `onclick="b1.setHelp('${k}')"`)}
       <p><small>Yardım seviyesi puanı ve ödülü değiştirmez; uzmanlığından bağımsızdır.</small></p></section>`, 'dosya');
+}
+// Müzik aç/kapat (Dosya menüsü); ayar Ayarlar’daki “Arka plan müziği açık” ile aynıdır
+const musicLabel = () => (GA.audio?.musicOn?.() === false ? 'Müzik: Kapalı · aç' : 'Müzik: Açık · kapat');
+function toggleMusic(btn) {
+  const on = !(GA.audio?.musicOn?.() !== false); GA.audio?.setMusic?.(on);
+  if (btn) { btn.textContent = musicLabel(); btn.classList.toggle('on', on); btn.setAttribute('aria-pressed', String(on)); }
+  toast(on ? 'Müzik açıldı.' : 'Müzik kapatıldı.');
 }
 // Konuşma kaydı: geçilen konuşmalar dahil son satırlar Dosya’da okunur (önemli ipucu kaybolmaz)
 function talkLog() {
@@ -2168,7 +2176,7 @@ function decorateOffice() {
   else document.querySelector('.office-top20')?.insertAdjacentHTML('beforeend', `<p><small>Bölüm 01 ödülü: çerçeveli İstanbul fotoğrafı kazanıldı. Duvar görseli bekleniyor (${ART}${esc(ASSET.ofis_istanbul_fotografi?.dosya || 'ofis_istanbul_fotografi.webp')}).</small></p>`);
 }
 
-window.b1 = { panStep, panToX, panBottom, sayKey: (k, o) => say(DLG[k], o), canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
+window.b1 = { panStep, panToX, panBottom, toggleMusic, sayKey: (k, o) => say(DLG[k], o), canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
   labStart, labRead, speed, focusTask, _focusT: () => focusT, jobStart, jobRead, replay, raufKey, talkTo, ask, setAppr, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
   _state: () => s?.b1, _plan: () => plan(), _progress: () => progress(), _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), _teamGap: (ms) => { TEAM_GAP = ms; teamLast = 0; }, get _stuck() { return stuck; } };
 // Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).

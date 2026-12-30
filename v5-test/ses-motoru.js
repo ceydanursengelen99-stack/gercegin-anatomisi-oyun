@@ -22,7 +22,7 @@ A.esc = esc;
 // 1) AYARLAR
 // ---------------------------------------------------------------------------
 const KEY = 'ga-ses';
-const DEF = { master: 1, voice: 0.9, music: 0.45, ambient: 0.5, sfx: 0.6, notify: 0.7, subtitles: true, speed: 'normal', auto: false, autoDelay: 1.6, source: 'dosya' };
+const DEF = { master: 1, voice: 0.9, music: 0.45, musicOn: true, ambient: 0.5, sfx: 0.6, notify: 0.7, subtitles: true, speed: 'normal', auto: false, autoDelay: 1.6, source: 'dosya' };
 const read = (k) => { try { return JSON.parse(gaStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const saved = read(KEY), old = read('ga-dlg') || {};
 const set = (A.set = Object.assign({}, DEF));
@@ -31,7 +31,10 @@ else ['speed', 'auto', 'autoDelay', 'voice', 'sfx', 'source'].forEach((k) => { i
 // Eski “geçici tarayıcı sesi” (robotik sentez) kaldırıldı.
 if (!['dosya', 'kapali'].includes(set.source)) set.source = 'dosya';
 A.CHANNELS = [['master', 'Genel ses'], ['voice', 'Karakter konuşmaları'], ['music', 'Arka plan müziği'], ['ambient', 'Ortam sesleri'], ['sfx', 'Oyun efektleri'], ['notify', 'Bildirim sesleri']];
-A.vol = (ch) => Math.max(0, Math.min(1, set.master * (ch === 'master' ? 1 : set[ch] ?? 1)));
+A.vol = (ch) => (ch === 'music' && set.musicOn === false ? 0 : Math.max(0, Math.min(1, set.master * (ch === 'master' ? 1 : set[ch] ?? 1))));
+// Müzik aç/kapat: ses düzeyi (kaydırıcı) korunur; kapalıyken müzik hiç çalmaz.
+A.musicOn = () => set.musicOn !== false;
+A.setMusic = (on) => { set.musicOn = !!on; if (typeof GA !== 'undefined' && GA.saveDset) GA.saveDset(); else A.save(); if (!on && bg.music) bg.music.pause(); };
 A.save = () => { try { gaStorage.setItem(KEY, JSON.stringify(set)); } catch (e) { /* */ } A.applyVolumes(); };
 A.adopt = (o) => { if (!o || saved) return; Object.keys(DEF).forEach((k) => { if (o[k] !== undefined) set[k] = o[k]; }); if (!['dosya', 'kapali'].includes(set.source)) set.source = 'dosya'; A.save(); };
 
