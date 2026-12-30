@@ -1287,7 +1287,7 @@ function interviewView(k) {
       ${GA.sum('insight') ? (e.reads.includes(q.id) ? `<p class="ga-insight">${esc(readText(q))}</p>` : `<button class="b1-ibtn" onclick="b1.read('${q.id}')">Davranışı oku <small>uzmanlık</small></button>`) : ''}</div></div>` : '';
   return `<section class="e1-interview b1-int-v3${yer ? ' b1-int-yer' : ''}${tam ? ' b1-int-otur' : ''}"><div class="e1-int-suspect b1-alive${yer ? ' b1-int-stage' : ''}" data-emo="${apEmo || emo}" data-q="${q ? q.id : ''}" data-kisi="${k}"${yer ? ` style="--e:${yer[1] ?? 1}"` : ''}>${tam ? '' : personArt(k, true)}${yer ? intStage(k) : ''}</div>
     ${sub}
-    <div class="e1-int-panel b1-int-glass" data-yer="${esc(INT_YERAD[k] || '')}"><h2>${esc(P.name)}, ${P.age}</h2><p class="b1-int-role">${P.role === 'tanik' ? 'Tanık' : 'Şüpheli'} · ${esc(P.job.charAt(0).toUpperCase() + P.job.slice(1))}</p>
+    <div class="e1-int-panel b1-int-glass" data-yer="${esc(INT_YERAD[k] || '')}"><p class="b1-int-role">${P.role === 'tanik' ? 'Tanık' : 'Şüpheli'} · ${esc(P.job.charAt(0).toUpperCase() + P.job.slice(1))}</p><h2>${esc(P.name)}, ${P.age}</h2>${P.look ? (() => { const t = P.look.split(';').pop().trim(); return `<details class="b1-int-look"><summary>${esc(t.charAt(0).toLocaleUpperCase('tr') + t.slice(1))}.</summary><p>${esc(P.look)}.</p></details>`; })() : ''}
     ${GA.sum('reask') && P.reask && (e.talk[k] || []).length && !(e.fu || []).includes(k) ? `<p><button class="b1-qrow-b" onclick="b1.followUp('${k}')">Yeniden sor: tamamlayıcı bir ayrıntı <small>uzmanlık</small></button></p>` : ''}
     ${GA.sum('moneyNote') ? `<p class="ga-insight"><b>Mali profil:</b> ${esc(P.money)}</p>` : ''}
     ${(() => { // V4.6b: kilidi açılmamış soru gösterilmez. A3: temel / isteğe bağlı ayrımı + yaklaşım seçimi

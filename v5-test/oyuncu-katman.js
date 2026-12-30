@@ -93,7 +93,7 @@
     const sx = mirror ? -0.08 * vw : vw * 1.08, sy = vh * 1.12;   // ekran dışındaki omuz
     const vx = kx - ux, vy = H - ay, dx = sx - tx, dy = sy - ty;
     // boy: el, ekranın kısa kenarının en çok ~%46'sı (sahneyi kapatmasın); kol ucu ön planda kararır (CSS maskesi)
-    const k = Math.max(0.22, Math.min(kf * Math.min(vw, vh) / H, Math.hypot(dx, dy) / Math.hypot(vx, vy)));
+    const k = Math.max(Math.min(0.22, kf * Math.min(vw, vh) / H), Math.min(kf * Math.min(vw, vh) / H, Math.hypot(dx, dy) / Math.hypot(vx, vy)));
     const ang = Math.atan2(dy, dx) - Math.atan2(vy, vx);
     el.style.width = W + 'px'; el.style.height = H + 'px';
     el.style.transformOrigin = `${ux}px ${ay}px`;
@@ -124,10 +124,10 @@
     const vw = innerWidth, vh = innerHeight;
     // dinlenme yeri: bağlamın verdiği nokta (yüzde) ya da sağ alt
     // dar ekranda masa başı eller küçülür ve alta iner (düğmeleri örtmesin)
-    const dar = vw < 700, masa = c.mode === 'masa', kf = masa ? (dar ? 0.34 : 0.4) : 0.46, dy = masa && dar ? 0.05 : 0;
+    const dar = vw < 700, masa = c.mode === 'masa', kf = c.kf || (masa ? (dar ? 0.34 : 0.4) : 0.46), dy = masa && dar ? 0.05 : 0;
     const rest = c.rest || [0.78, 0.86];
     let tx = rest[0] * vw, ty = Math.min(0.97, rest[1] + dy) * vh;
-    if (c.mode === 'masa') { if (ptr) { tx += (ptr[0] - vw / 2) * 0.06; ty += (ptr[1] - vh / 2) * 0.05; } }
+    // masa başı eller yerinde durur: imleci izlemez
     const uzan = !!ptr && (Date.now() < touchT || (mouse && IZLE[c.poz]));
     if (!masa && uzan) { tx = ptr[0]; ty = ptr[1]; }
     // el yalnız tıklayınca/dokununca (ya da sürüklerken) uzanır, sonra köşeye çekilir: sahne açık kalır
@@ -175,7 +175,7 @@
   addEventListener('pointerdown', (ev) => {
     ptr = [ev.clientX, ev.clientY];
     mouse = ev.pointerType === 'mouse'; touchT = Date.now() + 750;
-    if (!cur || !layer) return;
+    if (!cur || !layer || cur.mode === 'masa') return;
     hand.classList.remove('bas'); void hand.offsetWidth; hand.classList.add('bas');
     kick(); setTimeout(kick, 800);
   }, { passive: true, capture: true });
