@@ -202,7 +202,14 @@ function speaker(who) {
   const ti = D.TEAM.findIndex((t) => t.key === who);
   if (ti >= 0) return speaker(ti);
   const v = D.VOICES[who] || { name: who };
-  return { key: who, name: v.name, role: v.role || '', art: GA.speakerArt?.(who) || '', team: -1 };
+  return { key: who, name: v.name, role: v.role || '', art: (who === 'oyuncu' ? playerTalkArt() : '') || GA.speakerArt?.(who) || '', team: -1 };
+}
+// Oyuncu konuşurken kariyer oluştururken seçtiği görünüm görünür (arka planı ayıklanmış sürüm varsa o).
+// Görüşme ve son sorguda gösterilmez: orada oyuncu zaten omuz üstü çekimle sahnede.
+function playerTalkArt() {
+  const L = Number.isInteger(s?.look) ? s.look : -1;
+  if (L < 0 || !playerArts[L] || page === 'suspects' || page === 'b1final') return '';
+  return CC_CUT.includes(L) ? `oyuncu/gorunum_kes_${L}.webp` : playerArts[L];
 }
 GA.speakerInfo = speaker;
 // Replik anahtarı: bağlam | konuşan | metin özeti. Kayıt defteri (ses/kayit/*.json)
