@@ -831,6 +831,11 @@ function panToX(fx) {
   w.classList.add('glide'); w.style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`;
   setTimeout(() => w.classList.remove('glide'), 400); panEdges();
 }
+// Sahnenin alt kenarını görünür kılar (yer seviyesindeki eşyalar şeridin altında kalmasın); yukarı kaydırma serbest kalır
+function panBottom() {
+  const w = $('#e1-world'); if (!w) return;
+  setPan(panX, -1e9); w.style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`;
+}
 function panEdges() {
   const sc = $('#b1-stage'), w = $('#e1-world'); if (!sc || !w) return;
   const mx = Math.max(0, (w.offsetWidth * zoom - sc.clientWidth) / 2);
@@ -2163,7 +2168,7 @@ function decorateOffice() {
   else document.querySelector('.office-top20')?.insertAdjacentHTML('beforeend', `<p><small>Bölüm 01 ödülü: çerçeveli İstanbul fotoğrafı kazanıldı. Duvar görseli bekleniyor (${ART}${esc(ASSET.ofis_istanbul_fotografi?.dosya || 'ofis_istanbul_fotografi.webp')}).</small></p>`);
 }
 
-window.b1 = { panStep, panToX, sayKey: (k, o) => say(DLG[k], o), canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
+window.b1 = { panStep, panToX, panBottom, sayKey: (k, o) => say(DLG[k], o), canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
   labStart, labRead, speed, focusTask, _focusT: () => focusT, jobStart, jobRead, replay, raufKey, talkTo, ask, setAppr, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
   _state: () => s?.b1, _plan: () => plan(), _progress: () => progress(), _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), _teamGap: (ms) => { TEAM_GAP = ms; teamLast = 0; }, get _stuck() { return stuck; } };
 // Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).

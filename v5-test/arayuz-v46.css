@@ -129,7 +129,7 @@ html[data-page=home],html[data-page=home] body{overflow:hidden}
   .b1-bar button{flex-direction:column;gap:1px;font-size:11px;padding:2px 0}
   .b1-bar button .b1-ic{width:18px;height:18px}
   /* Telefon: araçlar sahnenin altında ayrı kompakt sıra (alt sekmelerle iki sıra); sahneyi örtmez */
-  body.b1-play .b1-scene:not(.avl-gate) .b1-stage:has(.dp-tools:not(:empty)){bottom:calc(var(--b1-bar) + 50px);overflow:visible;clip-path:inset(0 0 -50px 0)}
+  body.b1-play .b1-scene:not(.avl-gate) .b1-stage:has(.dp-tools:not(:empty)):not(:has(.avl-res)){bottom:calc(var(--b1-bar) + 50px);overflow:visible;clip-path:inset(0 0 -50px 0)}
   .dp-tools:not(:empty){left:0;right:0;top:auto;bottom:-50px;height:50px;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;border-radius:0;border-width:1px 0 0;background:#050c10f2;padding:3px 6px;z-index:20}
   .dp-tools .dp-tfold{display:none!important}
   .dp-tools:not(.open) .dp-t{display:inline-flex}
