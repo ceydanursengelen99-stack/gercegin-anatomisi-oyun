@@ -553,6 +553,55 @@
    "tur": "Arka plan (insansız)",
    "sahne": "Adli Tıp · otopsi odası",
    "hazir": true
+  },
+  {
+   "kimlik": "gorusme_hasan_otur",
+   "dosya": "gorusme_hasan_otur.webp",
+   "tur": "Görüşme sahnesi (karakter oturur; yüz orijinal görselden aktarıldı)",
+   "sahne": "Görüşme · Hasan’ın çay ocağı",
+   "hazir": true
+  },
+  {
+   "kimlik": "gorusme_nermin_otur",
+   "dosya": "gorusme_nermin_otur.webp",
+   "tur": "Görüşme sahnesi (karakter oturur; yüz orijinal görselden aktarıldı)",
+   "sahne": "Görüşme · Nermin Aksoy’un evi",
+   "hazir": true
+  },
+  {
+   "kimlik": "adlitip_defne",
+   "dosya": "adlitip_defne.webp",
+   "tur": "Oda sahnesi (Defne masada; yüz oyundaki görselden aktarıldı)",
+   "sahne": "Adli Tıp · otopsi raporu",
+   "hazir": true
+  },
+  {
+   "kimlik": "cuzdan_bos",
+   "dosya": "cuzdan_bos.webp",
+   "tur": "Delil katmanı (boş cüzdan; fiş ve kimlik çıkarılmış hâli, cüzdanın kendisi orijinal görselden)",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "cuzdan_fis",
+   "dosya": "cuzdan_fis.webp",
+   "tur": "Delil katmanı (fiş; orijinal cüzdan görselinden ayrıldı)",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "cuzdan_kimlik",
+   "dosya": "cuzdan_kimlik.webp",
+   "tur": "Delil katmanı (nüfus cüzdanı; orijinal cüzdan görselinden ayrıldı)",
+   "sahne": "Asmalı Merdiven",
+   "hazir": true
+  },
+  {
+   "kimlik": "gorev_cantasi",
+   "dosya": "gorev_cantasi.webp",
+   "tur": "Ekipman ekranı (görev çantası ve araçlar)",
+   "sahne": "Merkez · Görev çantası",
+   "hazir": true
   }
  ],
  "alanlar": {

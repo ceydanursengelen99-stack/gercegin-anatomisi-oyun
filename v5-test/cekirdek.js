@@ -272,7 +272,7 @@ function show() {
   if (!el) { el = document.createElement('aside'); el.id = 'ga-talk'; document.body.append(el); }
   el.dataset.emo = L.emo;
   el.dataset.who = sp.key;
-  el.className = 'speaking' + (dset.subtitles ? '' : ' ga-nosubs');
+  el.className = 'speaking' + (dset.subtitles ? '' : ' ga-nosubs') + (sp.team >= 0 ? ' ga-team' : ' ga-kisi');
   const art = sp.art ? emoArt(sp, L.emo) : null;
   el.innerHTML = `${art ? `<div class="ga-talk-figure"><img class="ga-talk-art" src="${art.src}" alt="${esc(sp.name)}"></div>` : ''}
     <div class="ga-talk-box" role="dialog" aria-label="${esc(sp.name)} konuşuyor">

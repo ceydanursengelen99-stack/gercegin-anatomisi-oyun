@@ -54,7 +54,7 @@
   function rowHtml(r, e, c) {
     const okRow = (e.adli.q || []).map((id) => A.claims.find((x) => x.id === id)).some((x) => x && rightRow(x) === r.id);
     const bad = wrongAt === r.id;
-    return `<button type="button" class="at-row${okRow ? ' ok' : ''}${bad ? ' bad' : ''}" data-row="${r.id}" ${c ? '' : 'disabled'}><span>${esc(r.k)}</span><em>${esc(r.v)}</em></button>`;
+    return `<button type="button" class="at-row${okRow ? ' ok' : ''}${bad ? ' bad' : ''}" data-row="${r.id}" ${c ? '' : 'disabled'}><i class="at-radio" aria-hidden="true"></i><span>${esc(r.k)}</span><em>${esc(r.v)}</em></button>`;
   }
   const rightRow = (c) => (c.id === 'alkol' ? 'alkol' : 'neden');
 
@@ -84,12 +84,12 @@
           ${e.adli.read ? '<p class="at-stamp">DOSYAYA EKLENDİ</p>' : ''}
         </article>
         <aside class="at-side">
-          ${c ? `<div class="at-claim"><small>${esc(c.by)} · ${solved + 1}/${A.claims.length}</small><q>${esc(c.text.replace(/[“”]/g, ''))}</q><p>${esc(c.ask)}</p></div>`
+          ${c ? `<div class="at-claim"><small>${esc(c.by)} · ${solved + 1}/${A.claims.length}</small><q>${esc(c.text.replace(/[“”]/g, ''))}</q><p>${esc(c.ask.replace('satıra dokun', 'satırı seç').replace('satıra dokun', 'satırı seç'))}</p>${A.claims.filter((x) => x.id !== c.id && !(e.adli.q || []).includes(x.id)).map((x) => `<p class="at-next">${esc(x.by)}: ${esc(x.text)}</p>`).join('')}</div>`
             : `<div class="at-claim done"><small>SONUÇ</small><p><b>Sarhoşluğa bağlı düşme bulgusu yok.</b> Kanda alkol 0,00 promil; içki paltoya dökülmüş. Ölüm köşeli taş bir yüzeye çarpmadan; ayrı silah yok. Beden ölümden sonra taşınmış.</p></div>`}
-          <ul class="at-list">${A.claims.map((x) => `<li class="${(e.adli.q || []).includes(x.id) ? 'ok' : ''}">${esc(x.by)}: ${esc(x.text)}${(e.adli.q || []).includes(x.id) ? ' <b>Çürütüldü</b>' : ''}</li>`).join('')}</ul>
+          <ul class="at-list"${c ? ' hidden' : ''}>${A.claims.map((x) => `<li class="${(e.adli.q || []).includes(x.id) ? 'ok' : ''}">${esc(x.by)}: ${esc(x.text)}${(e.adli.q || []).includes(x.id) ? ' <b>Çürütüldü</b>' : ''}</li>`).join('')}</ul>
           <div class="e1-actions">${e.adli.read ? `<button class="e1-primary" onclick="go('b1scene')">Olay yerine dön</button><button onclick="openTablet('kurban')">Tablette kurban dosyası</button>` : ''}</div>
         </aside>
-      </div></section>`;
+      </div>${K.art('adlitip_defne') ? '<div class="at-plate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Defne Saran · <span>Adli bilimler uzmanı</span></div>' : ''}</section>`;
   }
 
   function pick(id) {

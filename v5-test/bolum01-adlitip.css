@@ -55,3 +55,30 @@
 .b1-adli .at-bar{height:8px;border-radius:8px;background:#ffffff1a;overflow:hidden;margin:10px 0}
 .b1-adli .at-bar i{display:block;height:100%;background:linear-gradient(90deg,#c9a46a,#e8cf9c);transition:width 1s linear}
 .b1-adli .at-left{margin:0 0 10px;font-size:15px}
+/* GR3 · Adli Tıp: rapor solda büyük; Defne arka planda masasında; sağ üstte iddia kartı; satırlarda seçim halkası */
+.b1-adli .at-row{grid-template-columns:22px 120px 1fr;align-items:start}
+.b1-adli .at-radio{width:16px;height:16px;border-radius:50%;border:1.6px solid #6b6152;margin-top:2px;background:#fff8}
+.b1-adli .at-row:not(:disabled):hover .at-radio{border-color:#2f6f68}
+.b1-adli .at-row.ok .at-radio{background:radial-gradient(#2f8a5a 45%,#fff8 50%);border-color:#2f8a5a}
+.b1-adli .at-row.bad .at-radio{border-color:#c04332}
+.b1-adli .at-next{margin-top:10px!important;padding-top:10px;border-top:1px solid #cfe3df30;font-size:13px!important;color:#a9bcb9}
+.at-plate{display:none}
+@media(min-width:1000px){
+  #main.b1-p-b1adli:has(.at-plate){background-size:max(118%,calc((100svh - 52px)*1.79*1.18)) auto;background-position:0% 40%}
+  #main.b1-p-b1adli:has(.at-plate)>.b1-adli.e1-room{margin-right:0;background:none;max-width:none}
+  .b1-adli:has(.at-plate)>.tag,.b1-adli:has(.at-plate)>h2{display:none}
+  .b1-adli:has(.at-plate) .at-wrap{display:block;position:relative;min-height:calc(100svh - 190px)}
+  .b1-adli:has(.at-plate) .at-doc{width:min(600px,44vw);margin-top:18px}
+  .b1-adli:has(.at-plate) .at-side{position:absolute;top:0;right:1vw;width:min(330px,23vw);background:none;border:0;padding:0;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .b1-adli:has(.at-plate) .at-claim{background:#08151bd9;border:1px solid #cfe3df40;border-radius:10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .b1-adli:has(.at-plate) .at-claim small{letter-spacing:.02em;font-size:13px}
+  .b1-adli:has(.at-plate) .at-claim q{font-size:21px}
+  .at-plate{display:inline-flex;align-items:center;gap:8px;position:fixed;z-index:2;right:16vw;bottom:118px;padding:9px 16px;border-radius:8px;background:#08151be0;border:1px solid #cfe3df55;color:#e9f0ee;font-size:15px;box-shadow:0 6px 18px #0008}
+  .at-plate svg{width:18px;height:18px;color:#6fd3c4}
+  .at-plate span{color:#a9bcb9}
+}
+@media(min-width:1000px){
+  #main.b1-p-b1adli:has(.at-plate){background-size:max(125%,calc((100svh - 52px)*1.79)) auto;background-position:0% 28%}
+  .b1-adli:has(.at-plate) .at-side{right:auto;left:min(calc(44vw + 70px),660px);width:min(280px,20vw);top:24px}
+  .at-plate{right:auto;left:max(64vw,calc(100vw - 520px))}
+}

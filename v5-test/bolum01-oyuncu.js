@@ -48,7 +48,7 @@
     return null; // görüşmeler: el yok, omuz üstü görünüm var
   });
   // Görüşmeler: yalnız tanık/şüpheli sorgusu ve son sorgu ekranı (konuşanın görselinin içinde kalır)
-  OYUNCU.omuz('.e1-int-suspect');
+  // GR3: tanık/şüpheli görüşmelerinde oyuncunun sırtı gösterilmez (sahne kişiye ait)
   OYUNCU.omuz('.b1-conf-art');
   // Ekip ve sahne içi konuşmalarda (Demir, Murat'ın avlu çıkışı…) omuz yok: konuşanın görselinin üstüne biniyordu
 })();

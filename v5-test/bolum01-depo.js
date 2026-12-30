@@ -235,7 +235,8 @@
   }
   function gateSay() { GA.audio?.sfx?.('tik'); say(st().fon ? FSAY.gate : FSAY.gate0); }
   function toolsHtml() {
-    const tool = (k, t, d) => `<button class="dp-t${mode === k ? ' on' : ''}" data-tool="${k}" aria-pressed="${mode === k}" title="${d}">${t}</button>`;
+    const KEYN = { el: 1, fener: 2, buyutec: 3, foto: 4 }, ICN = { el: 'hand', fener: 'torch', buyutec: 'lens', foto: 'photo' };
+    const tool = (k, t, d) => `<button class="dp-t${mode === k ? ' on' : ''}" data-tool="${k}" aria-pressed="${mode === k}" title="${d} (kısayol ${KEYN[k]})">${K.UI?.[ICN[k]] || ''}<span>${t}</span><kbd aria-hidden="true">${KEYN[k]}</kbd></button>`;
     if (gated() && !st().fon) return '<div class="dp-tools" style="display:none"></div>';
     const foto = fotoOk() && E()?.area === 'depo' && !gated() ? tool('foto', 'Fotoğraf', 'Kira dosyasındaki eski fotoğrafla karşılaştır') : '';
     const fbar = mode === 'foto' ? `<button class="dp-flip" data-tool="flip">${cut >= 50 ? 'Odayı göster' : 'Fotoğrafı göster'}</button><span class="dp-fcount" role="status">Fark ${ff().length}/${FARK.length}</span>${frun() ? `<span class="dp-ftime${fleft() <= 20 ? ' low' : ''}" title="Kalan süre">${fmt(fleft())}</span>` : ''}` : '';
@@ -517,6 +518,16 @@
     if (!RM() && ev.pointerType !== 'touch') { w.style.setProperty('--px', ((p[0] - 50) / 50).toFixed(3)); w.style.setProperty('--py', ((p[1] - 50) / 50).toFixed(3)); }
     if (mode === 'el') return;
     if (ev.pointerType === 'mouse' || ev.buttons || ev.type === 'pointerdown') { ptr = p; place(); }
+  }
+  // GR3: araç kısayolları 1–4 (araç çubuğunda yazan rakamlar). Yalnız çubuk görünürken ve yazı alanında değilken.
+  if (!window.__dpToolKeys) {
+    window.__dpToolKeys = true;
+    document.addEventListener('keydown', (ev) => {
+      if (ev.ctrlKey || ev.metaKey || ev.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target?.tagName || '') || ev.target?.isContentEditable) return;
+      const k = { 1: 'el', 2: 'fener', 3: 'buyutec', 4: 'foto' }[ev.key]; if (!k) return;
+      const b = document.querySelector(`.dp-tools [data-tool="${k}"]`); if (!b || !b.offsetParent) return;
+      ev.preventDefault(); b.click();
+    });
   }
   function onKey(ev) {
     if (mode === 'el' || !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(ev.key)) return;

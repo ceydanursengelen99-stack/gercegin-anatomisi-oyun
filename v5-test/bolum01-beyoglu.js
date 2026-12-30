@@ -386,7 +386,7 @@ function goObj(a, id) {
   // (Çaylak: nesne parlar · Araştırmacı: bölge işaretlenir · Uzman: yalnız mekân). Dokunmak oyuncunun işi.
   // Yarıda bırakılmış bir inceleme (adım > 0) ise kaldığı yerden açılır: bu bir gezinme, yeni iş değil.
   // 3. kademe ipucunun “Beni oraya götür”ü her seviyede nesneyi parlatır.
-  if (GA.help() === 'uzman' && !mark) return;
+  if (GA.help() === 'uzman') return; // GR3: Uzman’da delilin yerini gösteren hiçbir ışık yok (ipucu 3. kademe dahil)
   if (depoLocked() && a === 'depo') return; // kilit incelemesi toArea içinde açılır
   if (a === 'depo' && window.b1.depo?.gated?.()) return; // önce yedi fark
   if (a === 'avlu' && window.b1.avlu && !window.b1.avlu.passed()) return; // önce avlu araması
@@ -495,12 +495,28 @@ function startCase() {
   toArea(e.area || 'sokak', true);
   if (!e.helpPicked) setTimeout(helpPick, 80);
 }
+// GR3: üç seviyenin farkı bir bakışta. Maddeler koddaki gerçek davranışı söyler (STUCK_MS, goObj, idleArrow).
+const HELP_ROWS = {
+  caylak: [[1, 'Yön okları'], [1, 'Hedef nesne hafifçe parlar'], [1, 'Takılınca 45 sn sonra yardım'], [1, 'Hareket öğreticileri']],
+  arastirmaci: [[0, 'Yön okları'], [1, 'Yalnız bölge işaretlenir'], [1, 'Takılınca 75 sn sonra hatırlatma'], [1, 'Hareket öğreticileri']],
+  uzman: [[0, 'Yön okları'], [0, 'Delilin yerini gösteren ışık yok'], [0, 'Kendiliğinden yardım yok'], [1, 'İpucu yalnız sen istersen']],
+};
+const HELP_IC = {
+  caylak: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3zM9 19h6M10 22h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  arastirmaci: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 15l6 6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
+  uzman: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6-5.3-3-5.3 3 1.2-6L3.4 9.3l6-.7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>',
+};
+function helpCards(attr) {
+  return `<div class="b1-help b1-help3">${['caylak', 'arastirmaci', 'uzman'].map((k) => `<button ${attr(k)} class="b1-hcard${GA.help() === k ? ' on' : ''}" aria-pressed="${GA.help() === k}">
+    ${k === 'caylak' ? '<em class="b1-hrec">Önerilen · İlk kez oynayanlar için</em>' : ''}<i class="b1-hic">${HELP_IC[k]}</i><b>${GA.HELP_NAMES[k]}</b>
+    <ul>${HELP_ROWS[k].map(([ok, t]) => `<li class="${ok ? 'y' : 'n'}"><span aria-hidden="true">${ok ? '✓' : '✕'}</span>${ok ? '' : '<span class="b1-sr">Yok: </span>'}${esc(t)}</li>`).join('')}</ul></button>`).join('')}</div>`;
+}
 // V4.1: bölüm başında yardım seviyesi (uzmanlıktan bağımsız; puanı ve ödülü değiştirmez). Sonradan Dosya’dan değişir.
 function helpPick() {
   if (E().helpPicked) return;
   modal(`<div id="b1-helppick"><div class="tag">YARDIM SEVİYESİ</div><h2>Nasıl oynamak istersin?</h2>
     <p>Bu seçim puanını, ödülünü ve uzmanlığını değiştirmez. İstediğin zaman Dosya’dan değiştirebilirsin.</p>
-    <div class="b1-help">${['caylak', 'arastirmaci', 'uzman'].map((k) => `<button data-help="${k}" class="${GA.help() === k ? 'on' : ''}"><b>${GA.HELP_NAMES[k]}</b><small>${HELP_TXT[k]}</small></button>`).join('')}</div></div>`, (m) => {
+    ${helpCards((k) => `data-help="${k}"`)}</div>`, (m) => {
     m.querySelectorAll('[data-help]').forEach((b) => b.addEventListener('click', () => { GA.setHelp(b.dataset.help); E().helpPicked = true; persist(); closeModal(); refreshAny(); }));
     m.querySelector('.e1-x').addEventListener('click', () => { E().helpPicked = true; persist(); });
   });
@@ -650,24 +666,45 @@ function btnLabel(x) {
   if (x.area === 'depo' && x.hereBtn) return x.hereBtn;
   return GA.help() === 'caylak' ? 'Yerini göster' : 'Bölgeyi göster';
 }
+// GR3: ortak arayüz simgeleri (tüm ekranlarda aynı çizgi dili)
+const svgI = (d, f) => `<svg class="b1-ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</g></svg>`;
+const UI = {
+  pin: svgI('<path d="M12 21s-6-5.6-6-11a6 6 0 0 1 12 0c0 5.4-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/>'),
+  chev: svgI('<path d="M9 6l6 6-6 6"/>'),
+  send: svgI('<path d="M21 3L10 14M21 3l-7 18-4-7-7-4z"/>'),
+  menu: svgI('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+  bag: svgI('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/>'),
+  mind: svgI('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>'),
+  folder: svgI('<path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+  bulb: svgI('<path d="M9 18h6M10 21h4M8.5 14.5A5 5 0 1 1 15.5 14.5c-.7.6-1 1.3-1 2.5h-5c0-1.2-.3-1.9-1-2.5z"/>'),
+  hand: svgI('<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v7c0 4-2.5 8-7 8-3 0-4.5-1.5-6-4l-1.6-2.8a1.5 1.5 0 0 1 2.6-1.5L8 15"/>'),
+  torch: svgI('<path d="M14 3l7 7-4 2-5-5zM12 7l-8.5 8.5a2 2 0 0 0 0 2.8l2.2 2.2a2 2 0 0 0 2.8 0L17 12M5 3v2M2 6h2M8 2l-1 1.5"/>'),
+  lens: svgI('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l6 6"/>'),
+  eye: svgI('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+  photo: svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-8 8"/>'),
+};
 function topStrip() {
   const e = E(), x = mainGoal(), here = page === 'b1scene' ? AREAS[e.area].short : ({ b1adli: 'Adli Tıp', lab: 'Laboratuvar', digital: 'Bilişim', suspects: 'Görüşmeler', interview: 'Görüşmeler', archive: 'Arşiv', evidence: 'Deliller', b1board: 'Pano', b1final: 'Son sorgu', tablet: 'Tablet' })[page] || '';
   // Zaten hedef ekrandaysan “oraya git” düğmesi gösterilmez (işlevsiz düğme olmasın); Uzman o mekândaysa da gösterilmez
   // V4.2: hedef mekândaysan düğme “X’e git” demez; doğrudan yapılacak işi söyler (Çaylak/Araştırmacı)
   const lbl = x ? btnLabel(x) : '';
-  const goBtn = x && x.act !== `go('${page}')` && !(x.area && page === 'b1scene' && e.area === x.area && GA.help() === 'uzman') ? `<button class="b1-go" onclick="b1.run(${esc(JSON.stringify(x.act))})" aria-label="${esc(lbl)}">${esc(lbl)}</button>` : '';
-  return `<div id="b1-top" class="b1-top"><button class="b1-loc" onclick="b1.places()" aria-label="Mekân değiştir">${esc(here)} ▾</button>
-    <div class="b1-goal"><button class="b1-goal-t" onclick="b1.dosya('gorevler')"><small>HEDEF</small><span>${esc(x ? x.t : 'Dosya kapandı.')}</span></button>${goBtn}</div>
-    <div class="b1-metrics"><span class="b1-metric" data-m="dava" title="Dava ilerlemesi: tamamlanan görevler. Teorinin doğru olup olmadığını söylemez.">Dava ilerlemesi %${progress()}</span>${(() => { const x = support(); return `<span class="b1-metric" data-m="destek" data-s="${x.k}" title="${esc(x.tip)}">Kanıt desteği: ${esc(x.t)}</span>`; })()}</div></div>`;
+  const goBtn = x && x.act !== `go('${page}')` && !(x.area && page === 'b1scene' && e.area === x.area && GA.help() === 'uzman') ? `<button class="b1-go" onclick="b1.run(${esc(JSON.stringify(x.act))})" aria-label="${esc(lbl)}">${UI.send}${esc(lbl)}</button>` : '';
+  const pr = progress();
+  return `<div id="b1-top" class="b1-top b1-top3"><button class="b1-loc" onclick="b1.places()" aria-label="Mekân değiştir: ${esc(here)}">${UI.pin}<span>${esc(here)}</span>${UI.chev}</button>
+    <div class="b1-goal"><button class="b1-goal-t" onclick="b1.dosya('gorevler')"><small>HEDEF</small><span>${esc(x ? x.t : 'Dosya kapandı.')}</span></button></div>
+    <div class="b1-metrics"><span class="b1-metric" data-m="dava" title="Dava ilerlemesi: tamamlanan görevler. Teorinin doğru olup olmadığını söylemez.">Dava<span class="b1-sr"> ilerlemesi</span> %${pr}<i class="b1-pbar" aria-hidden="true"><i style="width:${pr}%"></i></i></span>${(() => { const x = support(); return `<span class="b1-metric" data-m="destek" data-s="${x.k}" title="${esc(x.tip)}"><span class="b1-mlab">Kanıt desteği: </span>${esc(x.t)}</span>`; })()}</div>${goBtn}
+    <button class="b1-menu" onclick="b1.dosya()" aria-label="Menü: Dosya, odalar ve yardım seviyesi">${UI.menu}</button></div>`;
 }
 function bottomBar() {
   const e = E(), n = e.newsN || 0, ready = labReady() || jobReady();
+  if (e.cantaSeen == null) e.cantaSeen = e.ev.length;
+  setTimeout(() => window.b1?.zihin?.notify?.(), 0); // GR3: yeni delilde Çanta kısa süre parlar (açınca söner)
   const badge = (t, cls = '') => t ? `<i class="b1-badge ${cls}">${t}</i>` : '';
   return `<nav id="b1-bar" class="b1-bar" aria-label="Soruşturma">
-    <button data-bar="canta" onclick="b1.canta()">Çanta${badge(e.ev.length)}</button>
-    <button data-bar="zihin" onclick="b1.zihin.open()">Zihin${window.b1?.zihin?.badge?.() || ''}</button>
-    <button data-bar="dosya" onclick="b1.dosya()" aria-label="Dosya${ready ? ', hazır sonuç var' : n ? ', yeni kayıt var' : ''}">Dosya${ready ? badge('!', 'new') : n ? '<i class="b1-badge dot" aria-hidden="true"></i>' : ''}</button>
-    <button data-bar="ipucu" onclick="b1.hint()">İpucu</button>${window.b1?.mini?.avBtn?.() || ''}</nav>`;
+    <button data-bar="canta" onclick="b1.canta()"${e.ev.length > (e.cantaSeen ?? e.ev.length) ? ' class="b1-glow"' : ''}>${UI.bag}<span>Çanta</span>${badge(e.ev.length)}</button>
+    <button data-bar="zihin" onclick="b1.zihin.open()">${UI.mind}<span>Zihin</span>${window.b1?.zihin?.badge?.() || ''}</button>
+    <button data-bar="dosya" onclick="b1.dosya()" aria-label="Dosya${ready ? ', hazır sonuç var' : n ? ', yeni kayıt var' : ''}">${UI.folder}<span>Dosya</span>${ready ? badge('!', 'new') : n ? '<i class="b1-badge dot" aria-hidden="true"></i>' : ''}</button>
+    <button data-bar="ipucu" onclick="b1.hint()">${UI.bulb}<span>İpucu</span></button>${window.b1?.mini?.avBtn?.() || ''}</nav>`;
 }
 // Çekmece (Çanta / Dosya / Mekânlar): sahnenin üstünde, kapatınca kaldığın yere dönersin
 function drawer(title, body, cls = '') {
@@ -684,6 +721,7 @@ function spxBtn(where, cls = '') {
 }
 function closeDrawer() { const el = document.getElementById('b1-drawer'); if (el) el.remove(); }
 function canta() {
+  E().cantaSeen = E().ev.length; document.querySelector('#b1-bar [data-bar=canta]')?.classList.remove('b1-glow');
   const e = E(), a = e.area, n = ZH.areaCount(e, a), scanN = GA.sum('scan') - (e.scans[a] || 0);
   const tools = [['Büyüteç', 'İncelemede bir yüzeyi yakından tarar.'], ['Fener', 'Karanlık köşeleri aydınlatır (depoda sahnenin altındaki araç çubuğundan).'], ['UV lambası', 'İncelemede gözle görülmeyen izleri gösterir.']];
   drawer('Çanta', `<section><h4>Araçlar</h4><div class="b1-tools">${tools.map(([t, d]) => `<div class="b1-tool"><b>${t}</b><small>${d}</small></div>`).join('')}
@@ -705,7 +743,7 @@ function dosya(tab) {
       ${news.length ? `<h4>Yenilikler</h4><ul class="b1-news">${news.map((m) => `<li>${esc(m.t)}</li>`).join('')}</ul>` : ''}
       ${talkLog()}</section>
     <section><h4>Ekip ve odalar</h4><div class="b1-rooms">${rooms.map(([p, t]) => `<button onclick="b1.closeDrawer();go('${p}')">${t}${(p === 'lab' && labReady()) || (p === 'digital' && jobReady()) ? '<i class="e1-dot"></i>' : ''}</button>`).join('')}</div></section>
-    <section><h4>Yardım seviyesi</h4><div class="b1-help">${['caylak', 'arastirmaci', 'uzman'].map((k) => `<button class="${GA.help() === k ? 'on' : ''}" onclick="b1.setHelp('${k}')" aria-pressed="${GA.help() === k}"><b>${GA.HELP_NAMES[k]}</b><small>${HELP_TXT[k]}</small></button>`).join('')}</div>
+    <section><h4>Yardım seviyesi</h4>${helpCards((k) => `onclick="b1.setHelp('${k}')"`)}
       <p><small>Yardım seviyesi puanı ve ödülü değiştirmez; uzmanlığından bağımsızdır.</small></p></section>`, 'dosya');
 }
 // Konuşma kaydı: geçilen konuşmalar dahil son satırlar Dosya’da okunur (önemli ipucu kaybolmaz)
@@ -1194,15 +1232,19 @@ function peopleView() {
   const e = E();
   if (talkWith) return interviewView(talkWith);
   if (!flag('idil')) { setFlag('idil'); persist(); setTimeout(() => say(DLG.idil_ilk), 300); }
+  // GR3: kişi dosyaları — büyük, eşit kartlar; kişi kendi mekânında; ilerleme çubuğu; yeni soru turkuaz; sıradaki görüşme vurgulu
+  const openN = (k) => PEOPLE[k].q.filter((q) => (q.needs || []).every(cond) && !asked(k, q.id)).length;
+  const coreLeft = (k) => (D.INTERVIEW.core[k] || []).filter((id) => !asked(k, id) && (PEOPLE[k].q.find((x) => x.id === id)?.needs || []).every(cond)).length;
+  const next = ['hasan', 'ece', 'mkeskin', 'nermin', 'emre'].find((k) => e.met.includes(k) && coreLeft(k) > 0);
   const card = (k) => {
     const P = PEOPLE[k];
     if (!e.met.includes(k)) return `<div class="e1-sus unknown"><div class="e1-sus-slot"><b>?</b></div><b>${P.role === 'tanik' ? 'Tanık' : 'Şüpheli'}</b><small>Olay yerini incelemeye devam et</small></div>`;
-    const open = P.q.filter((q) => (q.needs || []).every(cond) && !asked(k, q.id)).length, bg = INT_YER[k] && art(INT_YER[k][0]);
-    return `<button class="e1-sus${open ? ' yeni' : ''}" data-kisi="${k}" onclick="b1.talkTo('${k}')"><span class="b1-sus-pic"${bg ? ` style="background-image:url('${bg}')"` : ''}>${personArt(k)}</span><b>${esc(P.name)}</b><small>${P.age} · ${esc(P.job)}</small><span>${(e.talk[k] || []).length}/${P.q.length} soru${open ? ` · ${open} yeni` : ''}</span><i class="b1-sus-go" aria-hidden="true">Görüş</i></button>`;
+    const open = openN(k), tam = INT_TAM[k] && art(INT_TAM[k]), bg = tam || (INT_YER[k] && art(INT_YER[k][0])), n = (e.talk[k] || []).length, pct = Math.round((100 * n) / P.q.length);
+    return `<button class="e1-sus${open ? ' yeni' : ''}${k === next ? ' sirada' : ''}" data-kisi="${k}" onclick="b1.talkTo('${k}')"><span class="b1-sus-pic${tam ? ' tam' : ''}"${bg ? ` style="background-image:url('${bg}')"` : ''}>${tam ? '' : personArt(k)}${open ? `<em class="b1-sus-new">${open} yeni soru</em>` : ''}${k === next ? '<em class="b1-sus-next">Sıradaki görüşme</em>' : ''}</span><b>${esc(P.name)}</b><small>${P.age} · ${esc(P.job)}</small><i class="b1-sus-bar" aria-hidden="true"><i style="width:${pct}%"></i></i><span>${n}/${P.q.length} soru${open ? ` · ${open} yeni` : ''}</span><i class="b1-sus-go" aria-hidden="true">${n ? 'Görüşmeye devam et' : 'Görüş'}</i></button>`;
   };
   const metN = (ks) => ks.filter((k) => e.met.includes(k)).length;
-  return `<section class="e1-room b1-room interview"><div class="tag">GÖRÜŞMELER · İDİL VURAL</div><h2>Tanıklar ve şüpheliler</h2>${perfBar()}
-    <p>İdil: “Tedirginlik tek başına suçluluk değildir. Somut delil olmadan kimseyi suçlamayacağız.”</p>
+  return `<section class="e1-room b1-room interview b1-dosyalar"><div class="b1-dos-head"><div><h2>Tanıklar ve şüpheliler</h2>
+    <p>İdil Vural · Suç psikolojisi ve sorgu uzmanı<br><q>Tedirginlik tek başına suçluluk değildir. Somut delil olmadan kimseyi suçlamayacağız.</q></p></div>${perfBar()}</div>
     <div class="b1-susrow"><div class="b1-susgrp tanik"><h3>Tanıklar <small>(${metN(['hasan', 'ece'])})</small></h3><div class="e1-susgrid">${['hasan', 'ece'].map(card).join('')}</div></div>
     <div class="b1-susgrp supheli"><h3>Şüpheliler <small>(${metN(['mkeskin', 'nermin', 'emre'])})</small></h3><div class="e1-susgrid">${['mkeskin', 'nermin', 'emre'].map(card).join('')}</div></div></div>
     <div class="e1-diglist b1-mt b1-contrabar"><article class="${e.puz.p4 ? 'ok' : ''}"><b>Bulmaca 4 · Çelişen ifadeler</b>${e.puz.p4 ? '<span>Tamamlandı</span><button onclick="b1.puzzle(\'p4\')">Tekrar aç</button>' : p4Missing().length ? lockedRow('p4') : '<button class="e1-primary" onclick="b1.puzzle(\'p4\')">İfadeleri yan yana koy</button>'}</article></div>
@@ -1211,35 +1253,52 @@ function peopleView() {
 // Görüşme mekânları: insansız arka plan + kişinin kendi görseli (yüzü değişmez) + masanın ön kenarı ön katman.
 // [görsel kimliği, masanın üst kenarı (görsel yüksekliğine oran; null = masa yok)]
 const INT_YER = { mkeskin: ['gorusme_bakkal', 0.743], nermin: ['gorusme_ev', 0.765], hasan: ['gorusme_cayocagi', 0.783], emre: ['gorusme_antikaci', 0.756], ece: ['sahne_sokak', null] };
+// GR3: oturan görüşme sahneleri (kişi sahnenin içinde; yüzü orijinal görselinden aktarıldı). Varsa tek görsel olarak kullanılır.
+const INT_TAM = { hasan: 'gorusme_hasan_otur', nermin: 'gorusme_nermin_otur' };
+const INT_YERAD = { mkeskin: 'Murat’ın bakkalı', nermin: 'Nermin’in evi', hasan: 'Hasan’ın çay ocağı', emre: 'Emre’nin antikacısı', ece: 'Asmalı Merdiven' };
 function intStage(k) {
+  const tam = INT_TAM[k] && art(INT_TAM[k]);
+  if (tam) return `<img class="b1-int-bg b1-int-tam" src="${tam}" alt="" aria-hidden="true">`;
   const [id, edge] = INT_YER[k] || [], bg = id && art(id);
   if (!bg) return '';
   return `<img class="b1-int-bg" src="${bg}" alt="" aria-hidden="true">${edge ? `<img class="b1-int-fg" src="${bg}" alt="" aria-hidden="true" style="clip-path:inset(${(edge * 100 - 0.4).toFixed(1)}% 0 0 0)">` : ''}`;
 }
+const IC = {
+  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  re: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 1 0 1 6M19 3v5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lock: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  doc: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+  mind: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5L20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+};
 function interviewView(k) {
   const P = PEOPLE[k], e = E(), q = lastQ && lastQ.k === k ? P.q.find((x) => x.id === lastQ.q) : null;
   const ans = q ? (e.contra.includes(q.id) ? q.reveal : q.a).filter((l) => l[0] === k).map((l) => l[1]).join(' ') : '';
   // Karakter canlılığı: portre nefes alır; son cevabın duygusuna göre kısa bir tepki verir (ağız hareketi değildir)
   const emo = q ? ((e.contra.includes(q.id) ? q.reveal : q.a).find((l) => l[0] === k)?.[2] || 'notr') : 'notr';
   const lastAp = (e.apprLog || []).slice(-1)[0], apEmo = q && lastAp && lastAp[0] === k && lastAp[1] === q.id ? D.INTERVIEW.react[k]?.[lastAp[2]]?.[1] : null;
-  const yer = INT_YER[k] && art(INT_YER[k][0]) ? INT_YER[k] : null;
-  return `<section class="e1-interview${yer ? ' b1-int-yer' : ''}"><div class="e1-int-suspect b1-alive${yer ? ' b1-int-stage' : ''}" data-emo="${apEmo || emo}" data-q="${q ? q.id : ''}" data-kisi="${k}"${yer ? ` style="--e:${yer[1] ?? 1}"` : ''}>${personArt(k, true)}${yer ? intStage(k) : ''}</div>
-    <div class="e1-int-panel"><div class="tag">GÖRÜŞME · ${P.role === 'tanik' ? 'TANIK' : 'ŞÜPHELİ'} · ${esc(P.job.toUpperCase())}</div><h2>${esc(P.name)}, ${P.age}</h2>
-    <div class="e1-int-say"><b>${q ? esc(q.t) : 'Not'}</b><p>${q ? '“' + esc(ans) + '”' : esc(P.look) + '.'}</p>
-      ${q && q.claim && !e.contra.includes(q.id) ? '<button class="e1-primary" onclick="b1.showEv()">Zihin’de sına</button>' : ''}
-      ${q && e.contra.includes(q.id) ? '<span class="e1-okline">İfade çürütüldü, kayda geçti</span>' : ''}
-      ${q && GA.sum('insight') ? (e.reads.includes(q.id) ? `<p class="ga-insight">${esc(readText(q))}</p>` : `<button onclick="b1.read('${q.id}')">Davranışı oku <small>uzmanlık</small></button>`) : ''}
-      ${q ? `<button onclick="b1.reask('${k}','${q.id}')">Yeniden dinle</button>` : ''}${window.b1?.mini?.lieBtn?.(k) || ''}</div>
-    ${GA.sum('reask') && P.reask && (e.talk[k] || []).length && !(e.fu || []).includes(k) ? `<p><button onclick="b1.followUp('${k}')">Yeniden sor: tamamlayıcı bir ayrıntı <small>uzmanlık</small></button></p>` : ''}
+  const tam = INT_TAM[k] && art(INT_TAM[k]);
+  const yer = tam || (INT_YER[k] && art(INT_YER[k][0])) ? (INT_YER[k] || [null, null]) : null;
+  const first = esc(P.name.split(' ')[0]);
+  // Son cevap: sahnenin sol altında sinematik altyazı (konuşma sürerken gizlenir; konuşma kutusu aynı yerde akar)
+  const sub = q ? `<div class="e1-int-say b1-int-sub" data-q="${q.id}"><b class="b1-sub-q">${esc(q.t)}</b><span class="b1-sub-who">${first}:</span><p>${esc(ans)}</p>
+      <div class="b1-sub-act">${q.claim && !e.contra.includes(q.id) ? `<button class="b1-ibtn" onclick="b1.showEv()">${IC.mind}Zihin’de sına</button>` : ''}
+      ${e.contra.includes(q.id) ? '<span class="e1-okline">İfade çürütüldü, kayda geçti</span>' : ''}
+      ${GA.sum('insight') ? (e.reads.includes(q.id) ? `<p class="ga-insight">${esc(readText(q))}</p>` : `<button class="b1-ibtn" onclick="b1.read('${q.id}')">Davranışı oku <small>uzmanlık</small></button>`) : ''}</div></div>` : '';
+  return `<section class="e1-interview b1-int-v3${yer ? ' b1-int-yer' : ''}${tam ? ' b1-int-otur' : ''}"><div class="e1-int-suspect b1-alive${yer ? ' b1-int-stage' : ''}" data-emo="${apEmo || emo}" data-q="${q ? q.id : ''}" data-kisi="${k}"${yer ? ` style="--e:${yer[1] ?? 1}"` : ''}>${tam ? '' : personArt(k, true)}${yer ? intStage(k) : ''}</div>
+    ${sub}
+    <div class="e1-int-panel b1-int-glass" data-yer="${esc(INT_YERAD[k] || '')}"><h2>${esc(P.name)}, ${P.age}</h2><p class="b1-int-role">${P.role === 'tanik' ? 'Tanık' : 'Şüpheli'} · ${esc(P.job.charAt(0).toUpperCase() + P.job.slice(1))}</p>
+    ${GA.sum('reask') && P.reask && (e.talk[k] || []).length && !(e.fu || []).includes(k) ? `<p><button class="b1-qrow-b" onclick="b1.followUp('${k}')">Yeniden sor: tamamlayıcı bir ayrıntı <small>uzmanlık</small></button></p>` : ''}
     ${GA.sum('moneyNote') ? `<p class="ga-insight"><b>Mali profil:</b> ${esc(P.money)}</p>` : ''}
     ${(() => { // V4.6b: kilidi açılmamış soru gösterilmez. A3: temel / isteğe bağlı ayrımı + yaklaşım seçimi
       const IV = D.INTERVIEW, core = IV.core[k] || [], open = P.q.filter((x) => (x.needs || []).every(cond)), ap = (e.appr || {})[k] || 'sakin';
-      const qb = (x) => `<button class="e1-q${asked(k, x.id) ? ' asked' : ''}${e.contra.includes(x.id) ? ' contra' : ''}" onclick="b1.ask('${k}','${x.id}')">${esc(x.t)}</button>`;
+      const qb = (x) => { const a = asked(k, x.id); return `<div class="b1-qrow${a ? ' asked' : ''}${q && q.id === x.id ? ' cur' : ''}"><button class="e1-q${a ? ' asked' : ''}${e.contra.includes(x.id) ? ' contra' : ''}" onclick="b1.ask('${k}','${x.id}')">${a ? IC.ok : ''}<span>${esc(x.t)}</span></button>${a ? `<button class="b1-qre" title="Yeniden dinle" aria-label="Yeniden dinle: ${esc(x.t)}" onclick="b1.reask('${k}','${x.id}')">${IC.re}</button>` : ''}</div>`; };
       const cq = open.filter((x) => core.includes(x.id)), oq = open.filter((x) => !core.includes(x.id)), done = core.filter((id) => asked(k, id)).length;
       return `<div class="e1-appr" role="radiogroup" aria-label="Yaklaşım">${IV.appr.map(([id, n, tip]) => `<button role="radio" aria-checked="${ap === id}" class="${ap === id ? 'on' : ''}" title="${esc(tip)}" onclick="b1.setAppr('${k}','${id}')">${n}</button>`).join('')}</div>
-        <h4 class="e1-qh">Temel sorular <small>${done}/${core.length}</small></h4><div class="e1-qs">${cq.map(qb).join('')}${cq.length < core.length ? `<p class="e1-qmore">${core.length - cq.length} temel soru yeni bir bulguyla açılacak.</p>` : ''}</div>
+        <h4 class="e1-qh">Temel sorular <small>${done}/${core.length}</small></h4><div class="e1-qs">${cq.map(qb).join('')}${cq.length < core.length ? `<p class="e1-qmore">${IC.lock}${core.length - cq.length} temel soru yeni bir bulguyla açılacak.</p>` : ''}</div>
         ${oq.length ? `<h4 class="e1-qh">İsteğe bağlı</h4><div class="e1-qs opt">${oq.map(qb).join('')}</div>` : ''}`; })()}
-    <div class="e1-actions"><button onclick="b1.talkTo(null)">Listeye dön</button></div></div></section>`;
+    ${window.b1?.mini?.lieBtn?.(k) || ''}
+    <div class="e1-actions"><button class="b1-back" onclick="b1.talkTo(null)">${IC.back}Tanık listesine dön</button></div></div></section>`;
 }
 // Zaten onunla konuşuyor: “listeye eklendi” bildirimi gereksiz (meet sessiz)
 function talkTo(k, q) { if (k) meet(k, true); talkWith = k; lastQ = k && q && asked(k, q) ? { k, q } : null; GA.stopVoice(); if (page !== 'suspects') go('suspects'); else render(); }
@@ -2003,7 +2062,7 @@ function evModal(k) {
 
 const PAGES = { b1scene: sceneView, b1board: boardView, b1final: finalView, lab: labView, digital: digitalView, suspects: peopleView, interview: peopleView, archive: archiveView, evidence: evidenceView };
 // Arka planlar: v26 görüşme görselinin sağ üstünde eski bir görev listesi yazısı gömülü → B01’de kırpılmış sürümü kullanılır.
-const BGIMG = () => ({ b1adli: art('oda_adlitip') || A.center, b1board: A.theory, theory: A.theory, b1final: art('arka_gorusme') || A.interview, suspects: art('arka_gorusme') || A.interview, interview: art('arka_gorusme') || A.interview, evidence: A.lab });
+const BGIMG = () => ({ b1adli: (E()?.adli && !(b1.adli?.left?.() > 0 && !E().adli.read) ? art('adlitip_defne') : '') || art('oda_adlitip') || A.center, b1board: A.theory, theory: A.theory, b1final: art('arka_gorusme') || A.interview, suspects: 'oyuncu/olusturma_arka.webp', interview: art('arka_gorusme') || A.interview, evidence: A.lab });
 const ALWAYS = ['evidence', 'suspects', 'interview'];
 const GUIDE_V26 = ['inventory', 'office', 'profile', 'shop'];
 const CHIP = ['lab', 'digital', 'archive', 'b1board', 'evidence'];
@@ -2058,6 +2117,7 @@ window.render = function () {
 const ROOM_CAST = { lab: 'defne', digital: 'atlas', archive: 'rauf', b1adli: 'defne' };
 function roomCast(m) {
   const k = ROOM_CAST[page]; if (!k) return;
+  if (page === 'b1adli' && m.querySelector('.b1-adli .at-plate')) return; // GR3: Defne sahnede masasında oturuyor
   let src = ''; try { src = GA.speakerInfo(k).art; } catch (_) { /* */ }
   if (!src) return;
   m.insertAdjacentHTML('beforeend', `<img class="b1-cast b1-cast-${k} b1-cast-${page}" src="${src}" alt="" aria-hidden="true">`);
@@ -2105,7 +2165,7 @@ window.b1 = { panStep, panToX, sayKey: (k, o) => say(DLG[k], o), canta, dosya, p
   labStart, labRead, speed, focusTask, _focusT: () => focusT, jobStart, jobRead, replay, raufKey, talkTo, ask, setAppr, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
   _state: () => s?.b1, _plan: () => plan(), _progress: () => progress(), _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), _teamGap: (ms) => { TEAM_GAP = ms; teamLast = 0; }, get _stuck() { return stuck; } };
 // Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).
-window.b1._k = { camTo, PAGES, isPlay: () => isPlay(), victimDone: () => victimDone(), flushSay, busy, E, has, flag, setFlag, persist, gain, lose, say, toast, xp, logEvent, art, esc, $, collectSilent, refreshAny, refreshHud, toArea, meet, AREAS, EV, DLG, D, PEOPLE, cond, stageToast, closeModal, complete, modal, solved, render: () => render() };
+window.b1._k = { UI, camTo, PAGES, isPlay: () => isPlay(), victimDone: () => victimDone(), flushSay, busy, E, has, flag, setFlag, persist, gain, lose, say, toast, xp, logEvent, art, esc, $, collectSilent, refreshAny, refreshHud, toArea, meet, AREAS, EV, DLG, D, PEOPLE, cond, stageToast, closeModal, complete, modal, solved, render: () => render() };
 window.B1_ZIHIN.attach?.(window.b1);
 
 if (s) { ensure(); lastStage = s.b1.started ? currentStage().name : null; render(); }

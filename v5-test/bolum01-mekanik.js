@@ -21,11 +21,14 @@ const AR_CROP = 4 / 3;
 const VIS = {
   kurban: { img: 'kurban_sami', z: { bak: [10, 20, 80, 60], dugme: [17, 18, 72, 40] }, // V4.2: “Paltoyu tara” → paltonun tamamı
     sp: { cuzdan: { img: 'nesne_o_cuzdan', at: [56, 51, 15, 8.4], rot: -8 }, dugme: { img: 'delil_kumas', at: [44, 50, 5, 5], rot: 20, faint: true } } },
-  'ev:cuzdan': { img: 'delil_cuzdan', z: { fis: [8, 30, 36, 46], kimlik: [54, 26, 38, 52] },
+  // GR3: cüzdan yerde, ıslak kaldırımın üstünde (siyah kart yok). Fiş ve kimlik ayrı katman: incelenen parça cüzdandan çıkıp yanına konur.
+  'ev:cuzdan': { img: 'cuzdan_bos', yerde: 'sahne_sokak', z: { fis: [8, 30, 36, 46], kimlik: [54, 26, 38, 52] },
     // A3: fiş okunur belge; oyuncu not alacağı satırı kendisi seçer (otomatik açıklama yok). need: gözlemi veren satır
     doc: { fis: { title: 'Buruşmuş fiş', lines: ['KESKİN BAKKAL', 'Beyoğlu · İstanbul', 'Tarih 18.03.2026 · Saat 07:24', 'Kedi maması · 1 adet · 45,00', 'TOPLAM 45,00 TL', 'Kasiyer: MURAT', 'Teşekkür ederiz'], need: [2] } },
-    sp: { foto: { img: 'delil_foto', at: [60, 9, 26, 26], rot: 6, behind: true } } },
-  'ev:foto': { img: 'delil_foto', z: { yazi: [4, 4, 92, 92] }, back: 'foto' },
+    sp: { foto: { img: 'delil_foto', at: [60, 9, 26, 26], rot: 6, behind: true },
+      fis: { img: 'cuzdan_fis', at: [0, 0, 100, 100], piece: true, pull: [-15, 16, -9] },
+      kimlik: { img: 'cuzdan_kimlik', at: [0, 0, 100, 100], piece: true, pull: [15, 14, 8] } } },
+  'ev:foto': { img: 'delil_foto', yerde: 'sahne_sokak', z: { yazi: [4, 4, 92, 92] }, back: 'foto' },
   o_sise: { img: 'delil_sise', z: { etiket: [47, 41, 19, 17], al: [33, 4, 34, 94] }, ink: [{ at: [52, 47.5, 9, 4.5], rot: -9, t: 'KESKİN BKL.', cls: 'h-murat tiny' }] },
   merdiven: { scene: 'sahne_sokak', focus: [50, 52, 22, 29.33], z: { tara: [0, 35, 100, 65] } },
   oluk: { scene: 'sahne_avlu', focus: [64, 62, 22, 29.33], z: {}, cover: { izgara: [32, 35, 48, 14] } },
@@ -183,7 +186,8 @@ function spHtml(k, x) {
   // alındıktan sonra alanda boş sandık katmanının aynı parçası görünür (background konumu görselin tamamına göre)
   if (x.hit) { const a = x.at, bg = x.taken ? `;--taken:url(${src(x.taken)});background-size:${10000 / a[2]}% ${10000 / a[3]}%;background-position:${a[0] * 100 / (100 - a[2])}% ${a[1] * 100 / (100 - a[3])}%` : '';
     return `<span class="ix-sp ix-hit${x.after ? ' after' : ''}" data-sp="${k}" data-fly="${x.fly ? src(x.fly) : ''}" role="img" aria-label="${K.esc(x.name || '')}" style="${box(a)}${bg}"></span>`; }
-  return `<img class="ix-sp${x.after ? ' after' : ''}${x.faint ? ' faint' : ''}${x.behind ? ' behind' : ''}${x.under ? ' under' : ''}${x.clip ? ' clip' : ''}" data-sp="${k}" src="${src(x.img)}" alt="" draggable="false" style="${box(x.at)};--r:${x.rot || 0}deg">`;
+  const pull = x.pull ? `;--px:${x.pull[0]}%;--py:${x.pull[1]}%;--pr:${x.pull[2]}deg` : '';
+  return `<img class="ix-sp${x.piece ? ' piece' : ''}${x.after ? ' after' : ''}${x.faint ? ' faint' : ''}${x.behind ? ' behind' : ''}${x.under ? ' under' : ''}${x.clip ? ' clip' : ''}" data-sp="${k}" src="${src(x.img)}" alt="" draggable="false" style="${box(x.at)};--r:${x.rot || 0}deg${pull}">`;
 }
 mek.isOpen = () => !!cur;
 // GDD V5: 2.5D sahnede (depo) yapılan bir hareket, inceleme penceresi açılmadan aynı adımı tamamlar.
@@ -213,6 +217,8 @@ mek.inspect = function (id, sub) {
   const root = document.createElement('div');
   root.id = 'b1-ix'; root.className = 'b1-ix';
   if (v.slit) root.classList.add('slit');
+  if (id === 'ev:foto' && known('ikiYazi')) root.classList.add('yazi-ok'); // numara bulunduktan sonra okunur kalır
+  if (v.yerde) { root.classList.add('ix-yerde'); root.style.setProperty('--yer', `url(${src(v.yerde)})`); }
   root.innerHTML = `<div class="ix-top"><small>İNCELEME</small><b>${K.esc(titleOf(id))}</b><button class="ix-x" aria-label="Sahneye dön">×</button></div>
     <div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div>${v.slit ? DOOR : ''}</div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div>
     <div class="ix-bottom"><p class="ix-prompt" aria-live="polite"></p><button class="ix-kb">Uygula</button></div>
@@ -331,9 +337,11 @@ function complete(st) {
 // Bitmiş adımın görünür sonucu (yeniden açınca da aynı görünür)
 function applyDone(st, instant) {
   const q = (s) => cur.root.querySelector(s);
+  if (st.obs === 'ikiYazi') cur.root.classList.add('yazi-ok');
   if (st.kind === 'code') cur.root.classList.add('unlocked');
   if (st.kind === 'rotate') { cur.flipped = true; cur.card.classList.add('flipped'); if (instant) cur.card.classList.add('instant'); }
   if (st.ev || st.kind === 'drag' || st.kind === 'take') { const sp = q(`[data-sp="${st.id}"]`); if (sp) sp.classList.add('gone'); }
+  if (VIS[cur.id]?.sp?.[st.id]?.pull) { const sp = q(`[data-sp="${st.id}"]`); if (sp) { sp.classList.add('out'); if (instant) sp.classList.add('instant'); } } // GR3: parça cüzdandan çıkıp yana konur
   if (st.kind === 'drag' && VIS[cur.id]?.cover?.[st.id]) openCover(st.id, true);
   if (st.kind === 'tool' && st.tool === 'uv' && VIS[cur.id]?.uvTrace?.[st.id]) {
     // UV ile bulunan iz bir kez bulununca normal ışıkta işaretli kalır (fotoğraflandı)

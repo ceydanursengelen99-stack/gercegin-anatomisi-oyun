@@ -205,6 +205,18 @@ Z.attach = function (b1) {
     const n = Z.cards(c).length - (c.mind.seen || 0);
     return n > 0 ? `<i class="b1-mind-dot">${n > 9 ? '9+' : n}</i>` : '';
   };
+  // GR3: bağlanabilecek yeni kart gelince tek seferlik küçük bildirim (Zihin parlar)
+  zi.newN = () => { const c = E(); return c?.mind ? Math.max(0, Z.cards(c).length - (c.mind.seen || 0)) : 0; };
+  zi.notify = () => {
+    const c = E(), n = zi.newN(); if (!c?.mind) return;
+    if (c.mind.told == null) { c.mind.told = Z.cards(c).length; return; } // başlangıç kartları için bildirim yok
+    if (n > 0 && Z.cards(c).length > (c.mind.told || 0)) {
+      c.mind.told = Z.cards(c).length; K.persist();
+      document.querySelector('#b1-bar [data-bar=zihin]')?.classList.add('b1-glow');
+      // Bildirim şeridi doluysa yalnız düğme parlar: ekip konuşmalarını geciktirmez
+      if (!window.b1?.mek?.laneBusy?.()) K.toast(n > 1 ? `Zihin: ${n} yeni bilgi bağlanmayı bekliyor` : 'Zihin: bağlanabilecek yeni bir bilgi var');
+    }
+  };
   zi.open = (o = {}) => { if (o.tab) tab = o.tab; sel = o.sel || null; msg = ''; hand = false; K.closeModal?.(); draw(); };
   zi.close = () => { document.getElementById('b1-zihin')?.remove(); K.refreshAny(); K.flushSay?.(); };
   // V5 görsel revizyon: kartlarda kişinin kendi portresi ve delilin kendi görseli (yeni görsel yok)

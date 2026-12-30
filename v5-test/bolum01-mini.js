@@ -55,7 +55,7 @@
   mini.avBtn = () => {
     if (!avOpen()) return '';
     const a = area(), n = avFound(a).length, all = avList(a).length;
-    return `<button data-bar="av" class="${avOn === a ? 'on' : ''}" onclick="b1.mini.av()" aria-label="Ayrıntı avı ${n}/${all}">Ayrıntı<i class="b1-badge${avDone(a) ? ' ok' : ''}">${avDone(a) ? '✓' : n + '/' + all}</i></button>`;
+    return `<button data-bar="av" class="${avOn === a ? 'on' : ''}" onclick="b1.mini.av()" aria-label="Ayrıntı avı ${n}/${all}">${window.b1?._k?.UI?.eye || ''}<span>Ayrıntı</span><i class="b1-badge${avDone(a) ? ' ok' : ''}">${avDone(a) ? '✓' : n + '/' + all}</i></button>`;
   };
   function card() {
     let c = document.getElementById('b1-av');

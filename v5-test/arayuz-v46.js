@@ -140,6 +140,45 @@
     $$('p, small', m).forEach((x) => { if (/henüz görsel olarak değişmez/.test(x.textContent)) x.textContent = 'Karakter görünümü hemen değişir. Ofis eşyaları (aydınlatma, bitki, kitaplık, halı, masa, koltuk) sahneye yerleşecek görselleri hazırlanınca satışa açılacak; daha önce aldıkların kayıtlı.'; });
   }
 
+  // ---- GR3 · Görev çantası: oyuncu gerçek eşyalara dokunarak araçları tanır. Satın alınan dekorlar Ofis'e taşındı ----
+  // Her aracın kısa canlı örneği (yalnız tanıtım; oyun kaydına bir şey yazmaz). at: görseldeki yer [x, y, genişlik, yükseklik] yüzde
+  const EQ = [
+    { k: 'kimlik', n: 'Görev kimliği', d: 'Kuruma ait mesleki kimliğin. Tanıklarla görüşmede ve olay yerine girişte gösterilir.', w: 'Görüşmeler', at: [13, 49, 15, 12] },
+    { k: 'defter', n: 'Not defteri', d: 'İfadeler, gözlemler ve kendi notların. Oyunda Dosya ve Zihin bu defterin karşılığıdır.', w: 'Dosya · Zihin', at: [7, 63, 19, 23] },
+    { k: 'buyutec', n: 'Büyüteç', d: 'Küçük yazıları, çizikleri ve lifleri gösterir. Merceği yüzeyin üstünde tut.', w: 'İnceleme · araç tepsisi', demo: 'lens', at: [33, 64, 11, 26] },
+    { k: 'kamera', n: 'Kamera', d: 'Önemli ayrıntıyı bulunduğu hâliyle belgeler. Kayıt ve görüntü karşılaştırmalarında kullanılır.', w: 'Kamera kayıtları', demo: 'flash', at: [50, 68, 15, 15] },
+    { k: 'fener', n: 'El feneri', d: 'Karanlık köşelerdeki gizli nesneleri bulur. Işığı karanlık alanın üstünde gezdir.', w: 'Depo · avlu · sokak', demo: 'torch', at: [67.5, 45, 7, 18] },
+    { k: 'uv', n: 'UV lambası', d: 'Gözle görülmeyen izleri (kan, silinmiş leke, ayak izi) gösterir.', w: 'İnceleme · araç tepsisi', demo: 'uv', at: [71, 64, 8, 22] },
+    { k: 'torba', n: 'Delil torbaları', d: 'Toplanan her delil ayrı torbada, mühürlü saklanır. Oyunda Çanta bu torbaları tutar.', w: 'Çanta', at: [74, 41, 19, 22] },
+    { k: 'telefon', n: 'Görev telefonu', d: 'Ekip bildirimleri ve laboratuvar sonuçları buraya gelir.', w: 'Ekip mesajları', at: [81, 66, 14, 20] },
+  ];
+  let eqSel = 'buyutec';
+  function eqDemo(x) {
+    if (x.demo === 'lens') return '<div class="eq-demo eq-lens" data-demo="lens"><p class="eq-tiny">Fiş no 0724 · Kasiyer: M.</p><i class="eq-glass"><b>Fiş no 0724 · Kasiyer: M.</b></i><small>Merceği yazının üstünde gezdir</small></div>';
+    if (x.demo === 'torch') return '<div class="eq-demo eq-torch" data-demo="torch"><span class="eq-hid">🔑</span><small>Işığı karanlıkta gezdir</small></div>';
+    if (x.demo === 'uv') return '<div class="eq-demo eq-uv" data-demo="uv"><span class="eq-trace"></span><small>Lambayı zeminde gezdir</small></div>';
+    if (x.demo === 'flash') return '<div class="eq-demo eq-flash" data-demo="flash"><button type="button">Deklanşöre bas</button><small class="eq-shot" aria-live="polite"></small></div>';
+    return '';
+  }
+  function inventory() {
+    const sec = $('#main section') || $('#main'); if (!sec) return;
+    const x = EQ.find((e) => e.k === eqSel) || EQ[0];
+    sec.innerHTML = `<div class="eq-wrap"><header class="eq-head"><h2>Görev çantası</h2><p>Eşyalara dokun: her araç neyi gösterir, oyunda nerede kullanılır.</p></header>
+      <div class="eq-bag"><img src="bolum01/gorev_cantasi.webp" alt="Açık görev çantası ve araçlar" draggable="false">${EQ.map((e) => `<button class="eq-hot${e.k === x.k ? ' on' : ''}" data-eq="${e.k}" style="left:${e.at[0]}%;top:${e.at[1]}%;width:${e.at[2]}%;height:${e.at[3]}%" aria-label="${esc(e.n)}" aria-pressed="${e.k === x.k}"><span>${esc(e.n)}</span></button>`).join('')}</div>
+      <aside class="eq-info" aria-live="polite"><small>ARAÇ</small><h3>${esc(x.n)}</h3><p>${esc(x.d)}</p><p class="eq-where"><b>Kullanıldığı yer:</b> ${esc(x.w)}</p>${eqDemo(x)}</aside></div>`;
+    $$('.eq-hot', sec).forEach((b) => b.addEventListener('click', () => { eqSel = b.dataset.eq; inventory(); }));
+    const d = $('.eq-demo', sec); if (!d) return;
+    const mv = (ev) => { const r = d.getBoundingClientRect(); d.style.setProperty('--x', (ev.clientX - r.left) + 'px'); d.style.setProperty('--y', (ev.clientY - r.top) + 'px'); d.classList.add('on'); };
+    d.addEventListener('pointermove', mv); d.addEventListener('pointerdown', mv); d.addEventListener('pointerleave', () => d.classList.remove('on'));
+    const fb = $('.eq-flash button', d);
+    if (fb) fb.onclick = () => { d.classList.remove('shot'); void d.offsetWidth; d.classList.add('shot'); $('.eq-shot', d).textContent = 'Örnek kare çekildi (tanıtım; dosyaya eklenmez).'; };
+  }
+  function officeDecor() {
+    const top = $('.office-top20') || $('#main section'); if (!top || $('.v46-decor')) return;
+    const own = (S().owned || []).map((i) => (typeof products !== 'undefined' && products[i] ? products[i][0] : null)).filter(Boolean);
+    top.insertAdjacentHTML('beforeend', `<div class="v46-decor"><b>Satın alınan dekorlar</b><p>${own.length ? esc(own.join(', ')) : 'Henüz dekor satın alınmadı.'}</p></div>`);
+  }
+
   const base = window.render;
   window.render = function () {
     syncEarly();
@@ -154,7 +193,8 @@
       if (page === 'team') team();
       if (page === 'center') { center(); scrollTo(0, 0); }
       if (page === 'map') map();
-      if (page === 'office') office();
+      if (page === 'office') { office(); officeDecor(); }
+      if (page === 'inventory') inventory();
       if (page === 'shop') shop();
     } catch (err) { console.warn('arayuz-v46', err); }
   };
