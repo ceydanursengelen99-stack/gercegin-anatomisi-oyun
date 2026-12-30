@@ -1314,7 +1314,8 @@ function interviewView(k) {
     <div class="e1-actions"><button class="b1-back" onclick="b1.talkTo(null)">${IC.back}Tanık listesine dön</button></div></div></section>`;
 }
 // Zaten onunla konuşuyor: “listeye eklendi” bildirimi gereksiz (meet sessiz)
-function talkTo(k, q) { if (k) meet(k, true); talkWith = k; lastQ = k && q && asked(k, q) ? { k, q } : null; GA.stopVoice(); if (page !== 'suspects') go('suspects'); else render(); }
+function talkTo(k, q) { if (k !== talkWith && GA.dlg?.active()) GA.dlg.end(); // başka kişiye geçince önceki kişinin konuşma kutusu kapanır
+  if (k) meet(k, true); talkWith = k; lastQ = k && q && asked(k, q) ? { k, q } : null; GA.stopVoice(); if (page !== 'suspects') go('suspects'); else render(); }
 function readText(q) {
   if (!q.claim) return 'Ses tonu ve duraksamaları tutarlı. Belirgin bir kaçınma sezmedin. (Beden dili kanıt değildir.)';
   if (E().contra.includes(q.id)) return 'İfade çürütüldü; şimdi daha rahat konuşuyor.';

@@ -187,6 +187,16 @@ body.b1-play .avl-gate .avl-list:has(.avl-intro){bottom:auto;top:50%;transform:t
 .avl-strip li.got button{background:#2f8a5a66;border-color:#6fe0a0}
 .avl-strip li.got{opacity:0;transform:translateY(-14px) scale(.9);transition-delay:.25s}
 .avl-strip li.new{animation:avlIn .5s ease both}
+/* 2026-12-30: eşya resimleri kaldırıldı; kartta yalnız eşyanın adı büyük yazılır */
+.avl-strip li button{justify-content:center;width:auto;min-width:118px;padding:0 20px}
+.avl-strip li button span{font-size:21px;font-weight:700;letter-spacing:.01em;overflow:visible;text-overflow:clip}
+@media(max-width:1100px){
+  .avl-list{width:96%;max-width:96%}
+  .avl-strip ul{flex:1 1 auto;min-width:0}
+  .avl-strip li{flex:1 1 0;min-width:0}
+  .avl-strip li button{width:100%;min-width:0;padding:0 6px}
+  .avl-strip li button span{font-size:18px;white-space:normal;line-height:1.15}
+}
 @keyframes avlIn{from{opacity:0;transform:translateY(18px) scale(.9)}}
 .avl-hintbtn{all:unset;box-sizing:border-box;cursor:pointer;align-self:center;display:flex;align-items:center;gap:6px;padding:9px 12px;margin-left:4px;border-radius:11px;border:1px solid #7fd6cc88;background:#1d4a4a99;color:#bff3ec;font-size:13px;font-weight:700;white-space:nowrap}
 .avl-hintbtn svg{width:18px;height:18px}
@@ -262,7 +272,8 @@ body.b1-play .avl-res{position:absolute;inset:0} /* sahne alanını kaplar: üst
   .avl-strip{gap:5px;padding:4px 5px}
   .avl-strip ul{gap:5px}
   .avl-strip li button{width:70px;padding:3px 3px 2px;gap:2px}
-  .avl-strip li button span{font-size:10px}
+  .avl-strip li button{width:100%;min-width:0;padding:0 8px}
+  .avl-strip li button span{font-size:14px}
   .avl-hintbtn{padding:6px 8px;font-size:11.5px;gap:4px}.avl-hintbtn svg{width:14px;height:14px}
   body.b1-play .avl-gate .avl-hud{inset:calc(var(--b1-top,48px) + 6px) 8px auto 8px}
   .avl-clock,.avl-score,.avl-combo{display:flex;align-items:center;gap:6px;width:auto;padding:4px 10px 6px;border-radius:10px}
@@ -289,10 +300,10 @@ body.b1-play .avl-res{position:absolute;inset:0} /* sahne alanını kaplar: üst
 @media(max-width:700px) and (orientation:portrait){
   :root{--avl-strip:150px}
   .avl-list{width:96%;max-width:96%}
-  .avl-strip{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:1fr;gap:5px;padding:5px}
+  .avl-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:5px;padding:5px}
   .avl-strip ul{display:contents}
   .avl-strip li button{width:100%;padding:4px 3px 3px}
-  .avl-strip li button span{font-size:11px}
+  .avl-strip li button span{font-size:15px;white-space:normal}
   .avl-hintbtn{grid-column:span 2;justify-content:center;align-self:stretch;margin:0;font-size:13px}
   .avl-clock{width:118px;padding:5px 9px 7px}.avl-clock .avl-time{font-size:22px;margin:1px 0 4px}
   .avl-score{width:150px;padding:5px 9px 7px}.avl-score b{font-size:18px}.avl-score .avl-n{font-size:10.5px}
