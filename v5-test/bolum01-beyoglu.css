@@ -843,3 +843,30 @@ body:has(#main.b1-p-int .b1-int-v3) .b1-int-v3 .e1-int-panel{padding-bottom:24px
     bottom:calc((1 - var(--e)) * max(100cqh,56.25cqw) - 0.47 * min(122cqh,1150px))}
 }
 .b1-int-look p{margin:0;padding:0 12px 10px 29px;font-size:14px;line-height:1.45;color:#b9cbc8}
+/* Görüşme paneli kısa masaüstü ekranlarda (≤ 960 px yükseklik) kaydırmasız sığar: yalnız boşluk ve satır yüksekliği daralır */
+@media(min-width:801px) and (max-height:960px){
+  .b1-p-int .b1-int-v3.b1-int-yer .e1-int-panel{padding:16px 22px 12px;margin-top:12px;max-height:calc(100svh - var(--b1-toph,64px) - 106px)}
+  .b1-p-int .b1-int-v3 .b1-int-role{margin:0 0 4px}
+  .b1-p-int .b1-int-v3 .b1-int-glass h2{font-size:clamp(24px,3.6vh,32px);margin:0 0 8px}
+  .b1-p-int .b1-int-v3 .b1-int-look{margin:0 0 8px}
+  .b1-p-int .b1-int-v3 .b1-int-look summary{padding:6px 12px}
+  .b1-p-int .b1-int-v3 .e1-appr{margin:4px 0 0}
+  .b1-p-int .b1-int-v3 .e1-appr button{min-height:32px;padding:3px 15px}
+  .b1-p-int .b1-int-v3 .e1-qh{margin:10px 0 6px}
+  .b1-p-int .b1-int-v3 .b1-qrow{margin:0 0 6px}
+  .b1-p-int .b1-int-v3 .b1-qrow .e1-q{padding:8px 40px 8px 16px;font-size:15px;min-height:38px}
+  .b1-p-int .b1-int-v3 .e1-actions{margin-top:8px;padding-top:8px}
+  .b1-p-int .b1-int-v3 .e1-actions .b1-back{padding:2px}
+}
+@media(min-width:801px) and (max-height:800px){
+  .b1-p-int .b1-int-v3.b1-int-yer .e1-int-panel{padding:12px 20px 10px;margin-top:8px;max-height:calc(100svh - var(--b1-toph,64px) - 100px)}
+  .b1-p-int .b1-int-v3 .b1-int-glass h2{font-size:24px;margin:0 0 6px}
+  .b1-p-int .b1-int-v3 .b1-int-look{margin:0 0 6px}
+  .b1-p-int .b1-int-v3 .b1-int-look summary{padding:4px 12px;font-size:14px}
+  .b1-p-int .b1-int-v3 .e1-appr button{min-height:30px;padding:2px 14px;font-size:14px}
+  .b1-p-int .b1-int-v3 .e1-qh{margin:7px 0 4px}
+  .b1-p-int .b1-int-v3 .b1-qrow{margin:0 0 5px}
+  .b1-p-int .b1-int-v3 .b1-qrow .e1-q{padding:6px 40px 6px 16px;font-size:14px;line-height:1.25;min-height:34px}
+  .b1-p-int .b1-int-v3 .e1-actions{margin-top:6px;padding-top:6px}
+  .b1-p-int .b1-int-v3 .e1-actions .b1-back{font-size:15px}
+}
