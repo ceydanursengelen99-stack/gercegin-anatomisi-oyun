@@ -546,7 +546,9 @@ div.b1-focus-pic{width:78%;height:78%;border-radius:6px}
   .b1-p-int .b1-int-stage{position:fixed;inset:0;z-index:0;overflow:hidden;container-type:size;display:block;pointer-events:none}
   .b1-int-stage .b1-int-bg,.b1-int-stage .b1-int-fg{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
   .b1-int-stage .b1-int-bg{z-index:0}
-  .b1-int-stage .b1-int-fg{z-index:2;filter:none}
+  /* Tezgâhın ön katmanı tezgâh çizgisinden (--e) aşağısını örter. Çizgi, karakterle aynı formülle hesaplanır: görsel 16:9 ve
+     alttan hizalı (cover), yüksekliği max(100cqh, 56.25cqw). Geniş ekranda üstten kırpılsa da çizgi kaymaz. */
+  .b1-int-stage .b1-int-fg{z-index:2;filter:none;clip-path:inset(calc(100% - (1 - var(--e)) * max(100cqh,56.25cqw) - 3px) 0 0 0)}
   .b1-p-int .b1-int-stage .e1-sus-img{position:absolute;z-index:1;left:max(2vw,calc(29% - 19cqh));height:min(94cqh,880px);width:auto;
     bottom:calc((1 - var(--e)) * max(100cqh,56.25cqw) - 0.34 * min(94cqh,880px));filter:drop-shadow(0 14px 26px #000b) brightness(.96)}
   .b1-p-int .b1-int-stage .oy-omuz{z-index:3;right:calc(min(460px,36vw) - 6vw);bottom:-1%;width:27vw;max-width:440px;

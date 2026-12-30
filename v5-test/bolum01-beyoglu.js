@@ -1274,7 +1274,7 @@ function intStage(k) {
   if (tam) return `<img class="b1-int-bg b1-int-tam" src="${tam}" alt="" aria-hidden="true">`;
   const [id, edge] = INT_YER[k] || [], bg = id && art(id);
   if (!bg) return '';
-  return `<img class="b1-int-bg" src="${bg}" alt="" aria-hidden="true">${edge ? `<img class="b1-int-fg" src="${bg}" alt="" aria-hidden="true" style="clip-path:inset(${(edge * 100 - 0.4).toFixed(1)}% 0 0 0)">` : ''}`;
+  return `<img class="b1-int-bg" src="${bg}" alt="" aria-hidden="true">${edge ? '<img class="b1-int-fg" src="' + bg + '" alt="" aria-hidden="true">' : ''}`;
 }
 const IC = {
   ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
