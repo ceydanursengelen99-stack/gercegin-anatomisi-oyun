@@ -34,18 +34,32 @@
   const IT = {
     karton: { box: [12.5, 47.57, 13.59, 28.54], w: 'Pencerenin altında, üst üste.', name: 'Karton koliler', t: 'Islak, boş koliler. Kaldırınca arkasından bir kedi fırlayıp kaçtı.' },
     meyvekasa: { box: [25.47, 53.19, 13.28, 13.61], w: 'Kolilerin sağında, tenekelerin üstünde.', name: 'Meyve kasası', t: 'Boş bir tahta meyve kasası; dibinde çürük yapraklar.' },
-    teneke: { box: [22.19, 66.39, 17.27, 14.1], w: 'Kolilerin önünde, yerde.', name: 'Yağ tenekeleri', t: 'Boş, paslı zeytinyağı tenekeleri.' },
+    teneke: { box: [23.12, 66.46, 15.35, 14.1], w: 'Kolilerin önünde, yerde.', name: 'Yağ tenekeleri', t: 'Boş, paslı zeytinyağı tenekeleri.' },
     cuval: { box: [37.89, 59.38, 9.41, 19.93], w: 'Kapı eşiğinin solunda.', name: 'Çuval', t: 'Ağır bir çuval kuru fasulye. Ağzı dikili.' },
-    ekmek: { box: [9.3, 69.17, 8.67, 11.67], w: 'Konteynerin hemen yanında, yerde.', name: 'Ekmek poşeti', t: 'Poşette bayat ekmekler.' },
-    gazete: { box: [6.29, 74.86, 23.67, 16.25], w: 'Sol altta, konteynerin dibinde.', name: 'Gazeteler', t: 'İple bağlı dünkü gazeteler; bayiye geri gidecek.' },
+    ekmek: { box: [10.12, 69.24, 7.11, 11.67], w: 'Konteynerin hemen yanında, yerde.', name: 'Ekmek poşeti', t: 'Poşette bayat ekmekler.' },
+    gazete: { box: [6.33, 75.21, 23.67, 15.97], w: 'Sol altta, konteynerin dibinde.', name: 'Gazeteler', t: 'İple bağlı dünkü gazeteler; bayiye geri gidecek.' },
     supurge: { box: [65.08, 41, 4.65, 33.9], w: 'Oluğun solunda, duvara dayalı.', name: 'Süpürge', t: 'Saplı süpürge.' },
     paspas: { box: [69.1, 40.56, 4.61, 33.96], w: 'Süpürgenin hemen yanında.', name: 'Paspas', t: 'Paspasın sapı yosun tutmuş.' },
-    bisiklet: { box: [74.61, 44.31, 9.22, 28.96], w: 'Sağda, kasaların önünde.', name: 'Bisiklet', t: 'Zinciri olmayan, paslı bir bisiklet.' },
-    beyazposet: { box: [79.49, 58.82, 6.84, 17.5], w: 'Bisikletin dibinde.', name: 'Beyaz çöp poşeti', t: 'Poşette boş pet şişeler.' },
+    bisiklet: { box: [74.77, 44.31, 8.98, 28.96], w: 'Sağda, kasaların önünde.', name: 'Bisiklet', t: 'Zinciri olmayan, paslı bir bisiklet.' },
+    beyazposet: { box: [79.61, 58.89, 6.68, 17.5], w: 'Bisikletin dibinde.', name: 'Beyaz çöp poşeti', t: 'Poşette boş pet şişeler.' },
     sise: { box: [93.12, 59.79, 6.88, 13.19], w: 'En sağda, kasanın içinde.', name: 'Boş şişeler', t: 'Depozitolu boş şişeler.' },
-    tup: { box: [84.69, 57.99, 8.67, 16.94], w: 'Sağda, kasaların önünde; gri ve iri.', name: 'Tüp', t: 'Dolu bir tüp; kenara yuvarladın.' },
-    sandalye: { box: [81.48, 72.57, 18.52, 27.43], w: 'Sağ alt köşede, devrilmiş.', name: 'Devrik sandalye', t: 'Kırık bir sandalye.' },
-    kova: { box: [72.93, 75.76, 10.04, 15.9], w: 'Kapının sağında, oluğun ızgarasının üstünde.', name: 'Kova', t: 'Kovayı ızgaranın üstünden kaldırdın. Izgara artık açıkta.' },
+    tup: { box: [85.86, 59.24, 6.37, 16.94], w: 'Sağda, kasaların önünde; gri ve iri.', name: 'Tüp', t: 'Dolu bir tüp; kenara yuvarladın.' },
+    sandalye: { box: [81.48, 75.21, 18.52, 24.79], w: 'Sağ alt köşede, devrilmiş.', name: 'Devrik sandalye', t: 'Kırık bir sandalye.' },
+    kova: { box: [73.52, 75.76, 8.91, 15.9], w: 'Kapının sağında, oluğun ızgarasının üstünde.', name: 'Kova', t: 'Kovayı ızgaranın üstünden kaldırdın. Izgara artık açıkta.' },
+  };
+  // V5 yeni eşya görselleri (kullanıcının verdiği şeffaf, tam silüetli dosyalar): görselin tam kutusu.
+  // Görsel kendi oranıyla yerleşir (esnetilmez); görünür silüet eski kutuya sığar ve tabanı aynı zemin çizgisindedir.
+  // Tüp, kasaların önünde zemine otursun diye 18 px (1,25%) aşağı indirildi.
+  // Tıklama kutusu (IT.box) görünür silüettir. Diğer altı eşya eski katmanlarını ve kutularını korur.
+  const IMG = {
+    bisiklet: [74.44, 43.83, 9.61, 29.75],
+    ekmek: [9.17, 69.05, 9.02, 12.02],
+    gazete: [6.09, 74.92, 24.14, 16.56],
+    teneke: [21.88, 66.15, 17.85, 14.58],
+    beyazposet: [79.28, 57.82, 7.43, 19.13],
+    tup: [84.38, 58.48, 9.4, 18.32],
+    sandalye: [81.19, 73.15, 19.09, 28.28],
+    kova: [72.35, 74.53, 11.49, 18.24],
   };
   // Çizim sırası arkadan öne (araclar/avlu_esyalar.py ile aynı)
   const Z_ORDER = ['karton', 'meyvekasa', 'teneke', 'cuval', 'ekmek', 'gazete', 'supurge', 'paspas', 'bisiklet', 'beyazposet', 'sise', 'tup', 'sandalye', 'kova'];
@@ -70,7 +84,7 @@
   function layers() {
     if (!on()) return '';
     const d = st(), gone = (id) => passed() || d.bak.includes(id) || (id === 'kova' && !kovaOn());
-    return Z_ORDER.map((id) => `<img class="avl-e${gone(id) ? ' gone' : ''}" data-e="${id}" src="bolum01/avlu_e_${id}.webp" alt="" draggable="false" style="${pos(IT[id].box)}">`).join('')
+    return Z_ORDER.map((id) => `<img class="avl-e${gone(id) ? ' gone' : ''}" data-e="${id}" src="bolum01/avlu_e_${id}.webp" alt="" draggable="false" style="${pos(IMG[id] || IT[id].box)}">`).join('')
 ;
   }
   function hits() {
@@ -225,6 +239,8 @@
     const d = st(), b = IT[id].box;
     if (d.bak.includes(id)) return;
     if (!wanted().includes(id)) { wrong(id); return; }
+    // Meyve kasası tenekelerin üstünde durur: önce kasa kalkar (havada kalmasın). Ceza yok, kombo bozulmaz.
+    if (id === 'teneke' && !d.bak.includes('meyvekasa')) { GA.audio?.sfx?.('tik'); say('Tenekelerin üstünde meyve kasası duruyor; önce kasayı kaldır.', b); return; }
     mark(id); say(IT[id].t, b);
   }
   // Listede olmayan eşya: −2 sn, −50 puan (kombo bozulmaz)
