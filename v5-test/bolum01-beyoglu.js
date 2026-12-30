@@ -242,7 +242,7 @@ function support() {
   if (!n) return { k: 'none', t: 'Değerlendirilmedi', tip: 'Kanıt desteği: Analitik Zihin’de bir teori seçmeden değerlendirilmez. Delil bulmak tek başına bir yüzdeyi artırmaz.' };
   const cf = window.B1_ZIHIN?.conflicts?.(e).length || 0;
   return cf ? { k: 'clash', t: `${cf} çelişki`, tip: `Teorindeki ${n} seçimden ${cf} tanesi elindeki bir bilgiyle çelişiyor. Analitik Zihin’de gözden geçir.` }
-    : { k: 'ok', t: `${n} seçim · çelişki yok`, tip: 'Teorin elindeki bilgilerle şimdilik çelişmiyor. Bu, doğru olduğu anlamına gelmez.' };
+    : (() => { const dv = window.B1_ZIHIN?.defended?.(e) || 0; return { k: 'ok', t: `${n} seçim · ${dv ? dv + ' savunuldu' : 'çelişki yok'}`, tip: `Teorin elindeki bilgilerle şimdilik çelişmiyor${dv ? `; ${dv} seçimini bir delille savundun` : ''}. Bu, doğru olduğu anlamına gelmez.` }; })();
 }
 function perfBar() { const x = support(); return `<span class="b1-support" data-s="${x.k}" title="${esc(x.tip)}"><small>Kanıt desteği</small> <em>${esc(x.t)}</em></span>`; }
 function logEvent(t) { const e = E(); e.log.push(t); if (e.log.length > 60) e.log.shift(); }
@@ -1722,6 +1722,8 @@ function cardHtml(kind, id, placed) {
   else { const it = item(id); t = it.name; sub = it.sub; extra = `<div class="b1-cthumb">${evThumb(id)}</div>`; }
   return `<button class="b1-bcard ${kind}${bPick && bPick.kind === kind && bPick.id === id ? ' pick' : ''}${placed ? ' placed' : ''}" data-kind="${kind}" data-id="${id}">${extra}<b>${esc(t)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button>`;
 }
+// Neden kartları delil geldikçe panoya eklenir (aşamalı teori): başta yalnız delil gerektirmeyen ihtimaller
+function motiveOpen(k) { const L = (B.motiveOpen || {})[k]; return !L || !L.length || L.some((x) => window.B1_ZIHIN?.thCond?.(E(), x)); }
 function boardView() {
   const e = E(), bd = e.board, miss = boardReady();
   if (e.solved) return `<section class="e1-room b1-room"><div class="tag">GERÇEKLİK PANOSU</div><h2>Teori kabul edildi</h2><p>Sorumlu: Murat Keskin · Neden: emanet paranın izinsiz kullanılması ve geri istenmesi.</p><div class="e1-actions">${e.confronted ? btn('Merkez', 'center') : '<button class="e1-primary" onclick="go(\'b1final\')">Son sorguya geç</button>'}</div></section>`;
@@ -1737,7 +1739,7 @@ function boardView() {
       </div>
       <div class="b1-pool">
         <div><h5>Kişiler</h5>${B.people.filter(([k]) => k === 'kaza' || E().met.includes(k)).filter(([k]) => !used.has(k)).map(([k]) => cardHtml('person', k)).join('')}</div>
-        <div><h5>Nedenler</h5>${B.motives.filter(([k]) => !used.has(k)).map(([k]) => cardHtml('motive', k)).join('')}</div>
+        <div><h5>Nedenler</h5>${B.motives.filter(([k]) => !used.has(k) && motiveOpen(k)).map(([k]) => cardHtml('motive', k)).join('')}</div>
         <div class="wide"><h5>Deliller ve bulgular</h5>${supportPool.map((k) => cardHtml('ev', k)).join('') || '<small>Kart kalmadı.</small>'}</div>
       </div>
     </div>

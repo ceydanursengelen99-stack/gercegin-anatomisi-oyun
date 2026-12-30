@@ -225,3 +225,6 @@ body:has(#main.b1-p-b1scene):not(:has(.b1-ix)) #oy-katman[data-yer="sahne"]{bott
   html[data-page=center] #ga-talk .ga-talk-text{font-size:16px;line-height:1.45;margin:6px 0 10px;color:#e9f0ee}
   html[data-page=center] #ga-talk .ga-talk-ctl button{border-radius:7px}
 }
+/* Şişe etiketindeki el yazısı: çıplak gözle okunmaz, yalnız büyüteç merceğinde netleşir; bulununca okunur kalır */
+.b1-ix:not(.etiket-ok) .ix-inner > .ix-ink{opacity:.3;filter:blur(1.3px)}
+.ix-lens-in .ix-ink{opacity:.9!important;filter:none!important}

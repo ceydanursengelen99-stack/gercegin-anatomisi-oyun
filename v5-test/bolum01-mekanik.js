@@ -218,6 +218,7 @@ mek.inspect = function (id, sub) {
   root.id = 'b1-ix'; root.className = 'b1-ix';
   if (v.slit) root.classList.add('slit');
   if (id === 'ev:foto' && known('ikiYazi')) root.classList.add('yazi-ok'); // numara bulunduktan sonra okunur kalır
+  if (known('siseEtiket')) root.classList.add('etiket-ok'); // şişe etiketindeki el yazısı da öyle
   if (v.yerde) { root.classList.add('ix-yerde'); root.style.setProperty('--yer', `url(${src(v.yerde)})`); }
   root.innerHTML = `<div class="ix-top"><small>İNCELEME</small><b>${K.esc(titleOf(id))}</b><button class="ix-x" aria-label="Sahneye dön">×</button></div>
     <div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div>${v.slit ? DOOR : ''}</div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div>
@@ -338,6 +339,7 @@ function complete(st) {
 function applyDone(st, instant) {
   const q = (s) => cur.root.querySelector(s);
   if (st.obs === 'ikiYazi') cur.root.classList.add('yazi-ok');
+  if (st.obs === 'siseEtiket') cur.root.classList.add('etiket-ok');
   if (st.kind === 'code') cur.root.classList.add('unlocked');
   if (st.kind === 'rotate') { cur.flipped = true; cur.card.classList.add('flipped'); if (instant) cur.card.classList.add('instant'); }
   if (st.ev || st.kind === 'drag' || st.kind === 'take') { const sp = q(`[data-sp="${st.id}"]`); if (sp) sp.classList.add('gone'); }
@@ -364,6 +366,10 @@ function arm() {
   if (X[cur.id].free) { armFree(); return; }
   prompt(st.label || '');
   cur.stage.classList.add('k-' + st.kind);
+  // Bir adımı bitiren parmak kalkışı (ör. büyüteçle taramanın sonu) yeni adımı kendiliğinden yapmasın
+  // (dokunuş bu adım açılmadan önce başladıysa, bitişindeki tıklama yutulur)
+  const armedAt = performance.now();
+  on(cur.stage, 'click', (ev) => { if (mek._downAt < armedAt) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   // Yönlendirme oku her hareketin (büyüteç ve UV ayrı ayrı) ilk kullanımında bir kez çıkar
   const gk = st.kind === 'tool' ? 'tool:' + st.tool : st.kind, firstUse = GA.help() !== 'uzman' && !(E().guided || []).includes(gk);
   (H[st.kind] || H.look)(st);
@@ -429,21 +435,33 @@ const TUT_M = {
   use: 'Çantadaki eşyayı hedefe sürükle; ya da önce eşyaya, sonra hedefe tıkla.',
   code: 'Çarkları ▲ ▼ ile çevir, sonra “Kilidi çek”e tıkla.',
 };
+// Tekrarlanan öğretici olmasın: aynı aileden hareket (ör. bak/al ikisi de "dokun") bir kez öğretilir.
+// Yalnız ilk öğretici ekranı kaplar; sonrakiler köşede küçük, kendiliğinden kaybolan bir nottur (oyunu durdurmaz).
+// Gösterildiği anda kayda geçer: incelemeden erken çıkılsa da aynı hareket yeniden anlatılmaz.
+const TUT_FAM = { look: 'dokun', take: 'dokun', drag: 'cek', rotate: 'cek', search: 'cek', use: 'tasi', tool: 'arac', code: 'kod' };
+const famOf = (k) => TUT_FAM[k] || k;
 function tut(kind) {
   const c = E();
-  if (!cur || !TUT[kind] || GA.help() === 'uzman' || (c.tut || []).includes(kind)) return;
+  const seen = c.tut || [];
+  if (!cur || !TUT[kind] || GA.help() === 'uzman' || seen.includes(kind) || seen.some((k) => famOf(k) === famOf(kind))) return;
+  const big = !seen.length;
+  c.tut = seen.concat(kind); K.persist();
   const el = document.createElement('div');
-  el.className = 'ix-tut g-' + kind;
-  el.innerHTML = `<div class="ix-tut-hand" aria-hidden="true"><i></i></div><p>${K.esc(GA.dv(TUT[kind], TUT_M[kind]))}</p><small>${GA.dv('Devam etmek için dokun', 'Devam etmek için tıkla')}</small>`;
+  el.className = 'ix-tut g-' + kind + (big ? '' : ' mini');
+  el.setAttribute('role', 'status');
+  el.innerHTML = `${big ? '<div class="ix-tut-hand" aria-hidden="true"><i></i></div>' : ''}<p>${K.esc(GA.dv(TUT[kind], TUT_M[kind]))}</p>${big ? `<small>${GA.dv('Devam etmek için dokun', 'Devam etmek için tıkla')}</small>` : ''}`;
   cur.root.append(el);
   // V4.2: kapatan dokunuşun “click” olayı alttaki nesneye geçip adımı kendiliğinden yapmasın: öğretici ilk dokunuşta
   // görünmez olur ama aynı dokunuşun tıklamasını yutana kadar (en çok 500 ms) yerinde kalır.
   const swallow = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
-  const close = (ev) => { swallow(ev); el.classList.add('closing'); if (!(c.tut || []).includes(kind)) { c.tut = (c.tut || []).concat(kind); K.persist(); } setTimeout(() => el.remove(), 500); };
+  const close = (ev) => { if (ev) swallow(ev); el.classList.add('closing'); setTimeout(() => el.remove(), 500); };
   el.addEventListener('pointerdown', close, { once: true });
   ['pointerup', 'click'].forEach((t) => el.addEventListener(t, (ev) => { swallow(ev); if (t === 'click') el.remove(); }));
+  if (!big) setTimeout(() => { if (el.isConnected) close(); }, 5000);
 }
 mek.tut = tut;
+mek._downAt = 0;
+document.addEventListener('pointerdown', () => { mek._downAt = performance.now(); }, true);
 // Görsel içindeki yüzde konum
 function pct(ev) {
   const r = (cur.flipped ? cur.root.querySelector('.ix-back') : cur.inner).getBoundingClientRect();

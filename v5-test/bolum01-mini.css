@@ -30,3 +30,8 @@
 
 /* Yalanı yakala: sözün geldiği soru */
 .b1-lie-q{display:block;margin-top:4px;font-size:12px;opacity:.7;font-style:normal}
+.b1-lie-ev{margin-top:14px;border-top:1px solid #92ae9a33;padding-top:12px}
+.b1-lie-ev h3{margin:0 0 4px;font:500 19px Georgia,serif}
+.b1-lie-help{margin:0;color:#a9bcb9;font-size:14px}
+.b1-lie-ev .b1-lie{max-height:38svh;overflow:auto}
+.b1-lie button.dim{opacity:.45}

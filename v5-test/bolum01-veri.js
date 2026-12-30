@@ -514,6 +514,8 @@ const BOARD = {
     ['emanet', 'Emanet paranın izinsiz kullanılması ve geri istenmesi'],
     ['sirket', 'Eski şirketin arşiv belgesi'],
   ],
+  // Aşamalı: neden kartı, koşullarından biri bilinince panoya gelir (madde: başlangıçtaki söylenti)
+  motiveOpen: { madde: [], esya: ['defterListe', 'rafBosluk', 'met:emre'], emanet: ['p1', 'p3', 'F1', 'mektup'], sirket: ['ev:arsiv'] },
   answer: { person: 'mkeskin', motive: 'emanet', cats: ['fiziksel', 'mali', 'zaman'] },
   catName: { fiziksel: 'Fiziksel', mali: 'Mali', zaman: 'Zaman / ifade' },
 };
@@ -722,11 +724,28 @@ const MIND = {
     p3: ['Kalan emanet', 'Defterdeki iadeler düşülünce Murat’ta 30.000 TL kalıyor.'],
     mektup: ['Postalanmamış mektup', '“Elif’im…” Alıcı: Elif Aydın, Karşıyaka, İzmir.'],
   },
+  // Aşamalı teoriler: başta yalnız genel ihtimaller (gen) ve delil gerektirmeyen seçenekler; ayrıntılı seçenek,
+  // açılış koşullarından (open) biri bilinince eklenir. Soru, `need` koşullarından biri bilinene dek görünmez.
+  // Dayanak (for): oyuncunun bir teoriyi savunmak için gösterebileceği, onu destekleyen bilgiler. Doğru cevabı göstermez.
+  // Koşul anahtarları: bilinen bilgi (gözlem ya da doğrulanmış gerçek), 'ev:' delil, 'met:' görüşülen kişi, 'area:' açılan bölge.
   theories: {
-    yer: { fq: 'yer', against: { merdiven: ['merdivenKan', 'esikUV', 'izler', 'AT'], depo: ['merdivenKan', 'izler'] } },
-    nasil: { fq: 'nasil', against: { sise: ['AT'], alkol: ['AT'] } },
-    sise: { fq: 'sise', against: { sami: ['L2', 'siseIz'], emre: ['siseEtiket'] } },
-    neden: { fq: 'neden', against: { esya: ['takvim18', 'mektup'], ekmek: ['takvim18', 'defter'] } },
+    yer: { fq: 'yer', against: { merdiven: ['merdivenKan', 'esikUV', 'izler', 'AT'], depo: ['merdivenKan', 'izler'] },
+      gen: [['baska', 'Başka bir yerde düştü, sonra taşındı']],
+      open: { merdiven: [], avlu: ['esikUV', 'izler'], depo: ['etiketHH', 'area:depo'] },
+      for: { avlu: ['esikUV', 'izler', 'AT'], baska: ['merdivenKan', 'izler', 'AT'], depo: ['etiketHH'] } },
+    nasil: { fq: 'nasil', against: { sise: ['AT'], alkol: ['AT'] },
+      gen: [['kaza', 'Bir kazaydı'], ['biri', 'Ölümde birinin payı var']],
+      open: { alkol: [], itme: ['AT', 'esikUV'], sise: ['ev:sise', 'siseIz', 'siseEtiket'] },
+      for: { itme: ['AT', 'esikUV'], biri: ['izler', 'siseIz'], kaza: [] } },
+    sise: { fq: 'sise', against: { sami: ['L2', 'siseIz'], emre: ['siseEtiket'] }, need: ['ev:sise', 'siseIz', 'siseEtiket'],
+      gen: [],
+      open: { sami: [], murat: ['L2', 'siseEtiket'], emre: ['met:emre'] },
+      for: { murat: ['L2', 'siseEtiket', 'siseIz'] } },
+    // zt: Zihin'deki başlık (son sorgudaki soru kişiyi adıyla anar; burada başta kimse ele verilmez)
+    neden: { fq: 'neden', zt: 'Sami bu sabah ne için yola çıktı?', against: { esya: ['takvim18', 'mektup'], ekmek: ['takvim18', 'defter'] },
+      gen: [['g_para', 'Parayla ilgili bir mesele'], ['g_esya', 'Eşyalarıyla ilgili bir mesele'], ['g_kisi', 'Kişisel bir mesele']],
+      open: { ekmek: [], esya: ['defterListe', 'rafBosluk', 'met:emre'], para: ['p1', 'p3', 'F1', 'mektup'] },
+      for: { para: ['p1', 'p3', 'F1', 'mektup', 'takvim18'], esya: ['defterListe', 'rafBosluk'], g_para: ['p1', 'F1'], g_kisi: ['fotoArka', 'mektup'], g_esya: ['defterListe', 'rafBosluk'] } },
   },
 };
 
