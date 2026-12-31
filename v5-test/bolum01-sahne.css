@@ -35,7 +35,10 @@ body.b1-play:not(.e1-in-scene) #main{padding-top:calc(var(--b1-top) + 8px);paddi
 /* Sahne: dünya şerit ile çubuk arasındaki alanın tamamı */
 body.b1-play .b1-scene .b1-stage{position:fixed;left:0;right:0;top:var(--b1-top);bottom:var(--b1-bar);height:auto;container-type:size;overflow:hidden;z-index:1}
 body.b1-play .b1-stage>.e1-world{position:absolute;inset:auto;left:50%;top:50%;margin:0;translate:-50% -50%;
-  width:max(100cqw,calc(100cqh * 16 / 9));height:max(100cqh,calc(100cqw * 9 / 16));border-radius:0;box-shadow:none}
+  width:min(100cqw,calc(100cqh * 16 / 9));height:min(100cqh,calc(100cqw * 9 / 16));border-radius:0;box-shadow:none}
+/* 2026-12-31: sahne görselinin tamamı ekrana sığar (kırpma ve kaydırma yok); boş kalan kenarlar koyu zemin */
+body.b1-play .b1-scene .b1-stage{background:radial-gradient(ellipse at 50% 50%,#13222a,#070d10 75%)}
+body.b1-play .b1-scene .b1-stage:after{display:none}
 body.b1-play .b1-scene .e1-tasks,body.b1-play .b1-scene .e1-quick,body.b1-play .b1-scene .e1-evbar,body.b1-play .b1-scene .e1-scene-title,body.b1-play .b1-scene .e1-zoom{display:none}
 body.b1-play #e1-closeup{position:fixed;top:calc(var(--b1-top) + 8px);right:8px;left:auto;bottom:auto;z-index:30;max-width:min(400px,calc(100vw - 16px))}
 body.b1-play #e1-closeup.left{left:8px;right:auto;top:calc(var(--b1-top) + 8px);bottom:auto}
@@ -115,3 +118,9 @@ body.b1-play .ga-talk-figure img{max-height:30svh;width:auto}
   .b1-goal-t span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:12px;line-height:1.2;max-height:calc(2 * 1.2em)}
 }
 
+
+/* 2026-12-31: olay yeri ekranında sayfa hiç kaymaz (her şey sabit katmanlarda; yağmur katmanı taşırmasın) */
+html:has(#main.b1-p-b1scene),html:has(#main.b1-p-b1scene) body{overflow:hidden;overscroll-behavior:none}
+body.b1-play #main.b1-p-b1scene{min-height:0;height:100svh;overflow:hidden}
+/* Sayfa yüksekliği gerçek başlık yüksekliğine göre (dik tablette başlık iki satır olabilir) */
+#main{min-height:calc(100svh - var(--hdrh,65px))}

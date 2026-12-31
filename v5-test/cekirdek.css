@@ -387,8 +387,8 @@ body:has(#main.cc-center) .ga-talk-figure{max-height:none}
 body:has(#main.cc-center) .ga-talk-figure img{max-height:min(74svh,640px)}
 @media(min-width:701px){body:has(#main.cc-center) #ga-talk .ga-talk-box{margin-left:auto;max-width:min(620px,50vw)}}
 @media(min-width:701px){
-  html[data-page=center] #main.cc-center{padding:0;overflow:hidden;height:calc(100svh - 52px);min-height:0;background:#08161d}
-  html[data-page=center] #main.cc-center .center-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:max(100%,calc((100svh - 52px) * 1.788));max-width:none;margin:0}
+  html[data-page=center] #main.cc-center{padding:0;overflow:hidden;height:calc(100svh - var(--hdrh,52px));min-height:0;background:#08161d}
+  html[data-page=center] #main.cc-center .center-stage{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(100%,calc((100svh - var(--hdrh,52px)) * 1.788));max-width:none;margin:0}
   html[data-page=center] #main.cc-center .center-footer{position:absolute;left:0;right:0;bottom:0;max-width:none;background:linear-gradient(transparent,#08161de6 45%);padding:26px 20px 12px;z-index:2}
 }
 @media(max-width:700px){#main.cc-center .rh-chip{font-size:10.5px;padding:3px 7px;gap:4px;border-radius:5px}#main.cc-center .room-hotspot[onclick*="office"]{justify-content:flex-end}#main.cc-center .room-hotspot[onclick*="interview"]{justify-content:flex-start}}

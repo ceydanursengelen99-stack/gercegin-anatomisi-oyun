@@ -163,7 +163,7 @@
 .avl-e.gone{opacity:0;transform:translateY(-3%) scale(.97)}
 body.b1-play .b1-scene.avl-gate:not(:has(.avl-res)) .b1-stage{bottom:calc(var(--b1-bar) + var(--avl-strip))}
 /* Arama sürerken sahne en az %60'ı görünecek kadar küçülebilir (yatay telefonda yer seviyesi kesilmesin); oran korunur */
-body.b1-play .b1-scene.avl-gate .b1-stage>.e1-world{width:min(max(100cqw,calc(100cqh * 16 / 9)),calc(100cqh / .6 * 16 / 9));height:min(max(100cqh,calc(100cqw * 9 / 16)),calc(100cqh / .6))}
+/* 2026-12-31: arama ekranında da sahnenin tamamı görünür (taşma, kaydırma yok) */
 body.b1-play .b1-scene.avl-gate .b1-stage{background:#0a1216}
 /* Kısa ekranda (yatay telefon) arama boyunca alt menü gizlenir; üstteki menü ve durdurma açık kalır */
 @media(max-height:560px){

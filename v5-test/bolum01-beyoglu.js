@@ -2128,6 +2128,7 @@ window.render = function () {
   // Çekirdek oyunun diğer ekranlarında da (ekipman, ofis) sıradaki adım görünür kalır
   else if (active() && !e.ending && GUIDE_V26.includes(page)) m.insertAdjacentHTML('beforeend', guideChip(false, true));
   if (page === 'office' && s.officePhoto) decorateOffice();
+  fitSoon();
 };
 // V5 görsel revizyon: ekip odalarında ilgili ekip üyesi sahnede durur (oyunun kendi tam boy görseli; yüz değişmez)
 const ROOM_CAST = { lab: 'defne', digital: 'atlas', archive: 'rauf', b1adli: 'defne' };
@@ -2140,10 +2141,31 @@ function roomCast(m) {
 }
 function fitMain() {
   const m = document.getElementById('main'), b = document.getElementById('bar');
-  m.style.minHeight = Math.max(420, innerHeight - (b?.offsetHeight || 0)) + 'px';
+  m.style.minHeight = (page === 'b1scene' ? innerHeight : Math.max(0, innerHeight - (b?.offsetHeight || 0))) + 'px';
   m.style.height = page === 'b1scene' ? m.style.minHeight : '';
 }
-window.addEventListener('resize', () => { if (page === 'b1scene') fitMain(); });
+window.addEventListener('resize', () => { if (page === 'b1scene') fitMain(); fitSoon(); });
+// 2026-12-31: ekran tam sığsın. Sayfa içeriği pencereden uzunsa (alt çubuk dahil) içerik orantılı küçültülür; sayfa kaymaz.
+// Okunabilirlik için en fazla %68'e iner; daha uzun içerik (dar telefon) yine kayar ve ölçüm testinde ayrıca raporlanır.
+const FIT_MIN = 0.68;
+function fitPage() {
+  const hb = document.getElementById('bar'); document.documentElement.style.setProperty('--hdrh', (hb && getComputedStyle(hb).display !== 'none' ? hb.offsetHeight : 0) + 'px');
+  const m = document.getElementById('main'); if (!m || !s) return;
+  const kids = [...m.children].filter((el) => { const cs = getComputedStyle(el); return cs.display !== 'none' && cs.position !== 'fixed' && cs.position !== 'absolute'; });
+  kids.forEach((el) => { el.style.zoom = ''; });
+  if (page === 'b1scene' || !kids.length) return;
+  const bar = document.getElementById('b1-bar'), barH = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().height : 0;
+  const se = document.scrollingElement, sy = se.scrollTop;
+  const top = Math.min(...kids.map((el) => el.getBoundingClientRect().top)) + sy, bot = Math.max(...kids.map((el) => el.getBoundingClientRect().bottom)) + sy;
+  const pad = parseFloat(getComputedStyle(m).paddingBottom) || 0, avail = innerHeight - barH - pad - top;
+  const need = Math.max(bot - top, se.scrollHeight - top - pad - (innerHeight - avail - top - pad));
+  if (need <= avail + 1) return;
+  const f = Math.max(FIT_MIN, Math.floor((avail / need) * 1000) / 1000);
+  kids.forEach((el) => { el.style.zoom = f; });
+}
+let fitRaf = 0;
+function fitSoon() { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitPage); }
+new MutationObserver(fitSoon).observe(document.getElementById('main') || document.body, { childList: true, subtree: true, characterData: true });
 let introAuto = false;
 function decorateCenter() {
   const foot = document.querySelector('.center-footer p');
