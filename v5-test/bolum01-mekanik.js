@@ -113,7 +113,7 @@ function laneNext() {
   let x = lane.shift(); while (x && stale(x)) x = lane.shift();
   if (!x) { laneOn = false; return; }
   laneOn = true; cur_ = x;
-  el.className = x.toast ? 'lt ' + (x.kind || '') : '';
+  el.className = x.think ? 'th' : x.toast ? 'lt ' + (x.kind || '') : '';
   el.innerHTML = x.toast ? K.esc(x.text) : `<b>${K.esc(x.name || '')}</b> ${K.esc(x.text)}`; el.dataset.k = x.text;
   void el.offsetWidth; el.classList.add('on');
   clearTimeout(barkT); barkT = setTimeout(laneOff, laneMs(x));
@@ -141,6 +141,8 @@ mek.bark = function (who, text, now) {
 };
 mek.toast = function (text, kind) { GA.audio?.sfx?.(kind === 'stage' ? 'gorev_tamam' : 'bildirim'); lanePush({ toast: true, text, kind, urgent: kind === 'warn' || kind === 'stage' }); };
 mek.laneBusy = () => laneOn || lane.length > 0;
+// Sahnedeki düşünce satırı (avlu, depo, sokak): sahnenin üstüne değil, konuşma şeridine hemen çıkar
+mek.think = function (text) { lane = lane.filter((y) => y.text !== text); lane.unshift({ toast: true, think: true, text, urgent: true }); clearTimeout(barkT); document.getElementById('b1-bark')?.classList.remove('on'); laneNext(); };
 // Keşif anı (keyif): yeni delil ya da çelişki bulununca ekranın ortasında kısa bir damga. Oyunu durdurmaz, dokunmayı engellemez.
 mek.stamp = function (kind, title, img) {
   document.getElementById('b1-stamp')?.remove();

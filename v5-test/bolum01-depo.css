@@ -325,3 +325,5 @@ body.b1-play .avl-res{position:absolute;inset:0} /* sahne alanını kaplar: üst
 body.b1-play:has(.avl-gate .avl-strip) #b1-bark{top:auto!important;bottom:calc(var(--avl-barh,var(--b1-bar)) + var(--avl-strip) + 8px + env(safe-area-inset-bottom))!important}
 /* Delil avında eşya açıklaması sahnenin altında çıkar; üstteki sayaç ve puanla çakışmaz */
 body:has(.avl-hud .avl-clock) .dp-say{top:auto!important;bottom:58px!important}
+/* Düşünce satırı sahnenin üstünde görünmez; aynı metin alt şeritte (#b1-bark.th) çıkar. Gizli kopya yerinde kalır. */
+.b1-stage .dp-say{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;clip-path:inset(50%)!important;white-space:nowrap!important}

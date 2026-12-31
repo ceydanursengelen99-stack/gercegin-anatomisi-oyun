@@ -139,11 +139,13 @@ html.fit-paged body{position:fixed;inset:0;width:100%}
 #fit-pager.yan span{min-width:0;font-size:13px}
 @media(max-height:500px){
   html.fit-paged body.b1-play #main{padding-right:54px;box-sizing:border-box}
-  body.b1-play .b1-bar button{min-height:34px;flex-direction:row;gap:6px;font-size:12px;padding:0}
-  :root{--b1-bar:46px}
+  body.b1-play .b1-bar{padding-top:4px;padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}body.b1-play .b1-bar button{min-height:32px;flex-direction:row;gap:6px;font-size:12px;padding:0}
+  :root{--b1-bar:42px}
 }
 /* Telefonda görüşme paneli kendi içinde kaymaz; uzunsa sayfa bölünür */
 @media(max-width:700px),(max-height:500px){.b1-p-int .e1-int-panel,.b1-p-int .b1-int-v3.b1-int-yer .e1-int-panel{max-height:none;overflow:visible;padding-bottom:12px}}
 /* Sayfa düğmesi varken "Sıradaki adım" kutusu onun üstünde durur (dikeyde), yatayda düğmelere yer bırakır */
 @media(max-width:700px){html.fit-paged .b1-guide{bottom:calc(var(--b1-bar) + 58px)}}
 @media(max-height:500px){html.fit-paged .b1-guide{right:62px}}
+/* Telefonda "Sıradaki adım" kutusu içeriğin üstüne binmez: aynı hedef üstteki görev satırında ve Tablet'te zaten var */
+@media(max-width:700px),(max-height:500px){.b1-guide:not(.b1-guide-c){display:none}}

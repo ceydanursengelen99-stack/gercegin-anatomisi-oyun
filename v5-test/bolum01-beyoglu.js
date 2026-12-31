@@ -2185,23 +2185,32 @@ function fitPage() {
   if (!tel) { kids.forEach((el) => { el.style.zoom = FIT_MIN; }); fitPager(false); return; }
   // Telefon: sayfalara böl. Yatay telefonda düğmeler sağ kenarda dikey durur; içerik ona yer açar.
   if (innerHeight <= 500) { document.documentElement.classList.add('fit-paged'); }
-  const z = innerHeight <= 500 ? 0.82 : 1;
+  const z = innerHeight <= 500 ? 0.76 : 1;
   if (z < 1) kids.forEach((el) => { el.style.zoom = z; });
   const total = (bots() - top);
   const pgH = fitPager(true, barH), win = Math.max(120, avail - pgH);
-  // Güvenli kesim noktaları: yaprak kutuların (alt öğesi blok olmayan) üst ve alt kenarları; hiçbir yaprak kutuyu ortadan kesmez
+  // Bölünmez parçalar: yazı satırı taşıyan yaprak kutular, düğmeler, resimler, giriş alanları.
+  // Yazısız boş kutular (yuva, çerçeve, arka plan) ortadan kesilebilir; böylece sayfa boş kalmaz.
+  const ATOM = /^(IMG|BUTTON|INPUT|SELECT|TEXTAREA|CANVAS|SVG|VIDEO|LABEL|SUMMARY)$/i;
   const leaves = [];
   kids.forEach((k) => k.querySelectorAll('*').forEach((el) => {
-    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.display.startsWith('inline') || cs.position === 'fixed') return;
-    if ([...el.children].some((c) => !getComputedStyle(c).display.startsWith('inline') && getComputedStyle(c).display !== 'none')) return;
-    const r = el.getBoundingClientRect(); if (r.height < 1) return; leaves.push([r.top - top, r.bottom - top]);
+    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.position === 'fixed' || cs.visibility === 'hidden') return;
+    if (el.closest('button,svg') && el.closest('button,svg') !== el) return; // düğmenin içi düğmeyle birlikte gider
+    const atom = ATOM.test(el.tagName);
+    if (!atom) {
+      if (cs.display.startsWith('inline')) return;
+      if ([...el.children].some((c) => !getComputedStyle(c).display.startsWith('inline') && getComputedStyle(c).display !== 'none')) return;
+      if (!el.textContent.trim()) return; // yazısız kutu: kesilebilir
+    }
+    // büyük resim/harita yarım ekrandan uzunsa bölünebilir (yoksa önceki sayfa boş kalır); yazı satırı bölünmez
+    const r = el.getBoundingClientRect(); if (r.height < 1 || r.height > win * (/^(IMG|CANVAS|SVG|VIDEO)$/i.test(el.tagName) ? 0.5 : 0.9)) return; leaves.push([r.top - top, r.bottom - top]);
   }));
-  const safe = (y) => !leaves.some(([a, b]) => b - a < win * 0.45 && a < y - 1 && b > y + 1); // büyük kutu (resim, yuva) bölünebilir
+  const safe = (y) => !leaves.some(([a, b]) => a < y - 1 && b > y + 1);
   const cands = [...new Set(leaves.flat().map((y) => Math.round(y)))].sort((a, b) => a - b);
   const br = [0];
   while (br[br.length - 1] + win < total - 1 && br.length < 30) {
     const s0 = br[br.length - 1], lim = s0 + win;
-    const ok = cands.filter((y) => y > s0 + 40 && y <= lim && safe(y));
+    const ok = cands.filter((y) => y > s0 + 40 && y <= lim && safe(y)); if (safe(Math.floor(lim))) ok.push(Math.floor(lim));
     // kesimden önceki boşluğu da al: bir sonraki sayfa kutunun üst kenarından başlar
     br.push(ok.length ? ok[ok.length - 1] : lim);
   }

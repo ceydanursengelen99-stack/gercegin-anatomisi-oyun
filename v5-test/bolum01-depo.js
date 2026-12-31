@@ -194,7 +194,7 @@
     return `${layers()}<div class="dp-dark" aria-hidden="true"></div><div class="dp-beam" aria-hidden="true"></div><div class="dp-lens" aria-hidden="true"><div class="dp-lens-in"></div></div><div class="dp-cap" aria-hidden="true"></div>`;
   }
   // Sahnenin üstündeki araç çubuğu (e1-world dışı)
-  function uiHtml() { return `${gateHtml()}${toolsHtml()}<div class="dp-notes">${note()}</div><div class="dp-say" role="status" aria-live="polite"></div>`; }
+  function uiHtml() { return `${gateHtml()}${toolsHtml()}<div class="dp-notes">${note()}</div><div class="dp-say" aria-hidden="true"></div>`; }
   function gateHtml() {
     if (!gated() || st().fon) return '';
     const again = st().fleft === 0;
@@ -250,6 +250,7 @@
   function say(t, at) {
     const el = $('.dp-say'); if (!el) { K.toast(t); return; }
     el.textContent = t; el.classList.add('on'); clearTimeout(sayT);
+    window.b1.mek?.think?.(t); // görünen ve okunan yer: alt şerit (sahneyi örtmez); .dp-say gizli kopya
     sayT = setTimeout(() => el.classList.remove('on'), Math.min(5200, 1800 + t.length * 38));
     if (at) { const c = $('.dp-cap'); if (c) { c.style.left = at[0] + '%'; c.style.top = at[1] + '%'; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); } }
   }
@@ -590,7 +591,7 @@
   }
   // Sokak ve avlu: aynı araç çubuğu ve ışık/mercek katmanları (sahne görseli değişmez)
   function twWorld() { return '<div class="dp-dark" aria-hidden="true"></div><div class="dp-beam" aria-hidden="true"></div><div class="dp-lens" aria-hidden="true"><div class="dp-lens-in"></div></div><div class="dp-cap" aria-hidden="true"></div>'; }
-  function twUi() { return `${toolsHtml()}<div class="dp-say" role="status" aria-live="polite"></div>`; }
+  function twUi() { return `${toolsHtml()}<div class="dp-say" aria-hidden="true"></div>`; }
   function bindTw() {
     const w = world(); if (!w || !AREA_SCAN[E()?.area]) return;
     mode = 'el'; ptr = null; dwell = {}; focus = null;

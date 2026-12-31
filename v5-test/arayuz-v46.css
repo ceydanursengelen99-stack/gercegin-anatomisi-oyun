@@ -228,3 +228,23 @@ body:has(#main.b1-p-b1scene):not(:has(.b1-ix)) #oy-katman[data-yer="sahne"]{bott
 /* Şişe etiketindeki el yazısı: çıplak gözle okunmaz, yalnız büyüteç merceğinde netleşir; bulununca okunur kalır */
 .b1-ix:not(.etiket-ok) .ix-inner > .ix-ink{opacity:.3;filter:blur(1.3px)}
 .ix-lens-in .ix-ink{opacity:.9!important;filter:none!important}
+
+/* Telefon üst şeridi tek satır (2026-12-31): yer düğmesi simge, hedef yazısı ortada (en çok iki satır),
+   hedef düğmesi ve menü sağda. Dava ilerlemesi şeridin alt kenarında ince çizgi; kanıt desteği sayfaların içinde zaten yazıyor. */
+@media(max-width:700px),(max-height:500px){
+  body.b1-play{--b1-top:52px}
+  :root{--b1-top:52px}
+  .b1-top3{flex-wrap:nowrap;gap:6px;padding:0 8px;height:var(--b1-top);align-content:normal}
+  .b1-top3 .b1-goal,.b1-top3 .b1-metrics{display:contents;border-left:0;padding-left:0}
+  .b1-top3 .b1-loc{order:1;flex:none;width:36px;height:36px;padding:0;justify-content:center;font-size:0;max-width:none;border-radius:50%}
+  .b1-top3 .b1-loc .b1-ic:last-child{display:none}
+  .b1-top3 .b1-loc .b1-ic:first-child{width:18px;height:18px}
+  .b1-top3 .b1-goal-t{order:2;flex:1 1 auto;min-width:0;padding:0 2px;text-align:left}
+  .b1-top3 .b1-goal-t span{font-size:12px;line-height:1.25;-webkit-line-clamp:2;overflow:hidden}
+  .b1-top3 .b1-go{order:3;flex:none;margin-left:0;height:34px;padding:0 10px;font-size:12.5px;max-width:none;white-space:nowrap}
+  .b1-top3 .b1-menu{order:4;flex:none}
+  .b1-top3 .b1-metric[data-m=destek]{display:none}
+  .b1-top3 .b1-metric[data-m=dava]{position:absolute;left:0;right:0;bottom:0;height:3px;padding:0;gap:0;font-size:0;order:9;pointer-events:none}
+  .b1-top3 .b1-metric[data-m=dava] > :not(.b1-pbar){display:none}
+  .b1-top3 .b1-metric[data-m=dava] .b1-pbar{width:100%;height:3px;border-radius:0;margin:0}
+}

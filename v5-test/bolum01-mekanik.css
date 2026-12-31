@@ -540,3 +540,22 @@ body:has(.b1-p-int) #b1-bark,body:has(.e1-interview) #b1-bark{bottom:auto;top:ca
 .ix-tut.mini p{font-size:14.5px;text-shadow:none}
 @keyframes tutIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.ix-tut.mini{animation:none}}
+
+/* Konuşma baloncuğu içeriğin üstüne binmez (2026-12-31): alt menünün yerinde, menü genişliğinde görünür.
+   Dokunuşu yutmadığı için menü düğmeleri altında çalışmaya devam eder; birkaç saniye sonra menü yeniden görünür. */
+html body:has(#b1-bar):not(:has(.b1-ix)):not(:has(.b1-zihin)) #b1-bark,
+html body.b1-play:has(.avl-gate .avl-strip) #b1-bark{
+  top:auto!important;bottom:0!important;left:50%;width:min(720px,100vw);max-width:none;min-height:calc(var(--b1-bar) + env(safe-area-inset-bottom));
+  padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-radius:12px 12px 0 0;display:block;
+  font-size:13.5px;line-height:1.3;text-align:center;z-index:45;background:#0b171ef7;box-shadow:0 -6px 18px #0007}
+@media(max-width:700px),(max-height:500px){
+  html body:has(#b1-bar):not(:has(.b1-ix)):not(:has(.b1-zihin)) #b1-bark,html body.b1-play:has(.avl-gate .avl-strip) #b1-bark{border-radius:0;font-size:12.5px;padding:4px 10px calc(4px + env(safe-area-inset-bottom))}
+}
+#b1-bark.th{font-style:italic;color:#f3efe5}
+/* İnceleme penceresi ya da Zihin açıkken (alt menü yokken) şerit yine en altta durur */
+html body:has(.b1-ix) #b1-bark,html body:has(.b1-zihin) #b1-bark{top:auto!important;bottom:0!important;left:50%;width:min(720px,100vw);max-width:none;border-radius:12px 12px 0 0;padding:10px 14px calc(10px + env(safe-area-inset-bottom));text-align:center;background:#0b171ef7}
+/* Yatay telefonda avlu aramasında eşya listesi en altta: konuşma şeridi üst şeridin yerine çıkar (listeyi örtmez) */
+@media(max-height:500px){
+  html body:has(#b1-bar):has(.avl-gate .avl-strip) #b1-bark,html body.b1-play:has(#main):has(.avl-gate .avl-strip) #b1-bark{bottom:auto!important;top:0!important;min-height:var(--b1-top);border-radius:0;padding:6px 14px;display:flex;align-items:center;justify-content:center}
+}
+html body:has(#b1-bar) #b1-bark.on,html body.b1-play #b1-bark.on{background:#0b171e}
