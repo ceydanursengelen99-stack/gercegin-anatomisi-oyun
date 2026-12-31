@@ -809,10 +809,10 @@ body:has(#main.b1-p-int .b1-int-v3) .b1-int-v3 .e1-int-panel{padding-bottom:24px
 .b1-dosyalar .b1-contrabar article{background:#08151bd9;border-color:#cfe3df30}
 @media(max-width:800px){
   .b1-dos-head{flex-direction:column}
-  /* Telefon: kişiler yatay kaydırılır */
-  .b1-dosyalar .b1-susrow .e1-susgrid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px}
-  .b1-dosyalar .b1-susrow .e1-sus{flex:0 0 62vw;scroll-snap-align:start}
-  .b1-dosyalar .b1-sus-pic{height:clamp(180px,34svh,280px)}
+  /* Telefon (2026-12-31): kişiler yana kaymaz; iki sütunlu ızgara, sığmazsa sayfalara bölünür */
+  .b1-dosyalar .b1-susrow .e1-susgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible;padding-bottom:0}
+  .b1-dosyalar .b1-susrow .e1-sus{min-width:0}
+  .b1-dosyalar .b1-sus-pic{height:clamp(120px,22svh,190px)}
 }
 .b1-sus-bar{align-self:stretch;flex:none}
 

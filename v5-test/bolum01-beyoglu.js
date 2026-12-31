@@ -2145,26 +2145,98 @@ function fitMain() {
   m.style.height = page === 'b1scene' ? m.style.minHeight : '';
 }
 window.addEventListener('resize', () => { if (page === 'b1scene') fitMain(); fitSoon(); });
-// 2026-12-31: ekran tam sığsın. Sayfa içeriği pencereden uzunsa (alt çubuk dahil) içerik orantılı küçültülür; sayfa kaymaz.
-// Okunabilirlik için en fazla %68'e iner; daha uzun içerik (dar telefon) yine kayar ve ölçüm testinde ayrıca raporlanır.
-const FIT_MIN = 0.68;
+// 2026-12-31: ekran tam sığsın, sayfa hiç kaymasın.
+// Masaüstü/tablet: içerik pencereden uzunsa orantılı küçülür (en fazla %68'e).
+// Telefon: yazı okunur kalsın diye en fazla %90'a küçülür; yine sığmazsa içerik sayfalara bölünür
+// (‹ 1/2 › düğmeleri). Bölme yeri bir kutunun ya da satırın ortasına denk gelmez. Sürükleme ve kaydırma yok.
+const FIT_MIN = 0.68, FIT_MIN_TEL = 0.9;
+let fitKey = '', fitIdx = 0, fitN = 1;
+const telefon = () => innerWidth <= 700 || innerHeight <= 500;
+function fitReset(kids) {
+  kids.forEach((el) => { el.style.zoom = ''; el.style.top = ''; el.style.clipPath = ''; el.style.visibility = ''; if (el.dataset.fitpos) { el.style.position = ''; delete el.dataset.fitpos; } });
+  document.documentElement.classList.remove('fit-paged'); fitBr = null;
+}
+function fitPager(show, barH) {
+  let pg = document.getElementById('fit-pager');
+  if (!show) { pg?.remove(); return 0; }
+  if (!pg) { pg = document.createElement('nav'); pg.id = 'fit-pager'; pg.setAttribute('aria-label', 'Sayfa'); document.body.append(pg); }
+  const yan = innerHeight <= 500; pg.classList.toggle('yan', yan);
+  pg.style.bottom = yan ? '' : (barH + 6) + 'px';
+  pg.innerHTML = `<button type="button" aria-label="Önceki sayfa" ${fitIdx ? '' : 'disabled'} onclick="b1.fitGo(-1)">‹</button><span>${fitIdx + 1}/${fitN}</span><button type="button" aria-label="Sonraki sayfa" ${fitIdx < fitN - 1 ? '' : 'disabled'} onclick="b1.fitGo(1)">›</button>`;
+  return yan ? 0 : pg.offsetHeight + 10;
+}
 function fitPage() {
   const hb = document.getElementById('bar'); document.documentElement.style.setProperty('--hdrh', (hb && getComputedStyle(hb).display !== 'none' ? hb.offsetHeight : 0) + 'px');
   const m = document.getElementById('main'); if (!m || !s) return;
-  const kids = [...m.children].filter((el) => { const cs = getComputedStyle(el); return cs.display !== 'none' && cs.position !== 'fixed' && cs.position !== 'absolute'; });
-  kids.forEach((el) => { el.style.zoom = ''; });
-  if (page === 'b1scene' || !kids.length) return;
-  const bar = document.getElementById('b1-bar'), barH = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().height : 0;
-  const se = document.scrollingElement, sy = se.scrollTop;
-  const top = Math.min(...kids.map((el) => el.getBoundingClientRect().top)) + sy, bot = Math.max(...kids.map((el) => el.getBoundingClientRect().bottom)) + sy;
-  const pad = parseFloat(getComputedStyle(m).paddingBottom) || 0, avail = innerHeight - barH - pad - top;
-  const need = Math.max(bot - top, se.scrollHeight - top - pad - (innerHeight - avail - top - pad));
-  if (need <= avail + 1) return;
-  const f = Math.max(FIT_MIN, Math.floor((avail / need) * 1000) / 1000);
-  kids.forEach((el) => { el.style.zoom = f; });
+  const kids = [...m.children].filter((el) => { const cs = getComputedStyle(el); return cs.display !== 'none' && ((cs.position !== 'fixed' && cs.position !== 'absolute') || el.dataset.fitpos); });
+  fitReset(kids);
+  const key = page + '|' + (typeof talkWith !== 'undefined' ? talkWith : '');
+  if (key !== fitKey) { fitKey = key; fitIdx = 0; }
+  if (page === 'b1scene' || !kids.length || document.getElementById('b1-ix')) { fitPager(false); return; }
+  const bar = document.getElementById('b1-bar'), barH = bar && getComputedStyle(bar).position === 'fixed' && getComputedStyle(bar).display !== 'none' ? bar.getBoundingClientRect().height : 0;
+  const se = document.scrollingElement; se.scrollTop = 0;
+  const tops = () => Math.min(...kids.map((el) => el.getBoundingClientRect().top));
+  const bots = () => Math.max(...kids.map((el) => el.getBoundingClientRect().bottom));
+  const top = tops(), pad = parseFloat(getComputedStyle(m).paddingBottom) || 0;
+  const avail = innerHeight - barH - pad - top, need = Math.max(bots(), se.scrollHeight - pad - barH) - top;
+  if (need <= avail + 1) { fitPager(false); return; }
+  const tel = telefon(), f = Math.floor((avail / need) * 1000) / 1000;
+  if (f >= (tel ? FIT_MIN_TEL : FIT_MIN)) { kids.forEach((el) => { el.style.zoom = f; }); fitPager(false); return; }
+  if (!tel) { kids.forEach((el) => { el.style.zoom = FIT_MIN; }); fitPager(false); return; }
+  // Telefon: sayfalara böl. Yatay telefonda düğmeler sağ kenarda dikey durur; içerik ona yer açar.
+  if (innerHeight <= 500) { document.documentElement.classList.add('fit-paged'); }
+  const z = innerHeight <= 500 ? 0.82 : 1;
+  if (z < 1) kids.forEach((el) => { el.style.zoom = z; });
+  const total = (bots() - top);
+  const pgH = fitPager(true, barH), win = Math.max(120, avail - pgH);
+  // Güvenli kesim noktaları: yaprak kutuların (alt öğesi blok olmayan) üst ve alt kenarları; hiçbir yaprak kutuyu ortadan kesmez
+  const leaves = [];
+  kids.forEach((k) => k.querySelectorAll('*').forEach((el) => {
+    const cs = getComputedStyle(el); if (cs.display === 'none' || cs.display.startsWith('inline') || cs.position === 'fixed') return;
+    if ([...el.children].some((c) => !getComputedStyle(c).display.startsWith('inline') && getComputedStyle(c).display !== 'none')) return;
+    const r = el.getBoundingClientRect(); if (r.height < 1) return; leaves.push([r.top - top, r.bottom - top]);
+  }));
+  const safe = (y) => !leaves.some(([a, b]) => b - a < win * 0.45 && a < y - 1 && b > y + 1); // büyük kutu (resim, yuva) bölünebilir
+  const cands = [...new Set(leaves.flat().map((y) => Math.round(y)))].sort((a, b) => a - b);
+  const br = [0];
+  while (br[br.length - 1] + win < total - 1 && br.length < 30) {
+    const s0 = br[br.length - 1], lim = s0 + win;
+    const ok = cands.filter((y) => y > s0 + 40 && y <= lim && safe(y));
+    // kesimden önceki boşluğu da al: bir sonraki sayfa kutunun üst kenarından başlar
+    br.push(ok.length ? ok[ok.length - 1] : lim);
+  }
+  br.push(Math.ceil(total));
+  fitN = br.length - 1; fitIdx = Math.min(fitIdx, fitN - 1);
+  fitBr = br; fitTop = top;
+  const a = br[fitIdx], b = br[fitIdx + 1];
+  kids.forEach((el) => {
+    const r = el.getBoundingClientRect(), ko = r.top - top, kh = r.height;
+    if (getComputedStyle(el).position === 'static') { el.style.position = 'relative'; el.dataset.fitpos = '1'; }
+    // zoom'lu öğede konum ve kırpma değerleri öğenin kendi (küçültülmemiş) biriminde verilir
+    el.style.top = -a / z + 'px';
+    const ct = Math.max(0, a - ko), cb = Math.max(0, ko + kh - b);
+    if (ct >= kh || cb >= kh) el.style.visibility = 'hidden';
+    else el.style.clipPath = `inset(${ct / z}px -40px ${cb / z}px -40px)`;
+  });
+  document.documentElement.classList.add('fit-paged');
+  fitPager(true, barH);
 }
+function fitGo(d) { fitIdx = Math.max(0, Math.min(fitN - 1, fitIdx + d)); fitPage(); }
+// Öğe başka bir sayfadaysa o sayfayı açar (klavye odağı, ipucu, test). true: sayfa değişti.
+let fitBr = null, fitTop = 0;
+function fitShow(el) {
+  if (!fitBr || !el || !document.documentElement.classList.contains('fit-paged')) return false;
+  const y = el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2 - fitTop + fitBr[fitIdx];
+  let i = fitBr.findIndex((b, k) => k > 0 && y < b) - 1;
+  if (i < 0) i = fitN - 1;
+  if (i === fitIdx) return false;
+  fitIdx = i; fitPage(); return true;
+}
+document.addEventListener('focusin', (e) => { const m = document.getElementById('main'); if (m?.contains(e.target)) fitShow(e.target); });
 let fitRaf = 0;
 function fitSoon() { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitPage); }
+// görsel geç yüklenince yükseklik değişir: yeniden ölç
+document.addEventListener('load', (e) => { if (e.target.tagName === 'IMG' && document.getElementById('main')?.contains(e.target)) fitSoon(); }, true);
 new MutationObserver(fitSoon).observe(document.getElementById('main') || document.body, { childList: true, subtree: true, characterData: true });
 let introAuto = false;
 function decorateCenter() {
@@ -2199,7 +2271,7 @@ function decorateOffice() {
   else document.querySelector('.office-top20')?.insertAdjacentHTML('beforeend', `<p><small>Bölüm 01 ödülü: çerçeveli İstanbul fotoğrafı kazanıldı. Duvar görseli bekleniyor (${ART}${esc(ASSET.ofis_istanbul_fotografi?.dosya || 'ofis_istanbul_fotografi.webp')}).</small></p>`);
 }
 
-window.b1 = { panStep, panToX, panBottom, toggleMusic, sayKey: (k, o) => say(DLG[k], o), canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
+window.b1 = { fitGo, fitShow, panStep, panToX, panBottom, toggleMusic, sayKey: (k, o) => say(DLG[k], o), canta, dosya, places, closeDrawer, mainGoal, setHelp: (v) => { GA.setHelp(v); dosya(); refreshAny(); }, han, reveal, run, goObj, evModal, plan, nextSteps, startCase, toArea, toggleTasks: () => { taskOpen = !taskOpen; refreshHud(); }, zoomBy, zoomReset, hint, scan, evInfo, closeCloseup, magnify, photo, bigger, collect, verifyVictim,
   labStart, labRead, speed, focusTask, _focusT: () => focusT, jobStart, jobRead, replay, raufKey, talkTo, ask, setAppr, reask, followUp, read, showEv, mark, puzzle, puzzleHint, closeModal, boardSubmit, boardCheck, confront, answer, verdict, raufFinal, pick: (id) => { if (matchMedia('(max-width:1000px)').matches) taskOpen = false; pickObj(id); refreshHud(); panTo(id); }, objList: (v) => { objListOpen = v; }, playIntro, openMapCase,
   _state: () => s?.b1, _plan: () => plan(), _progress: () => progress(), _data: D, _assets: () => ASSET, _grade: grade, stuckReset: () => stuckReset(true), _teamGap: (ms) => { TEAM_GAP = ms; teamLast = 0; }, get _stuck() { return stuck; } };
 // Çekirdek API: bolum01-mekanik.js ve bolum01-zihin.js bu yüzeyi kullanır (motorun iç durumuna başka yoldan erişmezler).

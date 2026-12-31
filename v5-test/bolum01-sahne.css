@@ -124,3 +124,26 @@ html:has(#main.b1-p-b1scene),html:has(#main.b1-p-b1scene) body{overflow:hidden;o
 body.b1-play #main.b1-p-b1scene{min-height:0;height:100svh;overflow:hidden}
 /* Sayfa yüksekliği gerçek başlık yüksekliğine göre (dik tablette başlık iki satır olabilir) */
 #main{min-height:calc(100svh - var(--hdrh,65px))}
+/* Telefonda uzun içerik sayfalara bölünür: ‹ 1/2 › */
+html.fit-paged,html.fit-paged body{overflow:hidden;overscroll-behavior:none}
+/* gövde ekrana sabitlenir: belge uzun olsa da hiçbir tarayıcıda kaydırılamaz (yerleşim değişmez) */
+html.fit-paged body{position:fixed;inset:0;width:100%}
+#fit-pager{position:fixed;left:50%;translate:-50% 0;z-index:45;display:flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:#0b1a22f2;border:1px solid #c9a45c88;box-shadow:0 6px 20px #000a}
+#fit-pager button{all:unset;cursor:pointer;width:44px;height:34px;display:grid;place-items:center;border-radius:999px;font-size:24px;line-height:1;color:#f2d39a;background:#1a2f38}
+#fit-pager button:disabled{opacity:.3;cursor:default}
+#fit-pager button:not(:disabled):active{background:#2a4a55}
+#fit-pager span{min-width:44px;text-align:center;font:600 15px system-ui;color:#eef3ee}
+/* Yatay telefon: sayfa düğmeleri sağ kenarda dikey; içerik onlara yer açar; alt menü ince */
+#fit-pager.yan{flex-direction:column;left:auto;right:6px;top:50%;translate:0 -50%;bottom:auto;padding:4px 3px}
+#fit-pager.yan button{width:40px;height:40px;rotate:90deg}
+#fit-pager.yan span{min-width:0;font-size:13px}
+@media(max-height:500px){
+  html.fit-paged body.b1-play #main{padding-right:54px;box-sizing:border-box}
+  body.b1-play .b1-bar button{min-height:34px;flex-direction:row;gap:6px;font-size:12px;padding:0}
+  :root{--b1-bar:46px}
+}
+/* Telefonda görüşme paneli kendi içinde kaymaz; uzunsa sayfa bölünür */
+@media(max-width:700px),(max-height:500px){.b1-p-int .e1-int-panel,.b1-p-int .b1-int-v3.b1-int-yer .e1-int-panel{max-height:none;overflow:visible;padding-bottom:12px}}
+/* Sayfa düğmesi varken "Sıradaki adım" kutusu onun üstünde durur (dikeyde), yatayda düğmelere yer bırakır */
+@media(max-width:700px){html.fit-paged .b1-guide{bottom:calc(var(--b1-bar) + 58px)}}
+@media(max-height:500px){html.fit-paged .b1-guide{right:62px}}

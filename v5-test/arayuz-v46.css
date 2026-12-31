@@ -121,7 +121,7 @@ html[data-page=home],html[data-page=home] body{overflow:hidden}
   .b1-top3 .b1-metric[data-m=dava]{order:2;font-size:11px;gap:4px;padding:0}.b1-pbar{width:38px;height:4px}
   .b1-top3 .b1-go{order:3;margin-left:auto;height:30px;padding:0 9px;font-size:12px;max-width:40vw}
   .b1-menu{order:4;width:32px;height:30px}
-  .b1-top3 .b1-goal-t{order:5;flex:1 1 0;min-width:0;padding:0 2px}
+  .b1-top3 .b1-goal-t{order:5;flex:1 1 62%;min-width:0;padding:0 2px}
   .b1-top3 .b1-goal-t span{font-size:11.5px;line-height:1.25;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:visible;max-height:none}
   .b1-top3 .b1-metric[data-m=destek]{align-self:center}
   .b1-top3 .b1-metric[data-m=destek] .b1-mlab{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
