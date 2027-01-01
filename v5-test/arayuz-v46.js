@@ -48,32 +48,88 @@
     $('[data-go]', m).focus();
   };
 
-  // ---- Ana menü: kayıt varsa “Devam et” önde; hafif yağmur ve şehir ışıkları (azaltılmış harekette durağan) ----
+  // ---- Ana menü (Revizyon 01): Beyoğlu'ndaki daire ofisi, yazısız arka plan + ayrı arayüz katmanı ----
+  // Yazılar ve düğmeler HTML'dir; arka plan görseli yazı içermez. Görsel esnemez: ekranı örter, odak Galata Kulesi.
   let rainRaf = 0;
-  function home() {
-    const m = $('#main'), st = $('.hero .stack', m) || $('.stack', m); if (!st) return;
-    m.classList.add('v46-home');
-    const btns = [...st.querySelectorAll('button')], cont = btns.find((x) => /devam/i.test(x.textContent)), neu = btns.find((x) => /Yeni kariyer/i.test(x.textContent));
-    if (S() && cont && !cont.disabled) { st.prepend(cont); cont.classList.add('e1-primary'); neu?.classList.remove('e1-primary'); }
-    else if (cont?.disabled) cont.remove();
-    if (S() && neu) neu.onclick = () => v46confirm('Yeni kariyer başlatılsın mı?', 'Kayıtlı kariyerin (' + esc(s.name) + ') yeni kariyer oluşturulunca silinir. Devam etmek istersen “Kariyerime devam et”i seç.', 'Yeni kariyer başlat', () => go('create'));
-    if (!$('.v46-lights', m)) m.insertAdjacentHTML('afterbegin', '<div class="v46-lights" aria-hidden="true">' + [[58, 52], [63, 47], [71, 40], [77, 55], [84, 44], [90, 60], [67, 62], [81, 33]].map(([x, y], i) => `<i style="left:${x}%;top:${y}%;animation-delay:${(i * 1.7) % 7}s"></i>`).join('') + '</div><canvas class="v46-rain" aria-hidden="true"></canvas>');
-    rain($('.v46-rain', m));
+  const IC = {
+    devam: '<path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2h8.5A1.5 1.5 0 0 1 21 9.5v8A1.5 1.5 0 0 1 19.5 19h-15A1.5 1.5 0 0 1 3 17.5z"/>',
+    yeni: '<circle cx="10" cy="8" r="3.5"/><path d="M3.5 19.5c.8-3.4 3.4-5.5 6.5-5.5s5.2 1.6 6.1 3.9M18 11v6M15 14h6"/>',
+    kilavuz: '<path d="M12 6.5C10 5.2 7 4.8 3.5 5.2v12.6C7 17.4 10 17.8 12 19.1c2-1.3 5-1.7 8.5-1.3V5.2C17 4.8 14 5.2 12 6.5zM12 6.5v12.6"/>',
+    ayarlar: '<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.2 7.5l2.1 1.2M17.7 15.3l2.1 1.2M4.2 16.5l2.1-1.2M17.7 8.7l2.1-1.2M7.5 4.2l1.2 2.1M15.3 17.7l1.2 2.1M16.5 4.2l-1.2 2.1M8.7 17.7l-1.2 2.1"/>',
+    jenerik: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="8" r="1.6"/><circle cx="12" cy="16" r="1.6"/><circle cx="8" cy="12" r="1.6"/><circle cx="16" cy="12" r="1.6"/><path d="M19 19l2.5 1.2"/>',
+  };
+  const ic = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+  // Ayarlardaki "Ana menü animasyonları" (varsayılan açık) ve sistemin azaltılmış hareket tercihi
+  const menuAnim = () => GA.dset?.menuAnim !== false && !RM();
+  // Yumuşak kararma ile ekran geçişi (animasyon kapalıysa doğrudan)
+  function fadeGo(fn) {
+    if (!menuAnim()) return fn();
+    const v = document.createElement('div'); v.id = 'am-fade'; document.body.append(v);
+    requestAnimationFrame(() => v.classList.add('on'));
+    setTimeout(() => { fn(); setTimeout(() => { v.classList.remove('on'); setTimeout(() => v.remove(), 450); }, 60); }, 380);
   }
+  function home() {
+    const m = $('#main'), sec = $('section', m); if (!sec) return;
+    m.classList.add('v46-home', 'am-home');
+    document.documentElement.classList.toggle('am-still', !menuAnim());
+    const kayit = !!S();
+    const item = (k, label, on, primary) => `<li><button type="button" data-home="${k}" class="${primary ? 'am-primary' : ''}">${ic(k === 'basla' ? 'devam' : k)}<span>${label}</span>${primary ? '<b class="am-arrow" aria-hidden="true">→</b>' : ''}</button></li>`;
+    // İlk kez oynayan (kayıt yok): "Kariyerime başla" öne çıkar; kayıt varsa "Soruşturmaya devam et"
+    const list = kayit
+      ? item('devam', 'Soruşturmaya devam et', 0, 1) + item('yeni', 'Yeni kariyer')
+      : item('basla', 'Kariyerime başla', 0, 1);
+    sec.className = 'hero am-hero';
+    sec.innerHTML = `<img class="am-amblem" src="anamenu/amblem.webp" alt="Özel Soruşturmalar Dairesi amblemi" width="125" height="108">
+      <div class="am-tag">ÖZEL SORUŞTURMALAR DAİRESİ</div><i class="am-rule" aria-hidden="true"></i>
+      <h1>Gerçeğin<br>Anatomisi</h1>
+      <p class="am-slogan">Her suç bir iz bırakır.</p>
+      <ul class="stack am-menu">${list}${item('kilavuz', 'Oyun kılavuzu')}${item('ayarlar', 'Ayarlar')}${item('jenerik', 'Jenerik')}</ul>`;
+    if (!$('.am-art', m)) m.insertAdjacentHTML('afterbegin', '<div class="am-art" aria-hidden="true"><canvas class="am-rain"></canvas><i class="am-lamp"></i></div><div class="am-shade" aria-hidden="true"></div>');
+    const act = {
+      devam: () => fadeGo(() => go('center')),
+      basla: () => fadeGo(() => go('create')),
+      yeni: () => v46confirm('Yeni kariyer başlatılsın mı?', 'Kayıtlı kariyerin (' + esc(s.name) + ') yeni kariyer oluşturulunca silinir. Devam etmek istersen “Soruşturmaya devam et”i seç.', 'Yeni kariyer başlat', () => fadeGo(() => go('create'))),
+      kilavuz: () => fadeGo(() => go('guide')),
+      ayarlar: () => fadeGo(() => go('settings')),
+      jenerik: () => fadeGo(() => go('credits')),
+    };
+    sec.querySelectorAll('[data-home]').forEach((b) => { b.onclick = act[b.dataset.home]; });
+    rain($('.am-rain', m));
+  }
+  // Ayarlar: ana menü animasyonları (kayıtlı kariyer olmasa da görünür)
+  function menuAnimSetting() {
+    const sec = $('#main section'); if (!sec || $('[data-menu-anim]', sec)) return;
+    const on = GA.dset?.menuAnim !== false;
+    sec.insertAdjacentHTML('beforeend', `<h3>Görüntü</h3><label><input type="checkbox" data-menu-anim ${on ? 'checked' : ''}> Ana menü animasyonları <small>· camda yağmur, hafif yakınlaşma, yumuşak geçişler</small></label>`);
+    $('[data-menu-anim]', sec).addEventListener('change', (e) => { if (GA.dset) { GA.dset.menuAnim = e.target.checked; GA.saveDset?.(); } });
+  }
+  // Camda yağmur: yalnız pencere alanında, yavaş akan damlalar ve duran damlacıklar. 30 kare/sn; sekme gizliyken durur.
   function rain(c) {
     cancelAnimationFrame(rainRaf);
-    if (!c || RM()) { if (c) c.style.display = 'none'; return; }
-    const x = c.getContext('2d'); let W, H; const drops = [];
-    const size = () => { W = c.width = c.offsetWidth; H = c.height = c.offsetHeight; };
-    size(); for (let i = 0; i < 90; i++) drops.push([Math.random() * W, Math.random() * H, 6 + Math.random() * 10, 4 + Math.random() * 5]);
-    const step = () => {
+    if (!c || !menuAnim()) { if (c) c.style.display = 'none'; return; }
+    const x = c.getContext('2d'); let W, H, last = 0; const drops = [], dots = [];
+    const size = () => { const r = c.getBoundingClientRect(); W = c.width = Math.round(r.width); H = c.height = Math.round(r.height); };
+    size();
+    for (let i = 0; i < 46; i++) drops.push([Math.random() * W, Math.random() * H, 1 + Math.random() * 1.6, .35 + Math.random() * 1.1, 8 + Math.random() * 18]);
+    for (let i = 0; i < 70; i++) dots.push([Math.random(), Math.random(), .6 + Math.random() * 1.2]);
+    const step = (ts) => {
       if (!c.isConnected) return;
-      if (c.width !== c.offsetWidth) size();
-      x.clearRect(0, 0, W, H); x.strokeStyle = 'rgba(214,230,236,.16)'; x.lineWidth = 1; x.beginPath();
-      for (const d of drops) { x.moveTo(d[0], d[1]); x.lineTo(d[0] - 1.5, d[1] + d[2]); d[1] += d[3]; d[0] -= .5; if (d[1] > H) { d[1] = -d[2]; d[0] = Math.random() * W * 1.05; } }
-      x.stroke(); rainRaf = requestAnimationFrame(step);
+      rainRaf = requestAnimationFrame(step);
+      if (ts - last < 33) return; last = ts;
+      if (c.width !== Math.round(c.getBoundingClientRect().width)) size();
+      x.clearRect(0, 0, W, H);
+      x.fillStyle = 'rgba(220,232,240,.22)';
+      for (const d of dots) { x.beginPath(); x.arc(d[0] * W, d[1] * H, d[2], 0, 6.283); x.fill(); }
+      x.lineCap = 'round';
+      for (const d of drops) {
+        const g = x.createLinearGradient(d[0], d[1] - d[4], d[0], d[1]);
+        g.addColorStop(0, 'rgba(220,232,240,0)'); g.addColorStop(1, 'rgba(230,240,246,.42)');
+        x.strokeStyle = g; x.lineWidth = d[2]; x.beginPath(); x.moveTo(d[0], d[1] - d[4]); x.lineTo(d[0], d[1]); x.stroke();
+        d[1] += d[3]; d[0] += Math.sin((d[1] + d[0]) / 40) * .15;
+        if (d[1] - d[4] > H) { d[1] = -Math.random() * 40; d[0] = Math.random() * W; }
+      }
     };
-    step();
+    rainRaf = requestAnimationFrame(step);
   }
   function v46confirm(title, body, ok, fn) {
     $('#v46-confirm')?.remove();
@@ -186,8 +242,9 @@
     try {
       document.documentElement.dataset.page = page;
       bar();
-      if (page !== 'home') cancelAnimationFrame(rainRaf);
+      if (page !== 'home') { cancelAnimationFrame(rainRaf); $('#main')?.classList.remove('v46-home', 'am-home'); }
       if (page === 'home') home();
+      if (page === 'settings') menuAnimSetting();
       if (page === 'credits' && !$('.v46-credit')) $('#main section')?.insertAdjacentHTML('beforeend', '<p class="v46-credit"><small>Türkiye haritası il sınırları: © OpenStreetMap katkıda bulunanlar, Open Database License (ODbL).</small></p>');
       if (!S()) return;
       if (page === 'team') team();

@@ -29,14 +29,87 @@
 .v46-menu-card p{margin:6px 0 0;font-size:13px;color:#b9cbc6}
 .v46-x{position:absolute;right:10px;top:8px;background:none;border:0;font-size:24px;color:#f3efe5;width:36px;height:36px}
 
-/* Ana menü: dikey kaydırma yok; şehir ışıkları ve yağmur */
-#main.v46-home{position:relative;overflow:hidden}
-.v46-lights{position:absolute;inset:0;pointer-events:none;z-index:0}
-.v46-lights i{position:absolute;width:5px;height:5px;border-radius:50%;background:#e4b45f;box-shadow:0 0 10px 3px #e4b45f66;opacity:.55;animation:v46blink 7s ease-in-out infinite}
-@keyframes v46blink{0%,100%{opacity:.55}45%{opacity:.2}55%{opacity:.75}}
-.v46-rain{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-#main.v46-home > section{position:relative;z-index:1}
-@media (prefers-reduced-motion:reduce){.v46-lights i{animation:none}.v46-rain{display:none}}
+/* ==== Ana menü (Revizyon 01): sinematik ofis açılışı ====
+   Arka plan yazısız görsel (anamenu/ana_menu_ofis.webp, 16:9). Ekranı örter, esnemez; odak Galata Kulesi.
+   Renkler: petrol mavisi, sıcak altın, fildişi. Yazı: Cormorant Garamond (OFL). */
+@font-face{font-family:'GA Cormorant';font-weight:500;src:url(fontlar/cormorant-garamond-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'GA Cormorant';font-weight:500;src:url(fontlar/cormorant-garamond-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'GA Cormorant';font-weight:600;src:url(fontlar/cormorant-garamond-latin-ext-600-normal.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'GA Cormorant';font-weight:600;src:url(fontlar/cormorant-garamond-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'GA Cormorant';font-style:italic;font-weight:500;src:url(fontlar/cormorant-garamond-latin-ext-500-italic.woff2) format('woff2');unicode-range:U+0100-024F,U+1E00-1EFF}
+@font-face{font-family:'GA Cormorant';font-style:italic;font-weight:500;src:url(fontlar/cormorant-garamond-latin-500-italic.woff2) format('woff2')}
+html[data-page=home] #bar{display:none}
+html[data-page=home],html[data-page=home] body{overflow:hidden;background:#06121a}
+#main.am-home{--gold:#d8b46a;--gold2:#f0d79c;--ivory:#efe6d2;--petrol:#0b2530;
+  position:fixed;inset:0;margin:0;padding:0;min-height:0!important;height:auto;overflow:hidden;background:#06121a!important;background-image:none!important;display:block}
+#main.am-home:before{display:none}
+/* Görsel kutusu: 16:9, ekranı örter. Yatayda kuleyi (%58) ortada tutar, dikeyde üst kısmı (%42) */
+.am-art{--W:max(100vw,calc(100svh * 16 / 9));--H:calc(var(--W) * 9 / 16);position:absolute;width:var(--W);height:var(--H);
+  left:clamp(calc(100vw - var(--W)),calc(50vw - var(--W) * .58),0px);top:clamp(calc(100svh - var(--H)),calc(50svh - var(--H) * .42),0px);
+  background:url(anamenu/ana_menu_ofis.webp) center/100% 100% no-repeat;transform-origin:62% 40%;z-index:0;animation:am-in 1.2s ease-out both}
+@media(min-aspect-ratio:16/9){.am-art{left:0}}
+html:not(.am-still) .am-art{animation:am-in 1.2s ease-out both,am-zoom 38s ease-in-out 1.2s infinite alternate}
+@keyframes am-zoom{from{transform:scale(1)}to{transform:scale(1.045)}}
+@keyframes am-in{from{opacity:0}to{opacity:1}}
+/* Cam: görseldeki pencere alanı (x %50,3–100, y %0–59) */
+.am-rain{position:absolute;left:50.3%;top:0;width:49.7%;height:59%;pointer-events:none;mix-blend-mode:screen}
+.am-lamp{position:absolute;left:79%;top:43%;width:14%;height:22%;border-radius:50%;background:radial-gradient(closest-side,#ffd58a33,#ffd58a00);pointer-events:none}
+html:not(.am-still) .am-lamp{animation:am-lamp 6s ease-in-out infinite}
+@keyframes am-lamp{0%,100%{opacity:.75}50%{opacity:1}}
+.am-shade{position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(90deg,#071820e6 0%,#071820b3 26%,#07182033 48%,#07182000 60%)}
+/* Arayüz katmanı (referans ölçüleri: 1920×1080 tuvalde; --u = tuvalin 1/100 yüksekliği) */
+#main.am-home .am-hero{--u:min(1svh,calc(1vw * .5625));position:relative;z-index:2;background:none!important;border:0;box-shadow:none;max-width:none;margin:0;
+  padding:calc(var(--u) * 5.6) 0 0 calc(var(--u) * 12.6);color:var(--ivory);animation:am-in .9s ease-out .25s both}
+.am-amblem{display:block;width:calc(var(--u) * 10.2);height:auto;margin:0 0 calc(var(--u) * .8) calc(var(--u) * -.2);filter:drop-shadow(0 2px 8px #0008)}
+.am-tag{font:500 max(10px,calc(var(--u) * 1.55))/1.2 system-ui,'Segoe UI',sans-serif;letter-spacing:.32em;color:var(--gold);text-transform:uppercase}
+.am-rule{display:block;width:calc(var(--u) * 6.2);height:1px;background:var(--gold);opacity:.8;margin:calc(var(--u) * 2) 0 calc(var(--u) * 3.6)}
+#main.am-home .am-hero h1{font:600 max(30px,calc(var(--u) * 8.4))/1.02 'GA Cormorant',Georgia,'Times New Roman',serif;letter-spacing:.015em;text-transform:uppercase;color:var(--ivory);margin:0;text-shadow:0 3px 18px #000a}
+.am-slogan{font:italic 500 max(16px,calc(var(--u) * 3.3))/1.2 'GA Cormorant',Georgia,serif;color:#e4dccb;margin:calc(var(--u) * 3.2) 0 calc(var(--u) * 6.2)}
+#main.am-home .am-menu{list-style:none;margin:0;padding:0;display:grid;gap:calc(var(--u) * 1.2);max-width:none}
+#main.am-home .am-menu button{white-space:nowrap;position:relative;display:flex;align-items:center;gap:calc(var(--u) * 2.9);width:auto;min-height:max(40px,calc(var(--u) * 4.9));padding:0 calc(var(--u) * 1.2) 0 calc(var(--u) * 2.8);
+  background:none!important;border:0;border-radius:0;box-shadow:none;text-align:left;cursor:pointer;color:var(--ivory);
+  font:500 max(17px,calc(var(--u) * 2.75))/1.1 'GA Cormorant',Georgia,serif;letter-spacing:.01em;transition:color .25s,transform .25s}
+.am-menu button svg{width:max(20px,calc(var(--u) * 2.6));height:auto;flex:none;color:#cfc6b2;transition:color .25s}
+.am-menu button:before{content:"";position:absolute;left:0;top:14%;bottom:14%;width:2px;background:var(--gold);transform:scaleY(0);transition:transform .25s}
+.am-menu button.am-primary{color:var(--gold2)}
+.am-menu button.am-primary svg,.am-menu .am-arrow{color:var(--gold2)}
+.am-menu button.am-primary:before{transform:scaleY(1)}
+.am-menu .am-arrow{font:400 max(18px,calc(var(--u) * 2.8))/1 system-ui,sans-serif;margin-left:calc(var(--u) * 1.4);transition:transform .25s}
+.am-menu button:hover,.am-menu button:focus-visible{color:var(--gold2);transform:translateX(4px);outline:none}
+.am-menu button:hover svg,.am-menu button:focus-visible svg{color:var(--gold2)}
+.am-menu button:hover:before,.am-menu button:focus-visible:before{transform:scaleY(1)}
+.am-menu button:hover .am-arrow{transform:translateX(4px)}
+.am-menu button:focus-visible{text-shadow:0 0 14px #d8b46a66}
+#am-fade{position:fixed;inset:0;z-index:9500;background:#03090d;opacity:0;pointer-events:none;transition:opacity .38s ease}
+#am-fade.on{opacity:1}
+html.am-still .am-art,html.am-still .am-hero{animation:none!important}
+@media(prefers-reduced-motion:reduce){.am-art,.am-hero,.am-lamp{animation:none!important}}
+/* Dikey ekran (telefon, dikey tablet): görselin üstünde pencere ve kule, yazılar altta koyu geçişin üzerinde */
+@media(orientation:portrait){
+  .am-art{top:0}
+  .am-shade{background:linear-gradient(180deg,#07182000 0%,#07182000 34%,#071820b8 52%,#071820f2 70%,#071820 100%)}
+  #main.am-home .am-hero{--u:min(1svh,1.9vw);position:absolute;left:0;right:0;bottom:0;padding:0 7vw calc(max(22px,var(--u) * 4) + env(safe-area-inset-bottom))}
+  .am-amblem{width:calc(var(--u) * 7.5)}
+  #main.am-home .am-hero h1{font-size:calc(var(--u) * 5.8)}
+  .am-slogan{font-size:max(17px,calc(var(--u) * 2.6));margin:calc(var(--u) * 1.6) 0 calc(var(--u) * 2.8)}
+  .am-rule{margin:calc(var(--u) * 1.4) 0 calc(var(--u) * 2.2)}
+  #main.am-home .am-menu{gap:calc(var(--u) * .4)}
+  #main.am-home .am-menu button{min-height:max(44px,calc(var(--u) * 5.4));font-size:max(19px,calc(var(--u) * 2.4))}
+}
+/* Yatay telefon: tek sol blok, menü iki sütunlu ızgara; kule (%58) açık kalır */
+@media(orientation:landscape) and (max-height:500px){
+  #main.am-home .am-hero{--u:1svh;padding:calc(var(--u) * 6) 0 0 max(5vw,env(safe-area-inset-left));max-width:50vw}
+  .am-amblem{width:calc(var(--u) * 11);margin-bottom:2px}
+  .am-tag{font-size:9.5px}
+  .am-rule{margin:7px 0 10px}
+  #main.am-home .am-hero h1{font-size:calc(var(--u) * 9.5)}
+  .am-slogan{font-size:15px;margin:8px 0 calc(var(--u) * 4)}
+  #main.am-home .am-menu{grid-template-columns:auto auto;column-gap:10px;row-gap:0;justify-content:start}
+  #main.am-home .am-menu button{min-height:40px;font-size:15.5px;gap:9px;padding-left:10px;white-space:nowrap}
+  .am-menu .am-arrow{margin-left:6px}
+  .am-shade{background:linear-gradient(90deg,#071820f2 0%,#071820cc 36%,#07182033 50%,#07182000 58%)}
+}
+}
 
 /* Ekip: arka planda büyük grup görseli yok */
 #main.v46-team{background-image:none!important;background:#10232b}
