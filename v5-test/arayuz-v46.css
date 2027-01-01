@@ -321,3 +321,174 @@ body:has(#main.b1-p-b1scene):not(:has(.b1-ix)) #oy-katman[data-yer="sahne"]{bott
   .b1-top3 .b1-metric[data-m=dava] > :not(.b1-pbar){display:none}
   .b1-top3 .b1-metric[data-m=dava] .b1-pbar{width:100%;height:3px;border-radius:0;margin:0}
 }
+
+/* ==== Karakter oluşturma (Revizyon 02): ana menüyle ortak dil ====
+   Arka plan: onaylı ofis görseli (anamenu/ana_menu_ofis.webp). Portre: oyundaki orijinal görünüm dosyası, çerçevede, solma yok.
+   Yerleşim: sol panel | Galata Kulesi açık | sağda portre çerçevesi. */
+html[data-page=create] #bar{display:none}
+html[data-page=create],html[data-page=create] body{background:#06121a}
+html[data-page=create] #main.cc-v5.am-create{--gold:#d8b46a;--gold2:#f0d79c;--ivory:#efe6d2;--line:#c9a96180;
+  position:fixed;inset:0;margin:0;min-height:0!important;overflow:hidden;display:block;padding:0;
+  background:#06121a url(anamenu/ana_menu_ofis.webp) 60% 38%/cover no-repeat!important}
+html[data-page=create] #main.cc-v5.am-create::after{background:linear-gradient(90deg,#061219f0 0%,#061219c4 34%,#06121955 50%,#0612190d 58%,#06121900 62%,#06121933 100%)}
+.am-create .am-brand{position:absolute;z-index:3;left:max(3.4vw,16px);top:max(2.6vh,12px);display:flex;align-items:center;gap:14px;color:var(--ivory);pointer-events:none}
+.am-create .am-brand img{width:clamp(48px,7.4vh,80px);height:auto;filter:drop-shadow(0 2px 6px #0008)}
+.am-create .am-brand span{padding-left:14px;border-left:1px solid var(--line);font:600 clamp(14px,2.1vh,20px)/1.12 'GA Cormorant',Georgia,serif;letter-spacing:.08em;text-transform:uppercase}
+/* Sol panel */
+html[data-page=create] #main.am-create>.create-character{position:absolute;z-index:2;left:max(3.4vw,16px);top:calc(max(2.6vh,12px) + clamp(48px,7.4vh,80px) * .86 + 2.6vh);bottom:auto;
+  width:min(47vw,760px);max-width:none;margin:0;padding:clamp(16px,3.2vh,32px) clamp(18px,2.6vw,40px) clamp(16px,3vh,30px);
+  background:linear-gradient(180deg,#0b2029f2,#0a1c24eb);border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 60px #000a,inset 0 0 0 1px #ffffff08;-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--ivory)}
+#main.am-create .create-character .tag{display:flex;align-items:center;gap:14px;font:600 12px/1 system-ui,'Segoe UI',sans-serif;letter-spacing:.26em;color:#e9dfc8}
+#main.am-create .create-character .tag::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+#main.am-create .create-character h2{font:600 clamp(28px,4.4vh,44px)/1.1 'GA Cormorant',Georgia,serif;color:var(--ivory);margin:clamp(8px,1.4vh,14px) 0 clamp(12px,2.4vh,24px);letter-spacing:.005em}
+#main.am-create form.ga-step1>label:has(input[name=name]){color:var(--ivory);font-size:16px;gap:16px;margin:0;min-width:0}
+#main.am-create form.ga-step1{column-gap:clamp(14px,2vw,34px)}
+#main.am-create form.ga-step1>label input[name=name]{background:#071820b3;border:1px solid #c9b48a66;border-radius:6px;padding:10px 14px;font-size:15px;color:var(--ivory);max-width:360px}
+#main.am-create form.ga-step1>label input[name=name]::placeholder{color:#9aa5a3}
+#main.am-create form.ga-step1>label input[name=name]:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 2px #d8b46a33}
+#main.am-create .gender-pick{gap:10px}
+#main.am-create .gender-pick button{min-width:104px;padding:10px 18px;border-radius:6px;border:1px solid #c9b48a77;background:#0a1d25cc;color:var(--ivory);font-size:16px;box-shadow:none}
+#main.am-create .gender-pick button[aria-pressed=true]{background:#2f6470;border-color:var(--gold);color:#fff;box-shadow:0 0 0 1px #d8b46a55}
+#main.am-create .gender-pick button:hover{border-color:var(--gold2)}
+#main.am-create form.ga-step1 #look-options{gap:clamp(8px,1.4vh,14px);margin-top:clamp(6px,1vh,10px)}
+#main.am-create .look-card{display:flex;flex-direction:column;border:1px solid #9fb9bd3d;border-radius:8px;background:#0d252e;overflow:hidden;transition:border-color .2s}
+#main.am-create .look-card:hover{border-color:#d8b46a99}
+#main.am-create form.ga-step1 .look-card img{height:min(17.5vh,190px);width:100%;border-radius:0;object-fit:cover;object-position:50% 16%}
+#main.am-create .look-card span{position:static;width:auto;height:auto;overflow:visible;clip:auto;display:block;padding:7px 6px 8px;border-top:1px solid #9fb9bd33;background:#0b1f27;font-size:14px;line-height:1.2;color:#ece4d2;text-align:center;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#main.am-create .look-card[aria-pressed=true]{border:2px solid var(--gold);box-shadow:0 0 0 1px #d8b46a44,0 8px 24px #0007;background:#0d252e}
+#main.am-create .look-card[aria-pressed=true]::after{top:8px;right:8px;width:26px;height:26px;background:#c9a45c;color:#fff;border:1px solid #f4dda7;box-shadow:0 2px 6px #0007}
+#main.am-create #am-selline{display:none}
+#main.am-create .create-actions{margin-top:clamp(10px,2.4vh,24px);gap:14px}
+#main.am-create .create-actions button{border-radius:6px;font-size:17px;padding:10px 26px;border:1px solid #c9b48a88;background:#0a1d25cc;color:var(--ivory)}
+#main.am-create .create-actions button.e1-primary,#main.am-create #ga-next,#main.am-create #create-submit{background:#2f6470;border-color:var(--gold);color:#fff;padding:10px 34px;font-family:'GA Cormorant',Georgia,serif;font-weight:600;font-size:19px}
+#main.am-create .create-actions button:hover{border-color:var(--gold2)}
+#main.am-create .e1-msg{color:#f0d79c}
+/* Sağ portre çerçevesi: kulenin sağında, doğal oran, solma yok */
+html[data-page=create] #main.am-create>.cc-prev{position:absolute;z-index:2;left:auto;right:max(5vw,20px);top:calc(max(2.6vh,12px) + clamp(40px,4.6vh,62px) + 7vh);bottom:auto;height:auto;
+  width:min(25vw,calc((100svh - 260px) * .82),470px);display:block;padding:clamp(10px,1.2vw,18px);background:#0a1c24f0;border:1px solid var(--line);border-radius:10px;box-shadow:0 24px 60px #000b;pointer-events:auto;text-align:center}
+#main.am-create .am-pframe{border:1px solid #d8b46acc;border-radius:4px;overflow:hidden;background:#0d252e;aspect-ratio:1}
+html[data-page=create] #main.am-create>.cc-prev img{display:block;width:100%;height:100%;max-height:none;aspect-ratio:1;object-fit:cover;-webkit-mask-image:none;mask-image:none;border:0;border-radius:0;background:none;filter:none;opacity:1}
+#main.am-create .am-pcap{padding:clamp(10px,1.8vh,18px) 6px clamp(4px,.8vh,8px)}
+#main.am-create .am-pcap>i{display:flex;align-items:center;gap:12px;font:600 12px/1 system-ui,sans-serif;font-style:normal;letter-spacing:.24em;color:var(--gold);text-transform:uppercase}
+#main.am-create .am-pcap>i::before,#main.am-create .am-pcap>i::after{content:'';flex:1;height:1px;background:#d8b46a66}
+#main.am-create .cc-chip{position:static;display:block;margin:10px 0 0;padding:0;border:0;border-radius:0;background:none;white-space:normal;font:500 clamp(17px,2.3vh,22px)/1.25 'GA Cormorant',Georgia,serif;color:var(--ivory)}
+#main.am-create .cc-chip::before{content:none}
+/* 2. adım (uzmanlık): portre küçülür, bilgi kartı altında */
+#main.am-create.cc-s2 .am-pcap{display:none}
+#main.am-create.cc-s2 .am-pframe{width:min(100%,32vh);margin:0 auto}
+#main.am-create.cc-s2 #cc-card{width:100%;margin:12px 0 0;box-shadow:none}
+#main.am-create .ga-spec{border-color:#9fb9bd3d}
+#main.am-create .ga-spec.on{border:2px solid var(--gold);box-shadow:0 0 0 1px #d8b46a44;background:#123039cc}
+#main.am-create .ga-spec.on::after{color:var(--gold2)}
+/* Tablet yatay / dar masaüstü: panel biraz daralır */
+@media(max-width:1200px) and (min-width:901px){
+  html[data-page=create] #main.am-create>.create-character{width:min(52vw,620px)}
+  html[data-page=create] #main.am-create>.cc-prev{width:min(27vw,calc((100svh - 260px) * .82))}
+  #main.am-create .look-card span{font-size:12.5px}
+  #main.am-create .gender-pick button{min-width:84px}
+}
+/* Dikey tablet ve telefon: tek panel; seçilen görünüm panel içinde yazılı, portre çerçevesi gizli (kartta altın çerçeve + onay) */
+@media(max-width:900px){
+  html[data-page=create] #main.cc-v5.am-create{overflow-y:auto;background-position:58% 0!important}
+  html[data-page=create] #main.cc-v5.am-create::after{background:linear-gradient(180deg,#06121966,#061219d9 40%,#061219f2)}
+  html[data-page=create] #main.am-create>.cc-prev{display:none}
+  html[data-page=create] #main.am-create>.create-character{position:relative;left:auto;top:auto;width:auto;margin:calc(max(2.6vh,12px) + 52px) 12px 14px;padding:16px 16px 14px}
+  .am-create .am-brand img{width:40px}
+  .am-create .am-brand span{font-size:14px}
+  #main.am-create form.ga-step1>label input[name=name]{max-width:none}
+  #main.am-create .look-card span{font-size:12px;padding:5px 4px 6px}
+  #main.am-create #am-selline{display:block;margin:2px 0 0;font:500 16px/1.3 'GA Cormorant',Georgia,serif;color:var(--ivory)}
+  #main.am-create #am-selline i{display:block;font:600 10.5px/1.4 system-ui,sans-serif;font-style:normal;letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+}
+@media(max-width:900px) and (min-height:900px){ #main.am-create form.ga-step1 .look-card img{height:min(19vh,220px)} }
+@media(max-width:650px){
+  #main.am-create .create-character h2{font-size:26px;margin:6px 0 10px}
+  #main.am-create .gender-pick button{min-width:0;padding:7px 16px;font-size:15px}
+  #main.am-create .create-actions button{font-size:16px;padding:9px 18px}
+  #main.am-create #ga-next,#main.am-create #create-submit{padding:9px 22px;font-size:18px}
+}
+/* Yatay telefon: panel solda, portre sağda küçük */
+@media(orientation:landscape) and (max-height:500px){
+  html[data-page=create] #main.cc-v5.am-create{overflow-y:auto}
+  .am-create .am-brand{top:8px}
+  .am-create .am-brand img{width:30px}
+  .am-create .am-brand span{font-size:11px}
+  html[data-page=create] #main.am-create>.create-character{position:relative;left:auto;top:auto;margin:46px 0 10px max(3.4vw,12px);width:min(60vw,560px);padding:12px 16px}
+  #main.am-create .create-character h2{font-size:22px;margin:4px 0 8px}
+  #main.am-create form.ga-step1 .look-card img{height:auto;aspect-ratio:1.25}
+}
+/* Telefon dikey: kısa ekranlarda kartlar biraz yatıklaşır, panel sığar */
+@media(max-width:650px){
+  html[data-page=create] #main.am-create>.create-character{margin-top:calc(max(2.6vh,12px) + 46px)}
+  .am-create .am-brand img{width:36px}
+  #main.am-create form.ga-step1 .look-card img{aspect-ratio:1.18;height:auto}
+  #main.am-create form.ga-step1 #look-options{gap:7px}
+  #main.am-create .create-actions{margin-top:10px}
+  #main.am-create #am-selline{font-size:15px}
+}
+/* Yatay telefon: kaydırmasız — ad ve cinsiyet aynı satırda, altı kart tek sırada; portre çerçevesi sağda */
+@media(orientation:landscape) and (max-height:500px){
+  html[data-page=create] #main.cc-v5.am-create{overflow:hidden}
+  .am-create .am-brand{top:6px}
+  html[data-page=create] #main.am-create>.create-character{margin-top:40px;padding:10px 14px 10px;width:min(64vw,600px)}
+  #main.am-create .create-character .tag{font-size:10px}
+  #main.am-create .create-character h2{font-size:21px;margin:3px 0 7px}
+  #main.am-create .create-character form.ga-step1{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+  #main.am-create form.ga-step1>label:has(input[name=name]){font-size:13px;gap:8px}
+  #main.am-create form.ga-step1>label input[name=name]{padding:6px 9px;font-size:13px}
+  #main.am-create .gender-pick{gap:6px}
+  #main.am-create .gender-pick button{min-width:0;padding:5px 12px;font-size:13.5px}
+  #main.am-create form.ga-step1 #look-options{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:2px}
+  #main.am-create form.ga-step1 .look-card img{height:auto;aspect-ratio:1.1}
+  #main.am-create .look-card span{font-size:10px;padding:3px 2px 4px}
+  #main.am-create .look-card[aria-pressed=true]::after{width:18px;height:18px;font-size:11px;top:4px;right:4px}
+  #main.am-create #am-selline{display:none}
+  #main.am-create .create-actions{margin-top:8px;gap:10px}
+  #main.am-create .create-actions button{font-size:14px;padding:6px 16px}
+  #main.am-create #ga-next,#main.am-create #create-submit{font-size:16px;padding:6px 20px}
+  html[data-page=create] #main.am-create>.cc-prev{display:block;position:absolute;left:auto;top:40px;right:max(3vw,env(safe-area-inset-right),10px);width:min(26vw,calc(100svh - 130px),240px);padding:7px}
+  #main.am-create .am-pcap{padding:7px 2px 2px}
+  #main.am-create .am-pcap>i{font-size:9px;gap:6px;letter-spacing:.18em}
+  #main.am-create .cc-chip{font-size:14px;margin-top:5px}
+  html[data-page=create] #main.cc-v5.am-create::after{background:linear-gradient(90deg,#061219f0 0%,#061219c4 55%,#06121966 100%)}
+}
+/* Ad alanı ile cinsiyet arasında boşluk; kısa görünüm adları kesilmez (gerekirse iki satır) */
+#main.am-create .create-character form.ga-step1{grid-template-columns:minmax(0,1fr) auto}
+#main.am-create form.ga-step1>label input[name=name]{max-width:340px}
+@media(max-width:900px),(orientation:landscape) and (max-height:500px){
+  #main.am-create .look-card span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;display:flex;align-items:center;justify-content:center;flex:1}
+}
+@media(max-width:650px){#main.am-create .create-character form.ga-step1{grid-template-columns:1fr}}
+/* 2. adım (dar ekranlar): görünüm özeti zaten üstte; yatay telefonda portre çerçevesi gizlenir, panel genişler */
+#main.am-create.cc-s2 #am-selline{display:none}
+@media(orientation:landscape) and (max-height:500px){
+  html[data-page=create] #main.am-create.cc-s2>.cc-prev{display:none}
+  html[data-page=create] #main.am-create.cc-s2>.create-character{width:auto;margin-right:max(3vw,env(safe-area-inset-right),12px)}
+  #main.am-create.cc-s2 .ga-speccompact{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  #main.am-create.cc-s2 .ga-spec{min-height:0;padding:6px 8px;gap:8px}
+  #main.am-create.cc-s2 .ga-spec:last-child:nth-child(odd){grid-column:auto}
+  #main.am-create.cc-s2 .ga-spec .cc-ico{width:28px;height:26px;padding-right:6px}
+  #main.am-create.cc-s2 .ga-spec .cc-ico svg{width:20px;height:20px}
+  #main.am-create.cc-s2 .ga-spec b{font-size:13px}
+  #main.am-create.cc-s2 .ga-spec .cc-tag{display:none!important}
+  #main.am-create.cc-s2 #ga-summary{padding:4px 8px;gap:10px}
+  #main.am-create.cc-s2 #ga-summary img{width:34px;height:34px}
+  #main.am-create.cc-s2 #ga-specdetail{font-size:12px;margin-top:6px;padding:6px 10px}
+  #main.am-create.cc-s2 #ga-specdetail ul{margin:2px 0 0;columns:2;column-gap:18px}
+  #main.am-create.cc-s2 .create-actions{margin-top:6px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  #main.am-create.cc-s2 .am-brand{display:none}
+  html[data-page=create] #main.am-create.cc-s2>.create-character{margin-top:8px;padding-top:8px}
+  #main.am-create.cc-s2 .create-character h2{font-size:19px;margin:2px 0 6px}
+  #main.am-create.cc-s2 form{gap:6px}
+  #main.am-create.cc-s2 #ga-specdetail{max-height:none;overflow:visible;min-height:0;padding:5px 10px}
+  #main.am-create.cc-s2 #ga-specdetail>b{display:none}
+  #main.am-create.cc-s2 #ga-specdetail ul{columns:2;font-size:11.5px;line-height:1.25;margin:0}
+  #main.am-create.cc-s2 #ga-specdetail li{margin-bottom:1px}
+}
+@media(orientation:landscape) and (max-height:500px){html[data-page=create] #main.am-create.cc-s2>.create-character{margin-bottom:0}}
+@media(max-width:650px) and (max-height:700px){
+  #main.am-create.cc-s2 .am-brand{display:none}
+  html[data-page=create] #main.am-create.cc-s2>.create-character{margin-top:10px}
+}

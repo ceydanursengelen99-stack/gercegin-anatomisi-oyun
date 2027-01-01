@@ -96,6 +96,34 @@
     sec.querySelectorAll('[data-home]').forEach((b) => { b.onclick = act[b.dataset.home]; });
     rain($('.am-rain', m));
   }
+  // ---- Karakter oluşturma (Revizyon 02): ana menüyle ortak dil, yalnız arayüz ----
+  // Görseller oyundaki orijinal görünüm dosyalarıdır (playerArts); görünüm verisi, sayılar ve mekanik değişmez.
+  const CC_KISA = { 0: 'Kısa dalgalı saç', 2: 'Bakır saç', 6: 'Sarı saç', 7: 'Kıvırcık saç', 9: 'Uzun siyah saç', 11: 'Örgülü saç', 3: 'Kısa koyu saç', 5: 'Kumral saç', 15: 'Siyah kıvırcık saç', 16: 'Kızıl dalgalı saç', 17: 'Uzun toplu saç', 19: 'Kel ve sakallı' };
+  const kisa = (i) => CC_KISA[i] || String(looks[i] || '').split(' · ')[0];
+  function ccLabels() { document.querySelectorAll('#look-options .look-card').forEach((c) => { const sp = c.querySelector('span'); if (sp) sp.textContent = kisa(Number(c.dataset.look)); }); }
+  function ccSync() {
+    const i = typeof chosenLook === 'number' ? chosenLook : -1;
+    const im = $('#avatar-preview-img'); if (im && i >= 0 && playerArts[i]) { im.onerror = null; if (im.getAttribute('src') !== playerArts[i]) im.src = playerArts[i]; im.alt = looks[i] || ''; }
+    const ln = $('#am-selline'); if (ln) ln.innerHTML = i >= 0 ? `<i>Seçilen görünüm</i> ${esc(looks[i] || '')}` : '';
+    ccLabels();
+  }
+  function createScreen() {
+    const m = $('#main'); if (!m || !m.classList.contains('cc-v5')) return;
+    m.classList.add('am-create');
+    if (!$('.am-brand', m)) m.insertAdjacentHTML('afterbegin', '<div class="am-brand"><img src="anamenu/amblem.webp" alt="" width="125" height="108"><span>Gerçeğin<br>Anatomisi</span></div>');
+    const form = $('.create-character form', m);
+    if (form?.elements.name) form.elements.name.placeholder = 'Adını ve soyadını gir';
+    const pv = $('.cc-prev', m);
+    if (pv && !$('.am-pframe', pv)) {
+      const im = $('#avatar-preview-img', pv), lb = $('#avatar-preview-label', pv);
+      const fr = document.createElement('div'); fr.className = 'am-pframe'; im.before(fr); fr.append(im);
+      const cap = document.createElement('div'); cap.className = 'am-pcap'; cap.innerHTML = '<i>Seçilen görünüm</i>'; fr.after(cap); if (lb) cap.append(lb);
+    }
+    if (form && !$('#am-selline', form)) $('.avatar-studio', form)?.insertAdjacentHTML('afterend', '<p id="am-selline" aria-hidden="true"></p>');
+    if (!window._amLook && window.chooseLook) { const ol = window.chooseLook; window._amLook = true; window.chooseLook = (i) => { ol(i); if (page === 'create') ccSync(); }; }
+    if (!window._amGender && window.chooseGender) { const og = window.chooseGender; window._amGender = true; window.chooseGender = (g) => { og(g); if (page === 'create') ccSync(); }; }
+    ccSync();
+  }
   // Ayarlar: ana menü animasyonları (kayıtlı kariyer olmasa da görünür)
   function menuAnimSetting() {
     const sec = $('#main section'); if (!sec || $('[data-menu-anim]', sec)) return;
@@ -244,6 +272,7 @@
       bar();
       if (page !== 'home') { cancelAnimationFrame(rainRaf); $('#main')?.classList.remove('v46-home', 'am-home'); }
       if (page === 'home') home();
+      if (page !== 'create') $('#main')?.classList.remove('am-create'); else createScreen();
       if (page === 'settings') menuAnimSetting();
       if (page === 'credits' && !$('.v46-credit')) $('#main section')?.insertAdjacentHTML('beforeend', '<p class="v46-credit"><small>Türkiye haritası il sınırları: © OpenStreetMap katkıda bulunanlar, Open Database License (ODbL).</small></p>');
       if (!S()) return;
