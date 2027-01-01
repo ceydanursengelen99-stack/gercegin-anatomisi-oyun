@@ -72,8 +72,8 @@ const EV_ORDER = ['cuzdan', 'sise', 'foto', 'kumas', 'anahtar', 'belge', 'kimlik
 
 // Analizlerden ve bulmacalardan doğan bulgular (delil gösterme ve panoda kart olarak kullanılır)
 const FINDINGS = {
-  b_rapor: { name: 'Adli tıp ön raporu', sub: 'Taş yüzeye çarpma · ayrı silah yok · 07:45–08:15', cat: 'fiziksel', need: 'lab:L2' },
-  b_sise: { name: 'Sahnelenmiş şişe', sub: 'İçilmemiş, paltoya dökülmüş · kanda alkol yok', cat: 'fiziksel', need: 'lab:L2' },
+  b_rapor: { name: 'Adli tıp raporu', sub: 'Kanda alkol 0,00 ‰ · taş yüzeye çarpma · ayrı silah yok · 07:45–08:15', cat: 'fiziksel', need: 'adli' },
+  b_sise: { name: 'Sahnelenmiş şişe', sub: 'İçilmemiş, paltoya dökülmüş · etiket Keskin Bakkal’ın', cat: 'fiziksel', need: 'lab:L2' },
   b_kumas: { name: 'Kumaş eşleşmesi', sub: 'C · Murat Keskin’in önlüğü', cat: 'fiziksel', need: 'p2' },
   b_para: { name: 'Para hesabı', sub: 'Kalan 30.000 TL · para toptancı borcuna gitmiş', cat: 'mali', need: 'p3' },
   b_celiski: { name: 'Çelişki eşleşmesi', sub: 'Murat ↔ Ece · fiş ve senet', cat: 'zaman', need: 'p4' },
@@ -112,8 +112,8 @@ const AREAS = {
       { id: 'esik', name: 'Taş eşik', box: [44, 67.8, 14.5, 5], sets: 'esik', dlg: 'esik', stay: true, text: 'Kapının taş eşiği. Köşesinde yağmurun tam silemediği koyu bir iz var.' },
       { id: 'o_anahtar', ev: 'anahtar', in: 'birikinti', hide: true, box: [58.3, 73.2, 3.2, 3.7] },
       { id: 'oluk', name: 'Yağmur oluğu', box: [70, 40, 10, 33], sets: 'oluk', text: 'Çatıdan inen yağmur oluğu. Dibindeki ızgaraya ıslak kâğıt parçaları sıkışmış; su onları götürememiş.' },
-      { id: 'o_belge', ev: 'belge', in: 'oluk', box: [73.5, 70.4, 4.7, 5.3] },
-      { id: 'izler', name: 'Çamurdaki izler', box: [14, 76, 15, 6], sets: 'surukleme', dlg: 'izler', stay: true, text: 'Avludan geçide doğru giden iki paralel, sığ çizgi.' },
+      { id: 'o_belge', ev: 'belge', in: 'oluk', hide: true, box: [73.5, 70.4, 4.7, 5.3] }, // V4.6b: kâğıtlar ızgara kaldırılmadan görünmez
+      { id: 'izler', name: 'Çamurdaki izler', box: [46, 77, 18, 7.5], sets: 'surukleme', dlg: 'izler', stay: true, text: 'Avludan geçide doğru giden iki paralel, sığ çizgi.' },
       { id: 'kasalar', name: 'Plastik kasalar', box: [83, 36, 17, 40], text: 'İstiflenmiş boş plastik kasalar. Toptancı salı günleri topluyor. Önemli bir şey yok.' },
       { id: 'pencere', name: 'Arka pencere', box: [16, 4, 21, 34], text: 'Buğulu camın ardında arka odadaki askılık seçiliyor. Askılar boş.' },
       { id: 'birikinti', name: 'Su birikintisi', box: [29, 83, 11, 8], text: 'Kapının önündeki bulanık su birikintisi. Dibini görmek mümkün değil.' },
@@ -123,7 +123,7 @@ const AREAS = {
   depo: {
     name: 'Hamam Han · Depo B-7', short: 'Sami’nin deposu', img: 'sahne_depo', light: 'lamp', dlg: 'depo', need: 'flag:kira',
     objects: [
-      { id: 'yatak', name: 'Yatak', box: [2, 52, 30, 28], sets: 'yatak', text: 'Tahta paletlerin üzerinde bir şilte. Battaniye askerdeki gibi katlanmış. Paletin altından bir defterin köşesi görünüyor.' },
+      { id: 'yatak', name: 'Yatak', box: [2, 52, 30, 28], sets: 'yatak', text: 'Tahta paletlerin üzerinde bir şilte; başucunda yastık, ayakucunda askerdeki gibi katlanmış bir battaniye.' },
       { id: 'o_defter', ev: 'defter', in: 'yatak', box: [18.8, 83, 4, 4.2], needs: 'flag:yatak' },
       { id: 'raflar', name: 'Klasör rafları', box: [33, 15, 35, 30], sets: 'raflar', text: 'Tahta raflarda sırtları renklerine göre dizilmiş eski klasörler, iple bağlanmış gazeteler. Sami burada da arşivini kurmuş; her şeyin bir yeri var.' },
       { id: 'radyo', name: 'Raftaki boşluk', box: [44, 47, 14, 10], sets: 'radyo', text: 'Rafın ortasındaki bölme boş. Tozda dikdörtgen, temiz bir iz: burada uzun süre radyo boyutunda bir şey durmuş; yakın zamanda kaldırılmış.' },
@@ -147,14 +147,12 @@ const LAB = {
       [1, 'Kumaş: haki renkli pamuklu kanvas, sık bezayağı dokuma, kahverengi dikiş ipliği. Liflerde un ve pudra şekeri tozu var. Yırtık taze; yağmurda birkaç saatten fazla kalmamış.', 'ciddi'],
       [1, 'Bir iş önlüğüne benziyor. Karşılaştırma için ekip şüphelilerden ve tanıklardan kıyafet örneği topluyor. Üç şüpheliyle de görüşünce örnekleri mikroskopta yan yana koyarız.', 'dusunme'],
     ], short: 'Haki pamuklu kanvas, bezayağı dokuma, kahverengi dikiş, un ve şeker tozu; taze yırtık. İş önlüğüne benziyor.' },
-  L2: { name: 'Şişe analizi ve adli tıp ön raporu', needs: ['sise'], sec: 15, skill: 'Adli analiz',
+  L2: { name: 'Şişe analizi', needs: ['sise'], sec: 15, skill: 'Adli analiz',
     result: [
       [1, 'Şişe boş ama içi kurumamış. İçki şişeden içilmemiş; paltonun yakasına dökülmüş.', 'ciddi'],
       [1, 'Şişede Sami’nin parmak izi yok; boynu silinmiş. Fiyat etiketi Keskin Bakkal’ın.', 'ciddi'],
-      [1, 'Adli tıbbın ön raporu da geldi: kanında alkol yok. Ölüm nedeni, başın arkasının köşeli taş bir yüzeye çarpmasıyla oluşan künt travma. Ayrı bir silah yok.', 'ciddi'],
-      [1, 'Ölüm saati 07:45 ile 08:15 arası. Beden, ölümden kısa süre sonra yer değiştirmiş.', 'ciddi'],
-      [3, 'Devriyenin notuyla bu rapor aynı şeyi söylemiyor. Hangisine dayanacağına sen karar ver.', 'dusunme'],
-    ], short: 'İçki şişeden içilmemiş, paltoya dökülmüş; şişe silinmiş, etiket Keskin Bakkal’ın. Kanda alkol yok. Ölüm: taş yüzeye çarpmaya bağlı künt travma, ayrı silah yok, 07:45–08:15; beden taşınmış.' },
+      [3, 'Biri bu şişeyi oraya “sarhoştu” densin diye koymuş. Adli tıp raporuyla yan yana koy.', 'dusunme'],
+    ], short: 'İçki şişeden içilmemiş, paltoya dökülmüş; şişe silinmiş, etiket Keskin Bakkal’ın. Biri sahne kurmuş.' },
 };
 const JOBS = {
   F1: { name: 'Mali inceleme: Murat Keskin’in hesabı', kind: 'finance', needs: 'p1', needText: 'Önce yırtılmış belgeyi birleştir', sec: 15, skill: 'Mali analiz',
@@ -340,7 +338,7 @@ const DLG = {
     [0, 'Sami bunu göğsüne bastırarak taşıyormuş; parçaları bakkalın arka avlusunda çıktı. Atlas, Murat’ın hesap dökümünü iste.', 'ciddi'],
   ],
   p2: [
-    [1, 'C örneği: Murat Keskin’in iş önlüğü. Renk, dokuma, dikiş ve toz birebir.', 'ciddi'],
+    [1, 'B örneği: Murat Keskin’in iş önlüğü. Renk, dokuma, dikiş ve toz birebir.', 'ciddi'],
     [3, 'Önlük her gün o dükkânda. Bu eşleşme önemli ama tek başına yetmez; neden Sami’nin düğmesinde olduğunu açıklamalıyız.', 'dusunme'],
   ],
   p3: [
@@ -516,6 +514,8 @@ const BOARD = {
     ['emanet', 'Emanet paranın izinsiz kullanılması ve geri istenmesi'],
     ['sirket', 'Eski şirketin arşiv belgesi'],
   ],
+  // Aşamalı: neden kartı, koşullarından biri bilinince panoya gelir (madde: başlangıçtaki söylenti)
+  motiveOpen: { madde: [], esya: ['defterListe', 'rafBosluk', 'met:emre'], emanet: ['p1', 'p3', 'F1', 'mektup'], sirket: ['ev:arsiv'] },
   answer: { person: 'mkeskin', motive: 'emanet', cats: ['fiziksel', 'mali', 'zaman'] },
   catName: { fiziksel: 'Fiziksel', mali: 'Mali', zaman: 'Zaman / ifade' },
 };
@@ -577,7 +577,8 @@ const X = {
     { id: 'cuzdan', kind: 'drag', dir: 'out', label: 'Elinin yanındaki cüzdanı çek', ev: 'cuzdan', chain: 'ev:cuzdan' },
     { id: 'dugme', kind: 'tool', tool: 'buyutec', label: 'Paltoyu büyüteçle tara', obs: 'kumasDugme', ev: 'kumas' },
   ] },
-  'ev:cuzdan': { steps: [
+  // GDD V5 · A3: cüzdanın görünen üç parçası serbest sırada incelenir (fotoğrafın köşesi kartların ardından görünüyor)
+  'ev:cuzdan': { free: true, prompt: 'Cüzdanda neler var? İstediğin sırayla bak.', steps: [
     { id: 'fis', kind: 'look', label: 'Buruşmuş fişe bak', obs: 'fis0724' },
     { id: 'kimlik', kind: 'look', label: 'Nüfus cüzdanına bak', obs: 'kimlik2005' },
     { id: 'foto', kind: 'take', drag: true, label: 'Kartların arkasındaki fotoğrafı çek', ev: 'foto', chain: 'ev:foto' },
@@ -613,7 +614,7 @@ const X = {
     { id: 'ac', kind: 'use', item: 'anahtar', label: 'Kapıda paslı bir asma kilit var. Çantandan uygun olanı kilide sürükle.', wrong: 'kilide uymuyor.', ok: 'Kilit paslı ama döndü.' },
   ] },
   yatak: { steps: [
-    { id: 'defter', kind: 'drag', dir: 'out', label: 'Paletin altındaki defteri çek', ev: 'defter', chain: 'ev:defter' },
+    { id: 'defter', kind: 'drag', dir: 'out', label: 'Şiltenin altındaki defteri çek', ev: 'defter', chain: 'ev:defter' },
   ] },
   'ev:defter': { steps: [
     { id: 'arka', kind: 'rotate', label: 'Defteri çevir: arka kapak', obs: 'defterListe' },
@@ -664,7 +665,7 @@ const HAND = { answer: 'nermin', target: '0 5 3 2  4 1 7  8 9 4 6', samples: [
 // Analitik Zihin: iddialar PEOPLE[*].q[claim] içinde; MIND.extra, her iddiayı çürüten gözlemleri ekler.
 const MIND = {
   assume: {
-    sarhos: { name: 'Sarhoş düştü', by: 'Devriye notu', text: '“Madde kullanımı; sarhoşken merdivenden düşmüş.”', need: ['L2'], weak: ['siseIz', 'siseEtiket', 'merdivenKan'] },
+    sarhos: { name: 'Sarhoş düştü', by: 'Devriye notu', text: '“Madde kullanımı; sarhoşken merdivenden düşmüş.”', need: ['AT'], weak: ['L2', 'siseIz', 'siseEtiket', 'merdivenKan'] },
   },
   extra: { m2: ['fis0724'], m3: ['etiketHH', 'esikUV', 'izler'], n2: ['yaziEslesme', 'fotoArka'], e4: ['defterListe', 'rafBosluk'], h3: ['cam0741', 'cam0840'], m5: [] },
   // İfade kartlarında görünen kısa alıntı (tam cevap görüşme arşivinde durur)
@@ -680,7 +681,7 @@ const MIND = {
   },
   // Stratejik Araştırmacı: bir açık sorunun/cevapsız sorunun düşme koşulunun araştırılabileceği YER (cevap değil).
   // 'c:' koşulları (çürütülecek iddia) Zihin'de bir bilgiyle eşleştirilerek düşer.
-  lead: { 'o:yaziEslesme': 'Analitik Zihin · el yazısı karşılaştırması', 'g:L1': 'Laboratuvar', 'g:L2': 'Laboratuvar', 'o:defterListe': 'Depo',
+  lead: { 'o:yaziEslesme': 'Analitik Zihin · el yazısı karşılaştırması', 'g:L1': 'Laboratuvar', 'g:L2': 'Laboratuvar', 'g:AT': 'Adli Tıp', 'o:defterListe': 'Depo',
     'g:mektup': 'Depo', 'o:makbuzYazi': 'Arşiv', 'o:cam0741': 'Bilişim', 'g:D1': 'Bilişim', 'g:F1': 'Bilişim', 'g:p1': 'Analitik Zihin', 'g:p2': 'Laboratuvar', 'g:p3': 'Bilişim' },
   // Kişi dosyaları: kesin bilinenler (bilindikçe görünür) ve henüz cevapsız sorular ([soru, düşme koşulu]). "Suçlu" kararı yoktur.
   people: {
@@ -714,7 +715,8 @@ const MIND = {
   facts: { m5: ['p3', 'F1'], n2: ['mektup'], h3: ['D1'] },
   factText: {
     L1: ['Kumaş analizi', 'Haki pamuklu kanvas, un ve şeker tozu; iş önlüğüne benziyor.'],
-    L2: ['Adli tıp ön raporu', 'Kanda alkol yok; içki paltoya dökülmüş, şişe silinmiş. Ölüm: köşeli taş yüzeye çarpma.'],
+    L2: ['Şişe analizi', 'İçki paltoya dökülmüş, şişeden içilmemiş; şişe silinmiş, etiket Keskin Bakkal’ın.'],
+    AT: ['Adli tıp raporu', 'Kanda alkol 0,00 promil. Ölüm: köşeli taş yüzeye çarpma, ayrı silah yok; 07:45–08:15, beden sonra taşınmış.'],
     F1: ['Murat’ın hesap dökümü', '22.01: 42.500 TL nakit yatırma; ertesi gün toptancıya 38.000 TL. 17.03 bakiye eksi.'],
     D1: ['Kamera ve kart kaydı', 'Emre 07:41–08:40 arası Çukurcuma’daki dükkânında; 07:58 kartlı satış.'],
     p1: ['Emanet senedi', '21.01.2026 · 42.500 TL · Murat Keskin imzalı.'],
@@ -722,11 +724,28 @@ const MIND = {
     p3: ['Kalan emanet', 'Defterdeki iadeler düşülünce Murat’ta 30.000 TL kalıyor.'],
     mektup: ['Postalanmamış mektup', '“Elif’im…” Alıcı: Elif Aydın, Karşıyaka, İzmir.'],
   },
+  // Aşamalı teoriler: başta yalnız genel ihtimaller (gen) ve delil gerektirmeyen seçenekler; ayrıntılı seçenek,
+  // açılış koşullarından (open) biri bilinince eklenir. Soru, `need` koşullarından biri bilinene dek görünmez.
+  // Dayanak (for): oyuncunun bir teoriyi savunmak için gösterebileceği, onu destekleyen bilgiler. Doğru cevabı göstermez.
+  // Koşul anahtarları: bilinen bilgi (gözlem ya da doğrulanmış gerçek), 'ev:' delil, 'met:' görüşülen kişi, 'area:' açılan bölge.
   theories: {
-    yer: { fq: 'yer', against: { merdiven: ['merdivenKan', 'esikUV', 'izler', 'L2'], depo: ['merdivenKan', 'izler'] } },
-    nasil: { fq: 'nasil', against: { sise: ['L2'], alkol: ['L2'] } },
-    sise: { fq: 'sise', against: { sami: ['L2', 'siseIz'], emre: ['siseEtiket'] } },
-    neden: { fq: 'neden', against: { esya: ['takvim18', 'mektup'], ekmek: ['takvim18', 'defter'] } },
+    yer: { fq: 'yer', against: { merdiven: ['merdivenKan', 'esikUV', 'izler', 'AT'], depo: ['merdivenKan', 'izler'] },
+      gen: [['baska', 'Başka bir yerde düştü, sonra taşındı']],
+      open: { merdiven: [], avlu: ['esikUV', 'izler'], depo: ['etiketHH', 'area:depo'] },
+      for: { avlu: ['esikUV', 'izler', 'AT'], baska: ['merdivenKan', 'izler', 'AT'], depo: ['etiketHH'] } },
+    nasil: { fq: 'nasil', against: { sise: ['AT'], alkol: ['AT'] },
+      gen: [['kaza', 'Bir kazaydı'], ['biri', 'Ölümde birinin payı var']],
+      open: { alkol: [], itme: ['AT', 'esikUV'], sise: ['ev:sise', 'siseIz', 'siseEtiket'] },
+      for: { itme: ['AT', 'esikUV'], biri: ['izler', 'siseIz'], kaza: [] } },
+    sise: { fq: 'sise', against: { sami: ['L2', 'siseIz'], emre: ['siseEtiket'] }, need: ['ev:sise', 'siseIz', 'siseEtiket'],
+      gen: [],
+      open: { sami: [], murat: ['L2', 'siseEtiket'], emre: ['met:emre'] },
+      for: { murat: ['L2', 'siseEtiket', 'siseIz'] } },
+    // zt: Zihin'deki başlık (son sorgudaki soru kişiyi adıyla anar; burada başta kimse ele verilmez)
+    neden: { fq: 'neden', zt: 'Sami bu sabah ne için yola çıktı?', against: { esya: ['takvim18', 'mektup'], ekmek: ['takvim18', 'defter'] },
+      gen: [['g_para', 'Parayla ilgili bir mesele'], ['g_esya', 'Eşyalarıyla ilgili bir mesele'], ['g_kisi', 'Kişisel bir mesele']],
+      open: { ekmek: [], esya: ['defterListe', 'rafBosluk', 'met:emre'], para: ['p1', 'p3', 'F1', 'mektup'] },
+      for: { para: ['p1', 'p3', 'F1', 'mektup', 'takvim18'], esya: ['defterListe', 'rafBosluk'], g_para: ['p1', 'F1'], g_kisi: ['fotoArka', 'mektup'], g_esya: ['defterListe', 'rafBosluk'] } },
   },
 };
 
@@ -757,16 +776,17 @@ const TEAMTALK = [
 // ---------------------------------------------------------------------------
 // V4.5 MİNİ OYUNLAR (isteğe bağlı; ilerlemeyi ve puanı etkilemez, ödül bir kez)
 // yalan: kişinin söylediği üç söz, biri doğru değil. need: hepsi sağlanınca açılır. lie: yanlış sözün sırası.
+// from: her sözün geldiği soru; söz o sorunun cevabında gerçekten geçer ve soru sorulmadan oyun açılmaz.
 // av: mekânda bilmeceyle aranan beş ayrıntı (sahnedeki mevcut nesneler; delil değil).
 // soru: toplanan delil ne söylüyor? Üç seçenek; a: doğru seçenek. Bulmaca cevabını önceden söylememek için
 // ilgili bulmaca ya da analiz bitince açılır.
 // ---------------------------------------------------------------------------
 const MINI = {
   yalan: {
-    mkeskin: { need: ['q:mkeskin.m2', 'ev:cuzdan'], claim: 'm2', lie: 1, says: ['Sabahları kasayı ben açarım; yardımcım dokuzdan önce gelmez.', 'Kepengi sekiz buçukta açtım; ondan önce aşağı inmedim.', 'Sami’ye arada bir ekmek verirdim.'], why: 'Cüzdandaki fiş: Keskin Bakkal, bu sabah 07:24. Kasayı da kendisi açıyor.' },
-    nermin: { need: ['q:nermin.n2', 'ev:foto'], claim: 'n2', lie: 2, says: ['Sekizi çeyrek geçe Sami’yi yerde buldum.', 'Hemen 112’yi aradım.', 'Sami’nin kimsesi yoktu.'], why: 'Fotoğrafın arkasında “Elif’im doğdu” yazıyor; altına yeni bir numara eklenmiş.' },
-    emre: { need: ['q:emre.e4'], claim: 'e4', lie: 0, says: ['Sami bana hiçbir eşya bırakmadı.', 'Dükkânımı yediyi kırk geçe açarım.', 'Kapıda kamera var.'], why: 'Defterin arka kapağı: “Emre’ye bıraktıklarım: radyo, daktilo, kışlık palto.”' },
-    hasan: { need: ['q:hasan.h3'], claim: 'h3', lie: 2, says: ['Sami her sabah kedilere mama koyardı.', 'Dün akşam Emre’yle Sami burada tartıştı.', 'Sekize on kala bağıran Emre’ydi.'], why: 'Hasan yalnızca bir ses duydu; Ece’nin duyduğu ad “Murat”.' },
+    mkeskin: { need: ['q:mkeskin.m1', 'q:mkeskin.m2', 'ev:cuzdan'], claim: 'm2', lie: 1, from: ['m2', 'm2', 'm1'], says: ['Dükkânda yalnızım.', 'Kepengi sekiz buçukta açtım.', 'Sami’ye arada ekmek verirdim.'], why: 'Cüzdandaki fiş: Keskin Bakkal, bu sabah 07:24. Kasayı da kendisi açıyor.' },
+    nermin: { need: ['q:nermin.n1', 'q:nermin.n2', 'ev:foto'], claim: 'n2', lie: 2, from: ['n1', 'n1', 'n2'], says: ['Sekizi çeyrek geçe Sami’yi yerde buldum.', 'Hemen 112’yi aradım.', 'Sami’nin kimsesi yoktu.'], why: 'Fotoğrafın arkasında “Elif’im doğdu” yazıyor; altına yeni bir numara eklenmiş.' },
+    emre: { need: ['q:emre.e3', 'q:emre.e4'], claim: 'e4', lie: 0, from: ['e4', 'e3', 'e3'], says: ['Bana bir şey bırakmadı.', 'Dükkânımı yediyi kırk geçe açarım.', 'Kapıda kamera var.'], why: 'Defterin arka kapağı: “Emre’ye bıraktıklarım: radyo, daktilo, kışlık palto.”' },
+    hasan: { need: ['q:hasan.h1', 'q:hasan.h2', 'q:hasan.h3'], claim: 'h3', lie: 2, from: ['h1', 'h2', 'h3'], says: ['Sami’yi her sabah görürüm.', 'Dün akşam Emre’yle Sami burada tartıştı.', 'Sekize on kala bağıran Emre’ydi.'], why: 'Hasan yalnızca bir ses duydu; Ece’nin duyduğu ad “Murat”.' },
   },
   av: {
     sokak: [['kedi', 'Biri burayı bu sabah beslemiş; mama henüz şişmemiş.'], ['serit', 'Şeridin ötesinde meraklılar bekliyor.'], ['afis', 'Yağmur onları duvardan söküyor: vapur, konser.'], ['cayocagi', 'Camı buğulu; içeride biri ellerini ısıtıyor.'], ['merdiven', 'Yüz yaşında taş; ama bir başın düştüğü yer lekesiz.']],
@@ -816,7 +836,7 @@ const KISA_DLG = {
   atlas_ilk: [[2, 'Hoş geldin! Gizli sisteme sızmayız; izinli kayıtlara bakarız. Getirdiğini masaya bırak.', 'gulumseme']],
   idil_ilk: [[3, 'Bir ifade delille çelişiyorsa “delil göster”. Tavır kanıt değildir.', 'dusunme']],
   p1: [[2, 'Emanet senedi! “Sami Aydın’dan elden 42.500 TL emaneten teslim aldım. 21.01.2026 · Murat Keskin.”', 'sasirma'], [0, 'Atlas, Murat’ın hesap dökümünü iste.', 'ciddi']],
-  p2: [[1, 'C örneği, Murat Keskin’in önlüğü: renk, dokuma, dikiş, toz birebir.', 'ciddi'], [3, 'Önemli ama tek başına yetmez.', 'dusunme']],
+  p2: [[1, 'B örneği, Murat Keskin’in önlüğü: renk, dokuma, dikiş, toz birebir.', 'ciddi'], [3, 'Önemli ama tek başına yetmez.', 'dusunme']],
   p3: [[2, 'Senet 42.500; iade 12.500; kalan 30.000. “Kapandı” sözü yalan.', 'ciddi'], [0, 'Sami bu sabah kalan 30.000’i istedi. Murat’ta para yoktu. İşte neden.', 'ciddi']],
   p4: [[3, 'İki çelişki de delilli: Murat bu sabah Sami’yle arka avluda karşılaştı.', 'ciddi']],
   p5: [[2, 'Çizelge oturdu: 07:50 Sami avluda, 08:05 Murat önlüksüz, 08:15 Nermin cesedi buluyor.', 'ciddi'], [0, 'Panoya geç; teorini kur.', 'notr']],
@@ -874,9 +894,41 @@ const KISA_Q = {
   'emre.e5': { a: [['emre', 'Radyo her evde var.', 'notr'], [3, 'Gözlerini kaçırdı; ama yazılı kayıt lazım.', 'dusunme']] },
   'emre.e6': { a: [['emre', 'B-7 bana ait değil; bu etiketi ilk kez görüyorum.', 'notr'], [3, 'Etiketi Rauf çözebilir.', 'dusunme']] },
 };
+// ---------------------------------------------------------------------------
+// ADLİ TIP (V4.6b): kurbanın incelemesi bitince ceset Adli Tıp’a gönderilir. Rapor satırları
+// ve oyuncunun raporla çürüteceği iki iddia. Bulgular eski “adli tıp ön raporu”yla aynıdır.
+// ---------------------------------------------------------------------------
+const ADLI = {
+  no: 'AT-2026/0318-114',
+  rows: [
+    { id: 'kimlik', k: 'Kimlik', v: 'Sami Aydın, 57 (d. 10.01.1969). Parmak izi ve nüfus kaydıyla teyit edildi.' },
+    { id: 'alkol', k: 'Kanda alkol', v: '0,00 promil (negatif). Midede alkol yok.' },
+    { id: 'koku', k: 'Giysi', v: 'Paltonun yakası ve göğsü rakıyla ıslak; ağız ve solunum yolunda alkol izi yok. İçki dışarıdan dökülmüş.' },
+    { id: 'neden', k: 'Ölüm nedeni', v: 'Başın arkasında, köşeli taş bir yüzeye çarpmaya bağlı künt kafa travması. Yarada cam kırığı yok; ayrı bir alet ya da silah izi yok.' },
+    { id: 'saat', k: 'Ölüm saati', v: '07:45 ile 08:15 arası.' },
+    { id: 'leke', k: 'Ölü lekeleri', v: 'Bulunduğu pozisyonla tam uyuşmuyor: beden, ölümden kısa süre sonra yer değiştirmiş.' },
+  ],
+  claims: [
+    { id: 'alkol', by: 'Devriye notu', text: '“Sarhoşken merdivenden düşmüş.”', ask: 'Bu notu çürüten satıra dokun.',
+      ok: [1, 'Kanda alkol sıfır. Sarhoş bir adam değil; birisi öyle görünsün istemiş.'],
+      no: { koku: 'Giysideki içki dökülmüş, içilmemiş; ama sarhoşluğu kesin çürüten şey kandaki değer.', _: 'Bu satır sarhoşluk hakkında bir şey söylemiyor. Kana bak.' } },
+    { id: 'silah', by: 'Olay yerindeki tahmin', text: '“Rakı şişesiyle başına vurulmuş olabilir.”', ask: 'Bu tahmini yanıtlayan satıra dokun.',
+      ok: [1, 'Yara köşeli taşa çarpmadan; yarada cam yok, ayrı silah yok. Şişe bir dekor.'],
+      no: { leke: 'Bu satır bedenin taşındığını söylüyor; darbenin neyle olduğunu değil. Ölüm nedenine bak.', _: 'Bu satır darbenin neyle olduğunu söylemiyor. Ölüm nedenine bak.' } },
+  ],
+  // V4.6b öncesi şişe analizinde okunan tam metin (seslendirme ve tablet için korunur)
+  tam: [
+    [1, 'Adli tıbbın ön raporu da geldi: kanında alkol yok. Ölüm nedeni, başın arkasının köşeli taş bir yüzeye çarpmasıyla oluşan künt travma. Ayrı bir silah yok.', 'ciddi'],
+    [1, 'Ölüm saati 07:45 ile 08:15 arası. Beden, ölümden kısa süre sonra yer değiştirmiş.', 'ciddi'],
+    [3, 'Devriyenin notuyla bu rapor aynı şeyi söylemiyor. Hangisine dayanacağına sen karar ver.', 'dusunme'],
+  ],
+  arrive: [[1, 'Cesedi teslim ettim, ön otopsi yapıldı. Rapor önünde; iki iddiayı onunla sına.', 'ciddi']],
+  done: [[1, 'Rapor dosyada. Bedenin yer değiştirdiğini de unutma: gerçek olay yeri başka bir yer.', 'dusunme']],
+};
+const ADLI_SHORT = 'Kanda alkol 0,00 promil; içki paltoya dökülmüş. Ölüm: köşeli taş yüzeye çarpma, ayrı silah yok; 07:45–08:15. Beden ölümden sonra taşınmış.';
 const KISA_R = {
   L1: [[1, 'Haki pamuklu kanvas, sık bezayağı dokuma, kahverengi dikiş. Liflerde un ve şeker tozu; yırtık taze.', 'ciddi'], [1, 'Bir iş önlüğüne benziyor. Şüphelilerin kıyafet örnekleriyle karşılaştıracağız.', 'dusunme']],
-  L2: [[1, 'İçki şişeden içilmemiş, paltoya dökülmüş. Şişe silinmiş; etiket Keskin Bakkal’ın.', 'ciddi'], [1, 'Kanda alkol yok. Ölüm: köşeli taşa çarpma, 07:45–08:15 arası; beden sonra taşınmış.', 'ciddi'], [3, 'Devriyenin notu bununla çelişiyor. Karar senin.', 'dusunme']],
+  L2: [[1, 'İçki şişeden içilmemiş, paltoya dökülmüş. Şişe silinmiş; etiket Keskin Bakkal’ın.', 'ciddi'], [3, 'Biri sahne kurmuş. Adli tıp raporuyla yan yana koy.', 'dusunme']],
   F1: [[2, 'Murat’ın hesabı: senetten bir gün sonra 42.500 TL nakit yatmış, ertesi gün toptancıya 38.000 gitmiş.', 'ciddi'], [2, 'Sonra üç ATM çekimi: 5.000 · 2.500 · 5.000. 17 Mart akşamı bakiye eksi 2.340 TL.', 'dusunme']],
   D1: [[2, 'Emre’nin kapı kamerası: 07:41’de açıyor, 08:40’a kadar çıkmıyor; 07:58’de kartlı satış.', 'ciddi']],
 };
@@ -884,5 +936,20 @@ Object.entries(KISA_DLG).forEach(([k, L]) => { if (!DLG[k + '_tam']) DLG[k + '_t
 Object.entries(KISA_Q).forEach(([id, o]) => { const [pk, qid] = id.split('.'), q = PEOPLE[pk].q.find((x) => x.id === qid);
   if (o.a) { q.aTam = q.a; q.a = o.a; } if (o.reveal) { q.revealTam = q.reveal; q.reveal = o.reveal; } });
 Object.entries(KISA_R).forEach(([k, L]) => { const X = LAB[k] || JOBS[k]; X.resultTam = X.result; X.result = L; });
-return { MINI, CHRONO_PUZ, TEACH, TEAMTALK, EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
+// GDD V5 · A3 (§18): kişi başına 2–4 temel soru; gerisi isteğe bağlı. Sıra serbest.
+// Yaklaşım (sakin / empatik / şüpheci) yalnız tanığın tepkisini değiştirir; cevaptaki bilgi her yaklaşımda aynıdır.
+// Şüpheci yaklaşım kanıtsız bir suçlamaya dönüşemez: itirazı kayda geçer, hiçbir ifadeyi çürütmez.
+const INTERVIEW = {
+  core: { hasan: ['h1', 'h2', 'h3'], ece: ['c2', 'c3', 'c4', 'c5'], mkeskin: ['m1', 'm2', 'm3'], nermin: ['n1', 'n2'], emre: ['e3', 'e4'] },
+  appr: [['sakin', 'Sakin', 'Açık ve kısa sorar.'], ['empatik', 'Empatik', 'Kişinin derdini önce dinler.'], ['supheci', 'Şüpheci', 'Cevabı sorgular; kanıt yerine geçmez.']],
+  react: {
+    hasan: { empatik: ['Sağ ol evladım. Kırk yıldır bu sokaktayım; böylesini görmedim.', 'endise'], supheci: ['Benden ne şüphen var? Ben çay ocağındaydım, herkes gördü.', 'kizgin'] },
+    ece: { empatik: ['Teşekkürler… Hâlâ ellerim titriyor.', 'endise'], supheci: ['Bana inanmıyor musunuz? Gördüğümü söylüyorum.', 'kizgin'] },
+    mkeskin: { empatik: ['Hepimiz sarsıldık. Sor, bildiğimi söylerim.', 'notr'], supheci: ['Bu ne tavır? Ben esnafım, saklayacak bir şeyim yok.', 'kizgin'] },
+    nermin: { empatik: ['Sağ olun… Her sabah kahvaltısını ben götürürdüm.', 'endise'], supheci: ['Beni mi suçluyorsunuz? Cesedi ben buldum!', 'kizgin'] },
+    emre: { empatik: ['Kötü bir sabah. Ne bilmek istiyorsunuz?', 'notr'], supheci: ['Avukatım olmadan bu tonla konuşmam. Ama sorun bakalım.', 'kizgin'] },
+  },
+  doubt: 'Şüpheci tavrın kayda geçti. Ama itiraz kanıt değildir: bir ifadeyi çürütmek için çelişen bilgiyi Zihin’de göster.',
+};
+return { INTERVIEW, ADLI, ADLI_SHORT, MINI, CHRONO_PUZ, TEACH, TEAMTALK, EP, VICTIM, EV, EV_ORDER, FINDINGS, AREAS, LAB, JOBS, PEOPLE, DLG, ENDING, FINAL_Q, SUMMARY, SENET, FABRICS, FABRIC_REF, FABRIC_WHY, LEDGER, BANK, BANK_NOTE, MONEY, P4, CHRONO, CHRONO_SRC, SPX, BOARD, PHINT, OBS, X, HANS, CAM, HAND, MIND };
 })();

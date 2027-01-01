@@ -15,31 +15,44 @@
   const mini = {};
 
   // --- 1) YALANI YAKALA ----------------------------------------------------
+  // Kanıt tabanlı: önce doğru olmayan sözü bul, sonra onu çürüten delili kendi kartlarından seç.
+  // Delil doğrulaması Analitik Zihin'deki ifade–bilgi eşleşmesiyle aynıdır (B1_ZIHIN.link); doğru delil hiç gösterilmez.
+  const Z = () => window.B1_ZIHIN;
+  const infoCards = () => (Z()?.cards(K.E()) || []).filter((x) => /^[og]:/.test(x.id) && x.kind !== 'acik');
+  const refutes = (L, id) => !!Z()?.link(K.E(), 'q:' + L.claim, id).ok;
+  const canRefute = (L) => infoCards().some((x) => refutes(L, x.id));
   mini.lieBtn = (k) => {
-    const L = M.yalan[k]; if (!L || !ok(L.need)) return '';
+    const L = M.yalan[k]; if (!L || !ok(L.need) || !canRefute(L)) return '';
     if (st().yalan[k]) return '<p class="b1-mini-done">Yalanı yakaladın ✓</p>';
-    return `<button class="b1-mini-btn" data-mini="yalan" onclick="b1.mini.lie('${k}')">Yalanı yakala <small>3 söz, biri doğru değil</small></button>`;
+    return `<button class="b1-mini-btn" data-mini="yalan" onclick="b1.mini.lie('${k}')">Yalanı yakala <small>Doğru olmayan sözü bul, çürüten delili göster</small></button>`;
   };
   mini.lie = (k) => {
     const L = M.yalan[k], P = K.PEOPLE[k]; if (!L || !ok(L.need)) return;
-    const done = !!st().yalan[k];
-    K.modal(`<div class="tag">YALANI YAKALA · ${esc(P.name)}</div><h2>Hangisi doğru değil?</h2><p>${esc(P.name.split(' ')[0])} bu sabah üç şey söyledi. Delillerine göre biri doğru değil.</p>
-      <div class="b1-lie">${L.says.map((x, i) => `<button data-say="${i}">“${esc(x)}”</button>`).join('')}</div><p class="b1-mini-msg" role="status" aria-live="polite"></p>`, (root) => {
-      const msg = root.querySelector('.b1-mini-msg');
+    const done = !!st().yalan[k], first = esc(P.name.split(' ')[0]);
+    K.modal(`<div class="tag">YALANI YAKALA · ${esc(P.name)}</div><h2>Hangisi doğru değil?</h2><p>${first} sorularına verdiği cevaplarda bunları söyledi. Delillerine göre biri doğru değil.</p>
+      <div class="b1-lie">${L.says.map((x, i) => { const q = P.q.find((y) => y.id === (L.from || [])[i]); return `<button data-say="${i}">“${esc(x)}”${q ? `<small class="b1-lie-q">Soru: ${esc(q.t)}</small>` : ''}</button>`; }).join('')}</div>
+      <div class="b1-lie-ev" hidden><h3>Bunu hangi delil çürütüyor?</h3><p class="b1-lie-help">Kendi bulduğun bilgilerden birini seç.</p><div class="b1-lie">${infoCards().map((x) => `<button data-kanit="${esc(x.id)}"><b>${esc(x.name)}</b><small class="b1-lie-q">${esc(x.text)}</small></button>`).join('')}</div></div>
+      <p class="b1-mini-msg" role="status" aria-live="polite"></p>`, (root) => {
+      const msg = root.querySelector('.b1-mini-msg'), evBox = root.querySelector('.b1-lie-ev');
       root.querySelectorAll('[data-say]').forEach((bt) => bt.onclick = () => {
         const i = +bt.dataset.say;
-        if (i === L.lie) {
-          root.querySelectorAll('[data-say]').forEach((x) => { x.disabled = true; });
-          bt.classList.add('right');
-          msg.textContent = 'Yakaladın. ' + L.why;
-          if (!done && !st().yalan[k]) {
-            st().yalan[k] = 1;
-            const e = K.E(); if (L.claim && !e.contra.includes(L.claim) && !e.marks.includes(L.claim)) e.marks.push(L.claim);
-            K.xp(10, 'Sorgulama', 2); K.persist(); K.toast('Yalanı yakaladın · Sorgulama +2'); K.render();
-          }
-        } else {
+        if (i !== L.lie) { bt.classList.add('wrong'); bt.disabled = true; msg.textContent = 'Bu söz elindeki delillerle çelişmiyor. Diğer ikisine bak.'; return; }
+        root.querySelectorAll('[data-say]').forEach((x) => { x.disabled = true; if (x !== bt) x.classList.add('dim'); });
+        bt.classList.add('right'); msg.textContent = 'Doğru söz bu değil gibi duruyor. Şimdi kanıtla.';
+        evBox.hidden = false; evBox.querySelector('[data-kanit]')?.focus();
+      });
+      root.querySelectorAll('[data-kanit]').forEach((bt) => bt.onclick = () => {
+        if (!refutes(L, bt.dataset.kanit)) {
           bt.classList.add('wrong'); bt.disabled = true;
-          msg.textContent = 'Bu söz elindeki delillerle çelişmiyor. Diğer ikisine bak.';
+          const r = Z().link(K.E(), 'q:' + L.claim, bt.dataset.kanit);
+          msg.textContent = 'Bu bilgi o sözü çürütmüyor. ' + (r.msg || ''); return;
+        }
+        root.querySelectorAll('[data-kanit]').forEach((x) => { x.disabled = true; });
+        bt.classList.add('right'); msg.textContent = 'Yakaladın. ' + L.why;
+        if (!done && !st().yalan[k]) {
+          st().yalan[k] = 1;
+          const e = K.E(); if (L.claim && !e.contra.includes(L.claim) && !e.marks.includes(L.claim)) e.marks.push(L.claim);
+          K.xp(10, 'Sorgulama', 2); K.persist(); K.toast('Yalanı yakaladın · Sorgulama +2'); K.render();
         }
       });
     });
@@ -55,7 +68,7 @@
   mini.avBtn = () => {
     if (!avOpen()) return '';
     const a = area(), n = avFound(a).length, all = avList(a).length;
-    return `<button data-bar="av" class="${avOn === a ? 'on' : ''}" onclick="b1.mini.av()" aria-label="Ayrıntı avı ${n}/${all}">Ayrıntı<i class="b1-badge${avDone(a) ? ' ok' : ''}">${avDone(a) ? '✓' : n + '/' + all}</i></button>`;
+    return `<button data-bar="av" class="${avOn === a ? 'on' : ''}" onclick="b1.mini.av()" aria-label="Ayrıntı avı ${n}/${all}">${window.b1?._k?.UI?.eye || ''}<span>Ayrıntı</span><i class="b1-badge${avDone(a) ? ' ok' : ''}">${avDone(a) ? '✓' : n + '/' + all}</i></button>`;
   };
   function card() {
     let c = document.getElementById('b1-av');

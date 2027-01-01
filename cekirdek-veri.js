@@ -129,7 +129,7 @@ const RANKS = [
   { name: 'Müfettiş', level: 15, certs: 6, cases: 10, specCert: true },
   { name: 'Baş Müfettiş', level: 20, certs: 7, cases: 18, specCert: true },
 ];
-const SKILLS = ['Gözlem', 'Mantık', 'Adli bilimler', 'Sorgulama', 'Dijital araştırma', 'Finansal analiz', 'Belge inceleme'];
+const SKILLS = ['Gözlem', 'Mantık', 'Adli bilimler', 'Sorgulama', 'Dijital araştırma', 'Finansal analiz', 'Belge inceleme', 'Saha araştırması'];
 
 // ---------------------------------------------------------------------------
 // 4) EĞİTİMLER VE SINAVLAR — her sınav 3 soru; en az 2 doğru = sertifika.

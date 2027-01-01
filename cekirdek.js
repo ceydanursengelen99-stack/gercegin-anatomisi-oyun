@@ -202,7 +202,14 @@ function speaker(who) {
   const ti = D.TEAM.findIndex((t) => t.key === who);
   if (ti >= 0) return speaker(ti);
   const v = D.VOICES[who] || { name: who };
-  return { key: who, name: v.name, role: v.role || '', art: GA.speakerArt?.(who) || '', team: -1 };
+  return { key: who, name: v.name, role: v.role || '', art: who === 'oyuncu' ? '' : (GA.speakerArt?.(who) || ''), ava: who === 'oyuncu' ? playerTalkArt() : '', team: -1 };
+}
+// Oyuncu konuşurken seçtiği görünümün portresi konuşma kutusunda, adının yanında çerçeveli görünür.
+// Portre tam boy figür gibi sahneye konmaz (görsel kalite protokolü). Görüşme ve son sorguda oyuncu zaten omuz üstü çekimle sahnede.
+function playerTalkArt() {
+  const L = Number.isInteger(s?.look) ? s.look : -1;
+  if (L < 0 || !playerArts[L] || page === 'suspects' || page === 'b1final') return '';
+  return lookArt(L);
 }
 GA.speakerInfo = speaker;
 // Replik anahtarı: bağlam | konuşan | metin özeti. Kayıt defteri (ses/kayit/*.json)
@@ -247,7 +254,7 @@ function say(lines, opts = {}) {
 function ctlHtml(last) {
   // Sade kutu: Devam/Kapat (ya da seçenekler), Atla ve “⋯” (ikincil ayarlar açılır menüde)
   return `${last && Q.opts.choices ? Q.opts.choices.map((c, j) => `<button class="e1-primary" data-c="${j}">${esc(c[0])}</button>`).join('') : `<button class="e1-primary" data-next>${last ? 'Kapat' : 'Devam'}</button>`}
-        ${last ? '' : '<button data-skip title="Konuşmanın sonuna geç">Atla</button>'}
+        ${last ? '' : '<button data-skip title="Konuşmayı geç (metin kayıtta kalır)"><span class="w">Konuşmayı geç</span><span class="n">Geç</span></button>'}
         <button data-more aria-expanded="false" title="Ses ve altyazı ayarları">⋯</button>
         <span class="ga-talk-more">
         <button data-replay title="Repliği yeniden dinle">Tekrar dinle</button>
@@ -272,11 +279,11 @@ function show() {
   if (!el) { el = document.createElement('aside'); el.id = 'ga-talk'; document.body.append(el); }
   el.dataset.emo = L.emo;
   el.dataset.who = sp.key;
-  el.className = 'speaking' + (dset.subtitles ? '' : ' ga-nosubs');
+  el.className = 'speaking' + (dset.subtitles ? '' : ' ga-nosubs') + (sp.team >= 0 ? ' ga-team' : ' ga-kisi');
   const art = sp.art ? emoArt(sp, L.emo) : null;
   el.innerHTML = `${art ? `<div class="ga-talk-figure"><img class="ga-talk-art" src="${art.src}" alt="${esc(sp.name)}"></div>` : ''}
     <div class="ga-talk-box" role="dialog" aria-label="${esc(sp.name)} konuşuyor">
-      <div class="ga-talk-head"><div><div class="tag">${esc(sp.role)}</div><b>${esc(sp.name)}</b></div><small class="ga-voice-state" data-vstate></small></div>
+      <div class="ga-talk-head">${sp.ava ? `<img class="ga-talk-ava" src="${sp.ava}" alt="">` : ''}<div><div class="tag">${esc(sp.role)}</div><b>${esc(sp.name)}</b></div><small class="ga-voice-state" data-vstate></small></div>
       <p class="ga-talk-text" aria-live="polite" data-text></p><p class="ga-talk-nosub" aria-hidden="true">${esc(sp.name)} konuşuyor · altyazı kapalı</p>
       <div class="ga-talk-ctl">${ctlHtml(last)}</div>
     </div>`;
@@ -284,6 +291,7 @@ function show() {
   const textEl = el.querySelector('[data-text]');
   textEl.textContent = '';
   el.querySelector('.ga-talk-box').addEventListener('click', (ev) => { if (ev.target.closest('button')) return; tap(); });
+  el.querySelector('.ga-talk-art')?.addEventListener('click', () => tap()); // karaktere dokunmak da cümleyi tamamlar / ilerletir
   el.querySelector('[data-next]')?.addEventListener('click', (ev) => { ev.stopPropagation(); tap(); });
   el.querySelector('[data-skip]')?.addEventListener('click', () => skip());
   el.querySelector('[data-more]')?.addEventListener('click', (ev) => { const b = ev.currentTarget, box = el.querySelector('.ga-talk-ctl'); box.classList.toggle('more'); b.setAttribute('aria-expanded', box.classList.contains('more')); });
@@ -391,6 +399,10 @@ function next() {
 }
 function skip() {
   if (!Q) return;
+  // V4.6: atlanan satırlar da konuşma geçmişine yazılır (tabletten/ayarlardan okunabilir)
+  let n = 0;
+  for (let j = Q.i + 1; j < Q.lines.length - (Q.opts.choices ? 1 : 0); j++) { logLine(speaker(Q.lines[j].who).name, Q.lines[j].text); n++; }
+  if (n) setTimeout(() => (GA.skipNote ? GA.skipNote(n) : GA.toast('Geçilen konuşma kayıtta: Ayarlar › Konuşma geçmişi')), 150);
   if (Q.opts.choices) { Q.i = Q.lines.length - 1; show(); return; }
   const done = Q.opts.done; end(); done && done();
 }
@@ -550,19 +562,66 @@ GA.teamTask = function (i) {
 // ---------------------------------------------------------------------------
 // 6) KARAKTER OLUŞTURMA: uzmanlık seçimi + eski kayıtlar için seçim penceresi
 // ---------------------------------------------------------------------------
+const CC_ICON = {adli: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h4M10 3v6l-1 2 3 1.5 1-2-1-1.5V3"/><path d="M6 21h12M8 21a6 6 0 0 1 2-11M15 14a4 4 0 0 1-3 5"/></svg>',dijital: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="12" rx="1.5"/><path d="M2 19h20M10.5 9l3.5 2-3.5 2z"/></svg>',davranis: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4a4 4 0 0 0-4 4c-1.5.6-2 2-1.5 3.5C2.6 13 3 15 5 16c0 2 1.5 3.5 3.5 3.5V4.5zM15 4a4 4 0 0 1 4 4c1.5.6 2 2 1.5 3.5.9 1.5.5 3.5-1.5 4.5 0 2-1.5 3.5-3.5 3.5V4.5z"/><path d="M12 4v16"/></svg>',saha: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 4h3M3 4v3M21 4h-3M21 4v3M3 20h3M3 20v-3M21 20h-3M21 20v-3"/></svg>',mantik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="18" r="2"/><path d="M11 7l-5 9M13 7l5 9M7 18h10"/></svg>',strateji: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg>',finansal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="9" cy="6" rx="6" ry="2.5"/><path d="M3 6v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V6M3 10v4c0 1.4 2.7 2.5 6 2.5M15 12.5c3.3 0 6 1.1 6 2.5s-2.7 2.5-6 2.5-6-1.1-6-2.5"/><path d="M9 15v3c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5v-3"/></svg>'};
+const CC_CUT = [0, 2, 6, 7, 9, 11, 3, 5, 15, 16, 17, 19];
+// Bel hizasına kadar üst beden çizimi olan görünümler (yüz ve kıyafet aynı; arka planı ayıklanmış)
+const CC_UST = []; // onaylı tam/yarım boy görsel geldikçe eklenir
+const lookArt = (i) => CC_UST.includes(i) ? `oyuncu/gorunum_ust_${i}.webp` : CC_CUT.includes(i) ? `oyuncu/gorunum_kes_${i}.webp` : playerArts[i];
+const CC_TAG = { adli: 'Numune ve iz inceleme.', dijital: 'Kayıtlar ve kameralar.', davranis: 'İfade ve davranış.', saha: 'Olay yeri ve ayrıntılar.', mantik: 'Çıkarım ve teori.', strateji: 'Araştırma ve bağlantılar.', finansal: 'Para ve kayıt izi.' };
 let pickedSpec = null;
 function specCards(sel, attr) {
   return Object.entries(D.SPECS).map(([k, v]) => `<button type="button" class="ga-spec${sel === k ? ' on' : ''}" ${attr}="${k}" aria-pressed="${sel === k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small><ul>${v.perks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></button>`).join('');
 }
+// Görünüm seçimi: her cinsiyette 6 görünüm, kaydırmasız. Diğer görünümler eski kayıtlarda çizilmeye devam eder (s.look değişmez).
+const LOOK_KEEP = { 'Kadın': [0, 2, 6, 7, 9, 11], 'Erkek': [3, 5, 15, 16, 17, 19] };
+window.lookCards = (g) => (LOOK_KEEP[g] || LOOK_KEEP['Kadın']).map((i) => `<button type="button" class="look-card" data-look="${i}" aria-pressed="false" onclick="chooseLook(${i})"><img src="${playerArts[i]}" alt="${esc(looks[i])}"><span>${esc(looks[i])}</span></button>`).join('');
 function decorateCreate() {
   const act = $('#main .create-actions');
   if (!act || $('#ga-specpick')) return;
   pickedSpec = null;
-  act.insertAdjacentHTML('beforebegin', `<fieldset id="ga-specpick"><legend>Uzmanlık alanın <small>(görünüşten bağımsız; davaları kilitlemez)</small></legend><div class="ga-specgrid">${specCards(null, 'data-sp')}</div><p class="e1-msg" id="ga-specmsg"></p></fieldset>`);
+  // İki adım: 1) ad + görünüm, 2) uzmanlık
+  const form = act.closest('form');
+  form.classList.add('ga-step1');
+  if (!$('#look-options .look-card')) $('#look-options').innerHTML = lookCards('Kadın');
+  act.insertAdjacentHTML('beforeend', '<button type="button" id="ga-next" class="e1-primary">Uzmanlık seç →</button>');
+  // V5 tasarım: sol panel + sağda seçilen görünüm büyük; ilk görünüm hazır seçili
+  $('#main').classList.add('cc-v5');
+  const tag = form.parentElement.querySelector('.tag'); if (tag) tag.textContent = '1 / 2 · GÖRÜNÜM';
+  if (form.elements.name) form.elements.name.placeholder = 'Adını gir';
+  const lbl = $('#avatar-preview-label'); if (lbl) lbl.classList.add('cc-chip');
+  const prev = form.querySelector('.avatar-preview'); if (prev) { prev.classList.add('cc-prev'); $('#main').append(prev); }
+  const homeBack = act.querySelector('button:not([id])'); if (homeBack) homeBack.classList.add('cc-home');
+  const pick1 = () => { const c = $('#look-options .look-card'); if (c && chosenLook < 0) chooseLook(Number(c.dataset.look)); };
+  if (!window._ccGender && window.chooseGender) { const og = window.chooseGender; window._ccGender = true; window.chooseGender = (g) => { og(g); if (page === 'create') { const c = $('#look-options .look-card'); if (c) chooseLook(Number(c.dataset.look)); } }; }
+  // Önizleme: arka planı ayıklanmış görünüm (yüz ve kıyafet aynı; yalnız arka plan kaldırıldı)
+  if (!window._ccLook) { const ol = window.chooseLook; window._ccLook = true; window.chooseLook = (i) => { ol(i); const im = $('#avatar-preview-img'); if (im && $('#main.cc-v5') && CC_CUT.includes(i)) { im.onerror = () => { im.onerror = null; im.src = playerArts[i]; }; im.src = lookArt(i); } }; }
+  pick1();
+  act.insertAdjacentHTML('afterend', '<p class="e1-msg" id="ga-stepmsg" aria-live="polite"></p>');
+  const intro = form.previousElementSibling?.tagName === 'P' ? form.previousElementSibling : null, introTxt = intro?.textContent;
+  const step = (n) => { if (intro) intro.textContent = n === 2 ? 'Son adım: uzmanlık alanını seç.' : introTxt; if (tag) tag.textContent = n === 2 ? '2 / 2 · UZMANLIK' : '1 / 2 · GÖRÜNÜM'; $('#main').classList.toggle('cc-s2', n === 2); if ($('#main.cc-v5')) { const h = form.parentElement.querySelector('h2'); if (h) h.textContent = n === 2 ? 'Uzmanlık alanını seç' : 'Kendi araştırmacını oluştur'; const sb = $('#create-submit'); if (sb) { sb.textContent = 'Kimliğimi oluştur →'; sb.classList.add('e1-primary'); } } form.classList.toggle('ga-step1', n === 1); form.classList.toggle('ga-step2', n === 2); $('#ga-stepmsg').textContent = ''; window.scrollTo(0, 0); $('#main')?.scrollTo?.(0, 0); };
+  $('#ga-next').onclick = () => {
+    const name = (form.elements.name?.value || '').trim(), msg = $('#ga-stepmsg');
+    if (!name) { msg.textContent = 'Önce adını ve soyadını yaz.'; form.elements.name?.focus(); return; }
+    if (chosenLook < 0) { msg.textContent = 'Bir görünüm seç.'; return; }
+    $('#ga-summary').innerHTML = `<img src="${playerArts[chosenLook]}" alt=""><div><b>${esc(name)}</b><small>${esc(looks[chosenLook])}</small></div><button type="button" id="ga-back">‹ Görünümü değiştir</button>`;
+    $('#ga-back').onclick = () => step(1);
+    if ($('#main').classList.contains('cc-v5')) {
+      const bk = $('#ga-back'); bk.textContent = 'Geri'; act.prepend(bk);
+      const pv = $('#main > .cc-prev'); if (pv && !$('#cc-card')) pv.insertAdjacentHTML('beforeend', '<div id="cc-card" aria-live="polite"></div>');
+      const sel = $('#ga-specpick [data-sp].on'); const card = $('#cc-card');
+      if (card && !sel) card.innerHTML = `<small class="cc-who">${esc(name)}</small><h3>Uzmanlık alanını seç</h3><p>Seçtiğin alanın sana neler kazandırdığı burada görünür.</p><small class="cc-note">Uzmanlık seçimin davaları kilitlemez.</small>`;
+      else if (sel) sel.click();
+    }
+    step(2);
+  };
+  act.insertAdjacentHTML('beforebegin', `<div id="ga-summary"></div><fieldset id="ga-specpick"><legend>Uzmanlık alanın <small>(görünüşten bağımsız; davaları kilitlemez)</small></legend><div class="ga-specgrid ga-speccompact">${Object.entries(D.SPECS).map(([k, v]) => `<button type="button" class="ga-spec" data-sp="${k}" aria-pressed="false">${CC_ICON[k] ? `<i class="cc-ico" aria-hidden="true">${CC_ICON[k]}</i>` : ''}<span class="cc-sp"><b>${esc(v.name)}</b><small class="cc-tag">${esc(CC_TAG[k] || '')}</small><small class="cc-desc">${esc(v.desc)}</small></span></button>`).join('')}</div><div id="ga-specdetail"><small>Bir alan seç; neler kazandırdığı burada görünür.</small></div><p class="e1-msg" id="ga-specmsg"></p></fieldset>`);
   document.querySelectorAll('#ga-specpick [data-sp]').forEach((b) => b.onclick = () => {
     pickedSpec = b.dataset.sp;
     document.querySelectorAll('#ga-specpick [data-sp]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
     $('#ga-specmsg').textContent = '';
+    const v = D.SPECS[pickedSpec];
+    $('#ga-specdetail').innerHTML = `<b>${esc(v.name)}</b><ul>${v.perks.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    const card = $('#cc-card'); if (card) card.innerHTML = `<small class="cc-who">${esc((form.elements.name?.value || '').trim())}</small><h3>${esc(v.name)}</h3><p>${esc(v.desc)}</p><ul>${v.perks.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join('')}</ul><small class="cc-note">Uzmanlık seçimin davaları kilitlemez.</small>`;
   });
 }
 const baseStart = window.start;
@@ -812,6 +871,8 @@ window.render = function () {
     const k = nav.querySelector(`button[onclick="go('profile')"]`);
     if (k) { k.textContent = 'Dedektif Kariyerim'; k.setAttribute('onclick', "go('career')"); }
   }
+  if (page !== 'create') $('#main')?.classList.remove('cc-v5', 'cc-s2');
+  if (page !== 'center') $('#main')?.classList.remove('cc-center');
   if (page === 'create') decorateCreate();
   if (!s) return;
   if (page === 'career') { m.style.backgroundImage = `url('${A.profile}')`; m.innerHTML = careerView(); }
@@ -843,7 +904,15 @@ function cleanDevText(root) {
     if (!n.nodeValue.trim() && n.parentElement && !n.parentElement.textContent.trim()) n.parentElement.remove();
   });
 }
+const CTR_ICON = {lab: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3M7.5 14h9"/></svg>',digital: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg>',interview: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/><circle cx="17" cy="9" r="2.5"/><path d="M15.5 14.5A5 5 0 0 1 21 19"/></svg>',archive: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9M10 13h4"/></svg>',office: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 11V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v5M5 11h14v4H5zM8 15v5M16 15v5M12 15v3"/></svg>'};
 function decorateCenter() {
+  // V5 merkez: akşam arka planı (yazısız), oda düğmeleri ayrı ve etkileşimli katman
+  const stage = $('.center-stage');
+  if (stage && !stage.dataset.v5) {
+    stage.dataset.v5 = '1'; $('#main').classList.add('cc-center');
+    const img = stage.querySelector('img'); if (img) { const old = img.src; img.onerror = () => { img.onerror = null; img.src = old; $('#main').classList.remove('cc-center'); }; img.src = 'oyuncu/merkez_aksam.webp'; }
+    stage.querySelectorAll('.room-hotspot').forEach((h) => { const k = (h.getAttribute('onclick') || '').match(/go\('(\w+)'\)/)?.[1]; h.insertAdjacentHTML('afterbegin', `<span class="rh-chip">${CTR_ICON[k] || ''}<span>${esc(h.title || '')}</span></span>`); });
+  }
   const foot = $('.center-footer');
   if (!foot) return;
   const n = GA.banterAvail().length;
@@ -858,19 +927,30 @@ function decorateSettings() {
   const AUc = GA.audio;
   const n = [...AUc.reg.byId.values()].filter((e) => AUc.playable(e)).length, total = AUc.reg.byId.size;
   sec.insertAdjacentHTML('beforeend', `<h3>Ses ve altyazı</h3>
+    <label><input type="checkbox" data-ds="musicOn" ${dset.musicOn !== false ? 'checked' : ''}> Arka plan müziği açık <small>· kapatınca ses düzeyi korunur</small></label>
     <div class="ga-mixer">${AUc.CHANNELS.map(([k, name]) => `<label><span>${name}</span><input type="range" min="0" max="1" step="0.05" data-ds="${k}" value="${dset[k]}"><output>${Math.round(dset[k] * 100)}</output></label>`).join('')}</div>
     <label><input type="checkbox" data-ds="subtitles" ${dset.subtitles ? 'checked' : ''}> Altyazılar</label>
     <label>Seslendirme ${sel('source', [['dosya', 'Seslendirme dosyaları (dosya yoksa altyazı)'], ['kapali', 'Kapalı (yalnızca altyazı)']])}</label>
     <p><small>Oyun yalnızca önceden hazırlanmış ses dosyalarını çalar; ses üretmez ve robotik sentez ses kullanmaz. Kayıt defterindeki ${total} replikten ${n} tanesinin ses dosyası var${n ? '' : ' (seslendirme henüz yapılmadı; konuşmalar altyazıyla oynar)'}. Karakter konuşurken müzik ve ortam sesi otomatik kısılır.</small></p>
+    <label><input type="checkbox" data-typefx ${dset.speed !== 'aninda' ? 'checked' : ''}> Yazı efekti (daktilo) <small>· açıkken metne dokununca cümle hemen tamamlanır</small></label>
     <label>Yazı animasyonu hızı ${sel('speed', [['yavas', 'Yavaş'], ['normal', 'Normal'], ['hizli', 'Hızlı'], ['aninda', 'Anında']])}</label>
     <p><small>Ses dosyası olan repliklerde yazı, sesle birlikte ilerler.</small></p>
     <label><input type="checkbox" data-ds="auto" ${dset.auto ? 'checked' : ''}> Konuşmalar otomatik ilerlesin</label>
     <label>Otomatik bekleme <input type="range" min="0.5" max="4" step="0.5" data-ds="autoDelay" value="${dset.autoDelay}"> <output>${dset.autoDelay} sn</output></label>
+    ${window.OYUNCU ? `<h3>Dedektif görünümü</h3>${OYUNCU.settingsHtml()}<p><small>Eller, kollar ve omuz kariyerde seçtiğin görünümden gelir (${esc(OYUNCU.profile().kiyafetAd)}). Kapatmak oynanışı değiştirmez.</small></p>` : ''}
     <div class="e1-actions"><button onclick="GA.showLog()">Konuşma geçmişi</button>${GA.devMode() ? `<button onclick="GA.studio && GA.studio.open('karakter')">Seslendirme stüdyosu (geliştirici)</button>` : ''}</div>`);
+  const fx = sec.querySelector('[data-typefx]'), spSel = sec.querySelector('select[data-ds="speed"]');
+  fx?.addEventListener('change', () => {
+    if (fx.checked) dset.speed = dset.speedOn && dset.speedOn !== 'aninda' ? dset.speedOn : 'normal';
+    else { if (dset.speed !== 'aninda') dset.speedOn = dset.speed; dset.speed = 'aninda'; }
+    if (spSel) spSel.value = dset.speed; GA.saveDset();
+  });
+  spSel?.addEventListener('change', () => { if (fx) fx.checked = spSel.value !== 'aninda'; });
   sec.querySelectorAll('[data-ds]').forEach((el) => el.addEventListener(el.type === 'range' ? 'input' : 'change', () => {
     const k = el.dataset.ds;
     dset[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? Number(el.value) : el.value;
     GA.saveDset();
+    if (k === 'musicOn' && !el.checked) GA.audio?.bg?.music?.pause();
     const o = el.nextElementSibling;
     if (o && o.tagName === 'OUTPUT') o.textContent = k === 'autoDelay' ? el.value + ' sn' : Math.round(el.value * 100);
   }));

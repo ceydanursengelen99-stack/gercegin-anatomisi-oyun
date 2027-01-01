@@ -28,12 +28,26 @@ function stepDone(c, objId, st, known) {
   if (objId === 'kilit') return (c.flags || []).includes('kira') && (c.areas || []).includes('depo');
   return false;
 }
+// Onarım: delili çantada olduğu hâlde incelemesi o delilin adımına gelmemiş nesne (eski/yarım kayıt).
+// Delil artık sahnede olmadığı için o adıma kadar her şey yapılmış sayılır; aradaki gözlemler (ör. şişedeki
+// etiket) kayda geçer. Böylece görev “şişeyi topla” diye takılı kalmaz. Delil yoksa hiçbir şeye dokunmaz.
+function healTaken(c) {
+  for (const [id, x] of Object.entries(D.X)) {
+    const r = c.x[id]; if (!r || r.done || x.free) continue;
+    const i = x.steps.reduce((m, st, k) => (st.ev && (c.ev || []).includes(st.ev) ? k : m), -1);
+    if (i < (r.at || 0)) continue;
+    x.steps.slice(r.at || 0, i).forEach((st) => { if (st.obs && D.OBS[st.obs] && !c.obs.includes(st.obs)) c.obs.push(st.obs); });
+    r.at = i + 1; if (r.at >= x.steps.length) r.done = true;
+  }
+}
+Z.heal = (c) => { if (c?.x) healTaken(c); };
 Z.migrateV4 = function (c) {
   if (!c.obs) c.obs = [];
   // Çıkarım yalnız eski (v<4) kayıtta yapılır; v4 kaydında durum zaten adım adım tutulur
   if (c.v >= 4) {
     if (!c.x) c.x = {};
     for (const id of Object.keys(D.X)) if (!c.x[id]) c.x[id] = { at: 0, done: false };
+    healTaken(c);
     if (!c.mind) c.mind = { links: [], assume: { sarhos: 'sari' }, theory: {}, hand: false };
     ['alt', 'elim', 'flag'].forEach((k) => { if (!c.mind[k]) c.mind[k] = {}; }); // V4.1: olası/elenen teoriler, davranış işaretleri
     if (c.started && !(c.tools || []).length) c.tools = ['buyutec', 'uv'];
@@ -55,18 +69,32 @@ Z.migrateV4 = function (c) {
   if (c.puz?.p4) ['m2', 'm3'].forEach((q) => { if (!c.contra.includes(q)) c.contra.push(q); });
   c.contra.forEach((q) => { if (!c.mind.links.includes(q)) c.mind.links.push(q); });
   ['alt', 'elim', 'flag'].forEach((k) => { if (!c.mind[k]) c.mind[k] = {}; });
-  if (!c.mind.assume.sarhos) c.mind.assume.sarhos = c.lab?.L2?.read ? 'curuk' : 'sari';
+  if (!c.mind.assume.sarhos) c.mind.assume.sarhos = c.lab?.L2?.read || c.adli?.read ? 'curuk' : 'sari';
   if (!c.tools) c.tools = c.started ? ['buyutec', 'uv'] : [];
   c.v = 4;
   return c;
 };
 // --- İnceleme adımları: saf durum geçişleri (sahne içi inceleme katmanı bunları kullanır)
 // stepOf: sıradaki adımın sırası; bitmişse -1. advance: yalnızca beklenen adım ilerler ('next' | 'done' | 'stale').
+// Serbest sıralı incelemede yapılmış adımlar (eski kayıtta: sıradaki adımdan öncekilerin hepsi)
+Z.got = (c, id) => { const r = c.x?.[id], st = D.X[id]?.steps || []; if (!r) return []; if (r.done) return st.map((s) => s.id); return Array.isArray(r.got) ? r.got.slice() : st.slice(0, r.at || 0).map((s) => s.id); };
+// Şu an yapılabilecek adımlar: sıralıda yalnız sıradaki, serbestte kalanların hepsi
+Z.open = (c, id) => { const at = Z.stepOf(c, id), st = D.X[id]?.steps || []; if (at < 0) return []; if (!D.X[id].free) return [st[at]]; const g = Z.got(c, id); return st.filter((s) => !g.includes(s.id)); };
 Z.stepOf = (c, id) => { const r = c.x?.[id]; return r?.done ? -1 : (r?.at || 0); };
 Z.advance = function (c, id, stepId) {
   const steps = D.X[id].steps;
   if (!c.x) c.x = {};
   const r = c.x[id] || (c.x[id] = { at: 0, done: false });
+  // GDD V5 · A3: serbest sıralı incelemede (free) kalan adımların hepsi kabul edilir; at = ilk yapılmamış adım
+  if (D.X[id].free) {
+    if (r.done) return 'stale';
+    const got = Z.got(c, id);
+    if (got.includes(stepId) || !steps.some((s) => s.id === stepId)) return 'stale';
+    got.push(stepId); r.got = got;
+    const first = steps.findIndex((s) => !got.includes(s.id));
+    if (first < 0) { r.at = steps.length; r.done = true; return 'done'; }
+    r.at = first; return 'next';
+  }
   if (r.done || steps[r.at]?.id !== stepId) return 'stale';
   r.at++;
   if (r.at >= steps.length) { r.done = true; return 'done'; }
@@ -97,14 +125,14 @@ const M = D.MIND;
 const CLAIM_WHO = {};
 Object.entries(D.PEOPLE).forEach(([k, P]) => P.q.forEach((q) => { if (q.claim) CLAIM_WHO[q.id] = k; }));
 const FACT = {
-  L1: (c) => !!c.lab?.L1?.read, L2: (c) => !!c.lab?.L2?.read, F1: (c) => !!c.jobs?.F1?.read, D1: (c) => !!c.jobs?.D1?.read,
+  L1: (c) => !!c.lab?.L1?.read, L2: (c) => !!c.lab?.L2?.read, AT: (c) => !!c.adli?.read, F1: (c) => !!c.jobs?.F1?.read, D1: (c) => !!c.jobs?.D1?.read,
   p1: (c) => !!c.puz?.p1, p2: (c) => !!c.puz?.p2, p3: (c) => !!c.puz?.p3, mektup: (c) => (c.ev || []).includes('mektup'),
 };
 // Oyuncunun bildiği bilgi: gözlem ya da doğrulanmış gerçek (önek olmadan da kabul edilir)
 const bare = (id) => id.replace(/^[a-z]:/, '');
 Z.knows = (c, k) => (c.obs || []).includes(bare(k)) || !!FACT[bare(k)]?.(c);
 const askedQ = (c, q) => (c.talk?.[CLAIM_WHO[q]] || []).includes(q);
-const ANALIZ = ['L1', 'L2', 'F1', 'D1'];
+const ANALIZ = ['L1', 'L2', 'AT', 'F1', 'D1'];
 // Koşul: 'o:'/'g:' bilinen bilgi, 'c:' çürütülmüş iddia, 'q:' sorulmuş iddia
 const met = (c, k) => k.startsWith('c:') ? (c.contra || []).includes(k.slice(2)) : k.startsWith('q:') ? askedQ(c, k.slice(2)) : Z.knows(c, k);
 // Altı kart türü: gercek · iddia · analiz · varsayim · celiski · acik
@@ -159,6 +187,25 @@ Z.theoryTest = function (c) {
 // Stratejik Araştırmacı: koşulun araştırılabileceği yer; 'c:' iddiaları Zihin'de sınanır.
 Z.lead = (cond) => !cond ? '' : cond.startsWith('c:') ? `Analitik Zihin · ${D.PEOPLE[CLAIM_WHO[cond.slice(2)]]?.name || ''} ifadesini bir bilgiyle sına` : (M.lead || {})[cond] || '';
 Z.untested = (c, k) => Object.keys(M.claims).filter((q) => CLAIM_WHO[q] === k && !(c.contra || []).includes(q)).length;
+// --- Aşamalı teoriler -------------------------------------------------------------------------------
+// Koşul: 'ev:' delil, 'met:' görüşülen kişi, 'area:' açılan bölge; diğerleri bilinen bilgi (gözlem/gerçek)
+Z.thCond = (c, k) => k.startsWith('ev:') ? (c.ev || []).includes(k.slice(3)) : k.startsWith('met:') ? (c.met || []).includes(k.slice(4))
+  : k.startsWith('area:') ? (c.areas || []).includes(k.slice(5)) : Z.knows(c, k) || (c.ev || []).includes(bare(k));
+const anyOf = (c, L) => !L || !L.length || L.some((k) => Z.thCond(c, k));
+// Soru görünür mü (ör. şişe sorusu, şişe bulunmadan yok)
+Z.thVisible = (c, q) => anyOf(c, M.theories[q]?.need);
+const picked = (c, q, o) => c.mind?.theory?.[q] === o || (c.mind?.alt?.[q] || []).includes(o) || (c.mind?.elim?.[q] || []).includes(o);
+// Görünen seçenekler: [kimlik, metin, genel mi]. Önce genel ihtimaller, sonra açılmış ayrıntılar.
+// Daha önce seçilmiş/elenmiş bir seçenek (eski kayıt) kilitli olsa da görünür kalır.
+Z.thOpts = (c, q) => { const th = M.theories[q]; if (!th) return [];
+  return [...(th.gen || []).map(([k, t]) => [k, t, true]), ...th.opts.filter(([k]) => anyOf(c, th.open?.[k]) || picked(c, q, k)).map(([k, t]) => [k, t, false])]; };
+Z.thAll = (c) => Object.keys(M.theories).filter((q) => Z.thVisible(c, q)).flatMap((q) => Z.thOpts(c, q).map(([k]) => q + '.' + k));
+// Son bakıştan beri açılan yeni ihtimaller (ilk açılışta başlangıç seçenekleri “yeni” sayılmaz)
+Z.thNew = (c) => { const seen = c.mind?.thSeen; if (!seen) return []; return Z.thAll(c).filter((x) => !seen.includes(x)); };
+// Dayanak: ana teorinin yanında oyuncunun gösterdiği bilgi kartı. Geçerli mi? (doğru cevabı söylemez)
+Z.dayOk = (c, q, o, id) => !!id && (M.theories[q]?.for?.[o] || []).includes(bare(id)) && Z.thCond(c, bare(id));
+Z.dayOf = (c, q) => { const d = c.mind?.day?.[q], o = c.mind?.theory?.[q]; return d && d.o === o ? d.id : null; };
+Z.defended = (c) => Object.keys(c.mind?.theory || {}).filter((q) => Z.dayOk(c, q, c.mind.theory[q], Z.dayOf(c, q))).length;
 // Teori seçeneği bilinen bir bilgiyle çelişiyor mu (elenebilir mi)?
 Z.optConflict = (c, q, o) => (M.theories[q]?.against?.[o] || []).some((k) => Z.knows(c, k) || (c.ev || []).includes(k));
 Z.handMatch = (sel) => sel === D.HAND.answer;
@@ -168,17 +215,37 @@ Z.attach = function (b1) {
   const K = b1._k, zi = b1.zihin = {};
   const E = () => K.E(), esc = K.esc;
   const whereHtml = (cond) => { const w = GA.sum('leads') && Z.lead(cond); return w ? `<small class="b1-where">Nerede: ${esc(w)}</small>` : ''; };
-  let tab = 'kartlar', sel = null, msg = '', hand = false;
+  let tab = 'kartlar', sel = null, msg = '', hand = false, dayQ = null;
+  const IC_LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
   const who = (k) => D.PEOPLE[k]?.name || k;
   // HUD rozeti: uyuşmayan teori ya da son açılıştan beri gelen yeni kart
   zi.badge = () => {
     const c = E(); if (!c?.mind) return '';
     if (Z.conflicts(c).length) return '<i class="b1-mind-dot warn" title="Bir teorin yeni bilgiyle uyuşmuyor"></i>';
+    if (Z.thNew(c).length) return '<i class="b1-mind-dot" title="Teorilere yeni bir ihtimal eklendi">yeni</i>';
     const n = Z.cards(c).length - (c.mind.seen || 0);
     return n > 0 ? `<i class="b1-mind-dot">${n > 9 ? '9+' : n}</i>` : '';
   };
+  // GR3: bağlanabilecek yeni kart gelince tek seferlik küçük bildirim (Zihin parlar)
+  zi.newN = () => { const c = E(); return c?.mind ? Math.max(0, Z.cards(c).length - (c.mind.seen || 0)) : 0; };
+  zi.notify = () => {
+    const c = E(), n = zi.newN(); if (!c?.mind) return;
+    if (c.mind.told == null) { c.mind.told = Z.cards(c).length; return; } // başlangıç kartları için bildirim yok
+    if (n > 0 && Z.cards(c).length > (c.mind.told || 0)) {
+      c.mind.told = Z.cards(c).length; K.persist();
+      document.querySelector('#b1-bar [data-bar=zihin]')?.classList.add('b1-glow');
+      // Bildirim şeridi doluysa yalnız düğme parlar: ekip konuşmalarını geciktirmez
+      if (!window.b1?.mek?.laneBusy?.()) K.toast(n > 1 ? `Zihin: ${n} yeni bilgi bağlanmayı bekliyor` : 'Zihin: bağlanabilecek yeni bir bilgi var');
+    }
+  };
   zi.open = (o = {}) => { if (o.tab) tab = o.tab; sel = o.sel || null; msg = ''; hand = false; K.closeModal?.(); draw(); };
   zi.close = () => { document.getElementById('b1-zihin')?.remove(); K.refreshAny(); K.flushSay?.(); };
+  // V5 görsel revizyon: kartlarda kişinin kendi portresi ve delilin kendi görseli (yeni görsel yok)
+  const PIC = { L1: 'delil_kumas', L2: 'delil_sise', AT: 'kurban_guncel', F1: 'delil_defter', D1: 'ix_kam1_0741', p1: 'delil_belge', p2: 'bulmaca_kumas_b', p3: 'delil_defter', mektup: 'delil_mektup',
+    fis0724: 'delil_cuzdan', kimlik2005: 'delil_kimlik', fotoArka: 'delil_foto', ikiYazi: 'delil_foto', siseEtiket: 'delil_sise', siseIz: 'delil_sise', kumasDugme: 'delil_kumas', etiketHH: 'delil_anahtar',
+    takvim18: 'delil_takvim', defterListe: 'delil_defter', makbuzYazi: 'delil_arsiv', yaziEslesme: 'delil_arsiv', cam0741: 'ix_kam1_0741', cam0840: 'ix_kam1_0840', pos0758: 'ix_kam2_0758', fotoDamga: 'delil_foto', odemeAkis: 'delil_defter', merdivenKan: 'sahne_sokak', izler: 'sahne_avlu', esikUV: 'sahne_avlu', avluTur: 'sahne_avlu', rafBosluk: 'sahne_depo', onTest: 'delil_sise' };
+  const picOf = (x) => { if (x.kind === 'iddia' || x.kind === 'celiski') return K.art(D.PEOPLE[x.who]?.img); const k = x.id.slice(2); return PIC[k] ? K.art(PIC[k]) : ''; };
+  let flt = 'tum';
   const cardHtml = (x) => {
     const on = sel === x.id, cls = `b1-mc k-${x.kind}${x.state ? ' s-' + x.state : ''}${on ? ' on' : ''}`;
     const claim = x.kind === 'iddia' || x.kind === 'celiski';
@@ -186,28 +253,49 @@ Z.attach = function (b1) {
     const body = claim ? `“${esc(x.text)}”` : `<b>${esc(x.name || '')}</b> ${esc(x.text)}${x.q ? `<i class="b1-mc-q">${esc(x.q)}</i>${whereHtml(x.by)}` : ''}`;
     const tag = x.kind === 'celiski' ? '<em>çelişki</em>' : x.kind === 'iddia' && E().mind.flag?.[x.id.slice(2)] ? '<em class="flag">sınanmaya değer</em>' : x.kind === 'varsayim' ? `<em>${x.state === 'curuk' ? 'çürütüldü' : 'doğrulanmadı'}</em>` : '';
     const extra = x.id === 'o:ikiYazi' && E().obs.includes('makbuzYazi') && !E().mind.hand ? '<span class="b1-mc-act" data-hand="1">El yazılarını karşılaştır</span>' : '';
-    return `<button class="${cls}" data-id="${x.id}"><small>${head}${tag}</small><span>${body}</span>${extra}</button>`;
+    const pic = picOf(x), person = x.kind === 'iddia' || x.kind === 'celiski';
+    return `<button class="${cls}${pic ? ' has-pic' : ''}" data-id="${x.id}">${pic ? `<i class="b1-mc-pic${person ? ' kisi' : ''}" style="background-image:url('${pic}')" aria-hidden="true"></i>` : ''}<small>${head}${tag}</small><span>${body}</span>${extra}</button>`;
   };
   function kartlar(c) {
     const cs = Z.cards(c), g = (k) => cs.filter((x) => x.kind === k);
     const sx = cs.find((x) => x.id === sel);
     const help = sx ? (sx.kind === 'iddia' ? `Seçili: ${who(sx.who)} · “${sx.text}” Bununla çelişen bir bilgi kartı seç. Vazgeçmek için karta yeniden dokun.` : `Seçili varsayım: ${sx.name}. Neye dayanıyor, neyle sınanır? Bir bilgi kartı seç.`)
       : 'Bir ifadeye ya da varsayıma dokun, sonra onunla çelişen bilgiyi seç. Kart durumunu sen değiştirirsin.';
-    const col = (t, arr, empty) => `<section><h4>${t}</h4>${arr.length ? arr.map(cardHtml).join('') : `<p class="b1-mind-empty">${empty}</p>`}</section>`;
+    const col = (t, arr, empty, cls = '', top = '') => `<section class="${cls}"><h4>${t}</h4>${top}${arr.length ? arr.map(cardHtml).join('') : `<p class="b1-mind-empty">${empty}</p>`}</section>`;
+    const bil = [...g('analiz'), ...g('gercek'), ...g('acik')].filter((x) => flt === 'tum' || (flt === 'analiz' ? x.kind === 'analiz' : x.kind !== 'analiz'));
+    const chips = `<div class="b1-mind-flt" role="group" aria-label="Kanıt süzgeci">${[['tum', 'Tümü'], ['analiz', 'Analiz'], ['gozlem', 'Gözlem']].map(([k, n]) => `<button class="${flt === k ? 'on' : ''}" data-flt="${k}" aria-pressed="${flt === k}">${n}</button>`).join('')}</div>`;
+    const spic = sx && picOf(sx);
+    const focus = `<section class="b1-mind-focus" aria-live="polite">${sx ? `<div class="b1-mind-sel${sx.kind === 'varsayim' ? ' vars' : ''}">${spic ? `<i class="b1-mc-pic kisi" style="background-image:url('${spic}')"></i>` : ''}<div><small>${sx.kind === 'varsayim' ? 'Varsayım · ' + esc(sx.who) : esc(who(sx.who))}</small><b>${sx.kind === 'varsayim' ? esc(sx.name) : ''}</b><q>${esc(sx.text)}</q></div></div>`
+      : '<div class="b1-mind-sel bos"><q>Soldan bir ifade ya da varsayım seç.</q></div>'}
+      <div class="b1-mind-link" aria-hidden="true"></div><div class="b1-mind-slot${sx ? ' acik' : ''}"><b>Karşılaştırılacak kanıt</b><small>${sx ? 'Sağdan onunla çelişen kanıtı seç.' : 'Önce bir ifade seç.'}</small></div></section>`;
     return `<p class="b1-mind-help">${esc(help)}</p>${msg ? `<p class="b1-mind-msg">${esc(msg)}</p>` : ''}
-      <div class="b1-mind-cols${sx ? ' has-sel' : ''}">${col('İddialar', [...g('iddia'), ...g('celiski')], 'Görüşmelerde iddia edilenler burada toplanır.')}${col('Varsayımlar', g('varsayim'), '')}
-      ${col('Bilgiler', [...g('analiz'), ...g('gercek'), ...g('acik')], 'İncelemede bulduğun her şey burada.')}</div>
+      <div class="b1-mind-cols b1-mind-3${sx ? ' has-sel' : ''}"><div class="b1-mind-left">${col('İfadeler', [...g('iddia'), ...g('celiski')], 'Görüşmelerde iddia edilenler burada toplanır.', 'ifadeler')}${col('Varsayımlar', g('varsayim'), '', 'varsayimlar')}</div>
+      ${focus}${col('Kanıtlar', bil, flt === 'tum' ? 'İncelemede bulduğun her şey burada.' : 'Bu süzgeçte kart yok.', 'kanitlar', chips)}</div>
       <p class="b1-mind-legend"><span class="k-gercek">Gerçek</span><span class="k-analiz">Analiz</span><span class="k-acik">Açık soru</span><span class="k-iddia">İddia</span><span class="k-celiski">Çelişki</span><span class="k-varsayim">Varsayım</span></p>`;
   }
   function teoriler(c) {
-    const cf = Z.conflicts(c), alt = c.mind.alt || {}, elim = c.mind.elim || {};
-    return `<p class="b1-mind-help">Şu anki teorini seç; aklındaki diğer ihtimalleri “olası” ile tut. Elindeki bir bilgi bir seçenekle çelişiyorsa onu ele. Teoriyi değiştirmek serbest.</p>${GA.sum('theoryTest') ? '<p><button class="b1-th-test" data-ttest="1">Teoriyi sına <small>uzmanlık</small></button></p>' : ''}${msg ? `<p class="b1-mind-msg">${esc(msg)}</p>` : ''}
-      ${Object.entries(D.MIND.theories).map(([q, th]) => `<article class="b1-th${cf.includes(q) ? ' clash' : ''}"><h4>${esc(th.t)}</h4>${cf.includes(q) ? '<p class="b1-th-warn">Yeni bilgi bu teorinle uyuşmuyor.</p>' : ''}
-        <div class="b1-th-rows">${th.opts.map(([k, t]) => {
-          const out = (elim[q] || []).includes(k), main = c.mind.theory[q] === k, maybe = (alt[q] || []).includes(k);
+    const cf = Z.conflicts(c), alt = c.mind.alt || {}, elim = c.mind.elim || {}, yeni = Z.thNew(c);
+    const qs = Object.keys(D.MIND.theories).filter((q) => Z.thVisible(c, q));
+    // açılış: bu bakışta görünenler artık "görüldü"
+    c.mind.thSeen = Z.thAll(c); K.persist();
+    const cards = Z.cards(c).filter((x) => /^[og]:/.test(x.id) && x.kind !== 'acik');
+    const dayHtml = (q) => {
+      const o = c.mind.theory[q]; if (!o) return '';
+      const isGen = (D.MIND.theories[q].gen || []).some(([k]) => k === o), id = Z.dayOf(c, q), ok = Z.dayOk(c, q, o, id);
+      const card = id && cards.find((x) => x.id === id);
+      const pick = dayQ === q ? `<div class="b1-day-pick" role="listbox" aria-label="Dayanak seç">${cards.map((x) => `<button data-dayq="${q}" data-card="${esc(x.id)}"><b>${esc(x.name)}</b><small>${esc(x.text)}</small></button>`).join('') || '<p class="b1-mind-empty">Henüz gösterebileceğin bir bilgi yok.</p>'}</div>` : '';
+      return `<div class="b1-day${ok ? ' ok' : ''}"><span class="b1-day-l">Dayanak</span>${card ? `<span class="b1-day-c">${esc(card.name)} <em>${ok ? 'teorini destekliyor' : ''}</em></span>` : `<span class="b1-day-c none">${isGen ? 'Genel bir ihtimal; yine de bir delille savunabilirsin.' : 'Bu teoriyi bir delille savun.'}</span>`}
+        <button class="b1-day-b" data-day="${q}">${card ? 'Değiştir' : 'Delil göster'}</button></div>${pick}`;
+    };
+    return `<p class="b1-mind-help">Başta yalnız genel ihtimaller var. Delil buldukça yeni, ayrıntılı ihtimaller açılır. Şu anki teorini seç, bir delille savun; aklındaki diğer ihtimalleri “olası” ile tut, bir bilgiyle çelişeni ele.</p>${GA.sum('theoryTest') ? '<p><button class="b1-th-test" data-ttest="1">Teoriyi sına <small>uzmanlık</small></button></p>' : ''}${msg ? `<p class="b1-mind-msg">${esc(msg)}</p>` : ''}
+      ${qs.map((q) => { const th = D.MIND.theories[q], lock = th.opts.filter(([k]) => !Z.thOpts(c, q).some(([x]) => x === k)).length;
+        return `<article class="b1-th${cf.includes(q) ? ' clash' : ''}" data-thq="${q}"><h4>${esc(th.zt || th.t)}</h4>${cf.includes(q) ? '<p class="b1-th-warn">Yeni bilgi bu teorinle uyuşmuyor.</p>' : ''}
+        <div class="b1-th-rows">${Z.thOpts(c, q).map(([k, t, gen]) => {
+          const out = (elim[q] || []).includes(k), main = c.mind.theory[q] === k, maybe = (alt[q] || []).includes(k), nw = yeni.includes(q + '.' + k);
           const can = (main || maybe) && !out && Z.optConflict(c, q, k);
-          return `<div class="b1-th-row${out ? ' out' : ''}"><button class="b1-th-o${main ? ' on' : ''}" data-q="${q}" data-o="${k}" ${out ? 'disabled' : ''}>${esc(t)}${out ? '<em class="b1-th-tag">elendi</em>' : can ? '<em class="b1-th-tag can">elenebilir</em>' : ''}</button>${out ? ''
-            : `<button class="b1-th-alt${maybe ? ' on' : ''}" data-alt="${q}" data-o="${k}" aria-pressed="${maybe}">olası</button><button class="b1-th-el" data-elim="${q}" data-o="${k}">Ele</button>`}</div>`; }).join('')}</div></article>`).join('')}`;
+          return `<div class="b1-th-row${out ? ' out' : ''}${gen ? ' gen' : ''}"><button class="b1-th-o${main ? ' on' : ''}" data-q="${q}" data-o="${k}" ${out ? 'disabled' : ''}>${esc(t)}${gen ? '<em class="b1-th-tag gen">genel ihtimal</em>' : ''}${nw ? '<em class="b1-th-tag yeni">yeni delille açıldı</em>' : ''}${out ? '<em class="b1-th-tag">elendi</em>' : can ? '<em class="b1-th-tag can">elenebilir</em>' : ''}</button>${out ? ''
+            : `<button class="b1-th-alt${maybe ? ' on' : ''}" data-alt="${q}" data-o="${k}" aria-pressed="${maybe}">olası</button>${gen ? '' : `<button class="b1-th-el" data-elim="${q}" data-o="${k}">Ele</button>`}`}</div>`; }).join('')}</div>
+        ${lock ? `<p class="b1-th-lock">${IC_LOCK}${lock === 1 ? 'Bir ihtimal daha' : lock + ' ihtimal daha'} yeni delillerle açılabilir.</p>` : ''}${dayHtml(q)}</article>`; }).join('')}`;
   }
   function kisiler(c) {
     return `<p class="b1-mind-help">Her kişi için kesin bildiklerin, iddiaları ve hâlâ cevapsız soruların. Hüküm vermez; kararı sen verirsin.</p>
@@ -235,8 +323,8 @@ Z.attach = function (b1) {
     let el = document.getElementById('b1-zihin');
     if (!el) { el = document.createElement('div'); el.id = 'b1-zihin'; el.className = 'b1-zihin'; document.body.append(el); }
     const cf = Z.conflicts(c).length;
-    el.innerHTML = `<div class="b1-mind-card" role="dialog" aria-label="Analitik Zihin"><header><div><small>ANALİTİK ZİHİN</small><b>Düşündüklerin ve bildiklerin</b></div><button class="e1-x" data-x="1" aria-label="Kapat">×</button></header>
-      <nav>${[['kartlar', 'Kartlar'], ['kisiler', 'Kişiler'], ['teoriler', 'Teoriler' + (cf ? ' ●' : '')], ['zaman', 'Zaman']].map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</nav>
+    el.innerHTML = `<div class="b1-mind-card" role="dialog" aria-label="Analitik Zihin"><header><div><small>ANALİTİK ZİHİN</small><b>Analitik Zihin</b></div><button class="e1-x" data-x="1" aria-label="Kapat">×</button></header>
+      <nav>${[['kartlar', 'Bağlantılar'], ['kisiler', 'Kişiler'], ['teoriler', 'Teoriler' + (cf ? ' ●' : '')], ['zaman', 'Zaman']].map(([k, t]) => `<button class="${tab === k ? 'on' : ''}" data-tab="${k}">${t}</button>`).join('')}</nav>
       <div class="b1-mind-body">${hand ? handPanel(c) : tab === 'kartlar' ? kartlar(c) : tab === 'kisiler' ? kisiler(c) : tab === 'teoriler' ? teoriler(c) : zaman(c)}</div></div>`;
     el.onclick = onClick;
   }
@@ -244,12 +332,15 @@ Z.attach = function (b1) {
     const t = ev.target.closest('button,[data-hand]'); if (!t) { if (ev.target.id === 'b1-zihin') zi.close(); return; }
     const c = E();
     if (t.dataset.x) return zi.close();
+    if (t.dataset.flt) { flt = t.dataset.flt; return draw(); }
     if (t.dataset.tab) { tab = t.dataset.tab; sel = null; msg = ''; hand = false; return draw(); }
     if (t.dataset.handx) { hand = false; return draw(); }
     if (ev.target.closest('[data-hand]')) { hand = true; return draw(); }
     if (t.dataset.hs) return pickHand(c, t.dataset.hs);
     if (t.dataset.p5) { zi.close(); return b1.puzzle('p5'); }
-    if (t.dataset.q) { c.mind.theory[t.dataset.q] = t.dataset.o; msg = ''; K.persist(); return draw(); }
+    if (t.dataset.q) { c.mind.theory[t.dataset.q] = t.dataset.o; msg = ''; dayQ = null; K.persist(); return draw(); }
+    if (t.dataset.day) { dayQ = dayQ === t.dataset.day ? null : t.dataset.day; msg = ''; return draw(); }
+    if (t.dataset.dayq) return dayPick(c, t.dataset.dayq, t.dataset.card);
     if (t.dataset.alt) { const q = t.dataset.alt, A = (c.mind.alt ||= {})[q] ||= [], i = A.indexOf(t.dataset.o); if (i < 0) A.push(t.dataset.o); else A.splice(i, 1); msg = ''; K.persist(); return draw(); }
     if (t.dataset.elim) return elimPick(c, t.dataset.elim, t.dataset.o);
     if (t.dataset.ttest) { const r = Z.theoryTest(c); msg = r.n ? `İşaretlediğin ${r.n} olasılıktan ${r.up} tanesi bildiklerinle hâlâ ayakta.` : 'Önce bir teori ya da olasılık işaretle.'; return draw(); }
@@ -268,8 +359,17 @@ Z.attach = function (b1) {
     if (Z.p4Done(c) && !c.puz.p4) K.solved('p4', 30, 'Sorgulama', 'Murat’ın iki ifadesi çürüdü');
     K.persist(); sel = null; msg = '';
     const P = D.PEOPLE[CLAIM_WHO[qid]], qq = P.q.find((x) => x.id === qid);
-    zi.close(); K.toast('Çelişki kayda geçti'); K.stageToast?.();
+    zi.close(); if (window.b1.mek?.stamp) window.b1.mek.stamp('celiski', `${who(CLAIM_WHO[qid])} · “${D.MIND.claims[qid]}”`); else K.toast('Çelişki kayda geçti'); K.stageToast?.();
     if (qq.reveal) K.say(qq.reveal);
+  }
+  // Teoriyi savun: geçerli dayanak kaydedilir; geçersizse doğru delil söylenmez, soruşturma kalitesi biraz düşer
+  function dayPick(c, q, id) {
+    const o = c.mind.theory[q]; dayQ = null; if (!o) return draw();
+    if (!Z.dayOk(c, q, o, id)) { K.lose('dayanak:' + q + ':' + o + ':' + id, 1); msg = 'Bu delil bu teoriyi desteklemiyor. Teorini ya da dayanağını yeniden düşün.'; return draw(); }
+    const first = !(c.mind.day ||= {})[q] || c.mind.day[q].o !== o;
+    c.mind.day[q] = { o, id }; msg = 'Dayanak kayda geçti: bu delil teorini destekliyor. Bu, teorinin doğru olduğu anlamına gelmez.';
+    if (first) K.xp(5, 'Mantık', 1);
+    K.persist(); draw(); K.render?.();
   }
   function elimPick(c, q, o) {
     if (!Z.optConflict(c, q, o)) { K.lose('ele:' + q + ':' + o, 1); msg = 'Bu seçeneği çürüten bir bilgin yok henüz.'; return draw(); }
@@ -283,7 +383,7 @@ Z.attach = function (b1) {
     if (!r.rel) K.lose('varsayim:' + key + ':' + info, 1);
     if (r.state === 'curuk' && c.mind.assume[key] !== 'curuk') {
       c.mind.assume[key] = 'curuk'; K.xp(15, 'Gözlem', 4); K.gain('assume:' + key, 2); K.logEvent(`Varsayım çürütüldü: ${D.MIND.assume[key].name}.`);
-      sel = null; b1.mek?.bark?.(1, 'Kanda alkol yok. Devriyenin notu artık bir varsayım bile değil.');
+      sel = null; b1.mek?.bark?.(1, 'Kanda alkol sıfır. Devriyenin notu artık bir varsayım bile değil.');
     }
     msg = r.msg; K.persist(); draw();
   }

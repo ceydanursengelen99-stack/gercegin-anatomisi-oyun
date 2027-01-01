@@ -21,14 +21,19 @@ const AR_CROP = 4 / 3;
 const VIS = {
   kurban: { img: 'kurban_sami', z: { bak: [10, 20, 80, 60], dugme: [17, 18, 72, 40] }, // V4.2: “Paltoyu tara” → paltonun tamamı
     sp: { cuzdan: { img: 'nesne_o_cuzdan', at: [56, 51, 15, 8.4], rot: -8 }, dugme: { img: 'delil_kumas', at: [44, 50, 5, 5], rot: 20, faint: true } } },
-  'ev:cuzdan': { img: 'delil_cuzdan', z: { fis: [8, 30, 36, 46], kimlik: [54, 26, 38, 52] },
-    sp: { foto: { img: 'delil_foto', at: [60, 9, 26, 26], rot: 6, behind: true } } },
-  'ev:foto': { img: 'delil_foto', z: { yazi: [4, 4, 92, 92] }, back: 'foto' },
+  // GR3: cüzdan yerde, ıslak kaldırımın üstünde (siyah kart yok). Fiş ve kimlik ayrı katman: incelenen parça cüzdandan çıkıp yanına konur.
+  'ev:cuzdan': { img: 'cuzdan_bos', yerde: 'sahne_sokak', z: { fis: [8, 30, 36, 46], kimlik: [54, 26, 38, 52] },
+    // A3: fiş okunur belge; oyuncu not alacağı satırı kendisi seçer (otomatik açıklama yok). need: gözlemi veren satır
+    doc: { fis: { title: 'Buruşmuş fiş', lines: ['KESKİN BAKKAL', 'Beyoğlu · İstanbul', 'Tarih 18.03.2026 · Saat 07:24', 'Kedi maması · 1 adet · 45,00', 'TOPLAM 45,00 TL', 'Kasiyer: MURAT', 'Teşekkür ederiz'], need: [2] } },
+    sp: { foto: { img: 'delil_foto', at: [60, 9, 26, 26], rot: 6, behind: true },
+      fis: { img: 'cuzdan_fis', at: [0, 0, 100, 100], piece: true, pull: [-15, 16, -9] },
+      kimlik: { img: 'cuzdan_kimlik', at: [0, 0, 100, 100], piece: true, pull: [15, 14, 8] } } },
+  'ev:foto': { img: 'delil_foto', yerde: 'sahne_sokak', z: { yazi: [4, 4, 92, 92] }, back: 'foto' },
   o_sise: { img: 'delil_sise', z: { etiket: [47, 41, 19, 17], al: [33, 4, 34, 94] }, ink: [{ at: [52, 47.5, 9, 4.5], rot: -9, t: 'KESKİN BKL.', cls: 'h-murat tiny' }] },
   merdiven: { scene: 'sahne_sokak', focus: [50, 52, 22, 29.33], z: { tara: [0, 35, 100, 65] } },
   oluk: { scene: 'sahne_avlu', focus: [64, 62, 22, 29.33], z: {}, cover: { izgara: [32, 35, 48, 14] } },
   esik: { scene: 'sahne_avlu', focus: [42, 56, 20, 26.67], z: { uv: [0, 42, 42, 24] }, uvTrace: { uv: { img: 'nesne_esik', at: [2, 48, 34, 12] } } },
-  izler: { scene: 'sahne_avlu', focus: [10, 66, 24, 32], z: { bak: [20, 25, 60, 40] }, sp: { _base: { img: 'nesne_izler', at: [12, 18, 76, 36], faint: true } } },
+  izler: { scene: 'sahne_avlu', focus: [43, 62, 24, 32], z: { bak: [20, 25, 60, 40] }, sp: { _base: { img: 'nesne_izler', at: [12, 18, 76, 36], faint: true } } },
   birikinti: { scene: 'sahne_avlu', focus: [20, 72, 22, 29.33], z: { ara: [20, 20, 65, 65] } },
   'ev:anahtar': { img: 'delil_anahtar', z: { etiket: [55, 50, 38, 34] } },
   yatak: { scene: 'sahne_depo', focus: [0, 44, 36, 48], z: {}, sp: { defter: { img: 'nesne_o_defter', at: [44, 80, 26, 15], rot: -6, clip: true } } },
@@ -95,14 +100,57 @@ function finish(id) {
 // ---------------------------------------------------------------------------
 // Konuşma satırı (bark): ekranın altında 4 sn, dokunmayı engellemez.
 // ---------------------------------------------------------------------------
-let barkT = 0;
-mek.bark = function (who, text) {
+// Mesaj şeridi (pencere çakışması düzeltmesi): ekip satırları ve bildirimler tek şeritte, sırayla, birer birer.
+// Dokunuşu yutmaz (alttaki nesneye geçer), kısa sürede kendiliğinden kaybolur; aynı anda iki balon üst üste binmez. Uyarı ve aşama bildirimleri öne geçer.
+let barkT = 0, lane = [], laneOn = false;
+const laneMs = (x) => x.toast ? 2400 : 2400 + Math.min(3000, x.text.length * 35);
+function laneNext() {
   let el = document.getElementById('b1-bark');
-  if (!el) { el = document.createElement('div'); el.id = 'b1-bark'; el.setAttribute('role', 'status'); document.body.append(el); }
+  if (!el) {
+    el = document.createElement('div'); el.id = 'b1-bark'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.append(el);
+  }
+  // Ekip satırı bağlamına bağlıdır: yazıldığı sayfadan çıkılmışsa (ör. sahneden sorguya) gösterilmez
+  let x = lane.shift(); while (x && stale(x)) x = lane.shift();
+  if (!x) { laneOn = false; return; }
+  laneOn = true; cur_ = x;
+  el.className = x.think ? 'th' : x.toast ? 'lt ' + (x.kind || '') : '';
+  el.innerHTML = x.toast ? K.esc(x.text) : `<b>${K.esc(x.name || '')}</b> ${K.esc(x.text)}`; el.dataset.k = x.text;
+  void el.offsetWidth; el.classList.add('on');
+  clearTimeout(barkT); barkT = setTimeout(laneOff, laneMs(x));
+}
+// Ekip satırı hangi ekranda söylendiyse orada geçerlidir; açık inceleme de ayrı bir ekran sayılır (sahnede “önce kurbana bak” denmişse, kurban açılınca satır düşer)
+// İnceleme içinde söylenen tepki ise pencere kapanınca da sahnede geçerli kalır.
+const ixOpen = () => typeof cur !== 'undefined' && !!cur;
+const curPage = () => (typeof page !== 'undefined' ? page : '');
+const stale = (x) => !x.toast && !x.urgent && x.pg && (x.pg !== curPage() || (!x.ix && ixOpen()));
+let cur_ = null;
+// Sayfa değişince ekrandaki bağlamı geçmiş ekip satırı hemen kalkar
+setInterval(() => { if (laneOn && cur_ && stale(cur_)) laneOff(); }, 400);
+function laneOff() { const el = document.getElementById('b1-bark'); if (el) el.classList.remove('on'); laneOn = false; clearTimeout(barkT); barkT = setTimeout(laneNext, 220); }
+function lanePush(x) {
+  if (lane.some((y) => y.text === x.text) || document.getElementById('b1-bark')?.dataset.k === x.text && laneOn) return;
+  if (x.urgent) lane.unshift(x); else lane.push(x);
+  while (lane.length > 3) lane.splice(lane.findIndex((y) => !y.urgent), 1);
+  if (!laneOn) laneNext();
+}
+// now: oyuncunun doğrudan isteğine cevap (ipucu): sırayı beklemez, ekrandakinin yerine hemen çıkar
+mek.bark = function (who, text, now) {
   const sp = GA.speakerInfo ? GA.speakerInfo(who) : { name: '' };
-  el.innerHTML = `<b>${K.esc(sp.name || '')}</b> ${K.esc(text)}`; el.dataset.k = text;
-  el.classList.add('on');
-  clearTimeout(barkT); barkT = setTimeout(() => el.classList.remove('on'), 2600 + Math.min(4000, text.length * 45));
+  if (now) { lane = lane.filter((y) => y.text !== text); lane.unshift({ name: sp.name, text, urgent: true }); clearTimeout(barkT); document.getElementById('b1-bark')?.classList.remove('on'); laneNext(); return; }
+  lanePush({ name: sp.name, text, pg: curPage(), ix: ixOpen() });
+};
+mek.toast = function (text, kind) { GA.audio?.sfx?.(kind === 'stage' ? 'gorev_tamam' : 'bildirim'); lanePush({ toast: true, text, kind, urgent: kind === 'warn' || kind === 'stage' }); };
+mek.laneBusy = () => laneOn || lane.length > 0;
+// Sahnedeki düşünce satırı (avlu, depo, sokak): sahnenin üstüne değil, konuşma şeridine hemen çıkar
+mek.think = function (text) { lane = lane.filter((y) => y.text !== text); lane.unshift({ toast: true, think: true, text, urgent: true }); clearTimeout(barkT); document.getElementById('b1-bark')?.classList.remove('on'); laneNext(); };
+// Keşif anı (keyif): yeni delil ya da çelişki bulununca ekranın ortasında kısa bir damga. Oyunu durdurmaz, dokunmayı engellemez.
+mek.stamp = function (kind, title, img) {
+  document.getElementById('b1-stamp')?.remove();
+  const el = document.createElement('div'); el.id = 'b1-stamp'; el.className = 'k-' + kind; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `${img ? `<span class="st-img">${img}</span>` : ''}<span class="st-tx"><small>${kind === 'celiski' ? 'ÇELİŞKİ' : kind === 'gozlem' ? 'YENİ GÖZLEM' : 'YENİ DELİL'}</small><b>${K.esc(title)}</b></span>`;
+  document.body.append(el); GA.audio?.sfx?.(kind === 'celiski' ? 'celiski' : kind === 'gozlem' ? 'gozlem' : 'yeni_delil');
+  if (navigator.vibrate && kind === 'celiski') try { navigator.vibrate(40); } catch (e) { /* */ }
+  setTimeout(() => el.classList.add('out'), 1300); setTimeout(() => el.remove(), 1750);
 };
 // Delil başına konuşma: kontrolü almayan kısa satırlar art arda; hepsi tabletteki günlüğe yazılır.
 let seqT = [];
@@ -140,9 +188,28 @@ function spHtml(k, x) {
   // alındıktan sonra alanda boş sandık katmanının aynı parçası görünür (background konumu görselin tamamına göre)
   if (x.hit) { const a = x.at, bg = x.taken ? `;--taken:url(${src(x.taken)});background-size:${10000 / a[2]}% ${10000 / a[3]}%;background-position:${a[0] * 100 / (100 - a[2])}% ${a[1] * 100 / (100 - a[3])}%` : '';
     return `<span class="ix-sp ix-hit${x.after ? ' after' : ''}" data-sp="${k}" data-fly="${x.fly ? src(x.fly) : ''}" role="img" aria-label="${K.esc(x.name || '')}" style="${box(a)}${bg}"></span>`; }
-  return `<img class="ix-sp${x.after ? ' after' : ''}${x.faint ? ' faint' : ''}${x.behind ? ' behind' : ''}${x.under ? ' under' : ''}${x.clip ? ' clip' : ''}" data-sp="${k}" src="${src(x.img)}" alt="" draggable="false" style="${box(x.at)};--r:${x.rot || 0}deg">`;
+  const pull = x.pull ? `;--px:${x.pull[0]}%;--py:${x.pull[1]}%;--pr:${x.pull[2]}deg` : '';
+  return `<img class="ix-sp${x.piece ? ' piece' : ''}${x.after ? ' after' : ''}${x.faint ? ' faint' : ''}${x.behind ? ' behind' : ''}${x.under ? ' under' : ''}${x.clip ? ' clip' : ''}" data-sp="${k}" src="${src(x.img)}" alt="" draggable="false" style="${box(x.at)};--r:${x.rot || 0}deg${pull}">`;
 }
 mek.isOpen = () => !!cur;
+// GDD V5: 2.5D sahnede (depo) yapılan bir hareket, inceleme penceresi açılmadan aynı adımı tamamlar.
+// Kurallar aynı: yalnız beklenen adım ilerler; gözlem, delil, bayrak ve kısa yorum inceleme penceresindeki gibi işlenir.
+mek.step = function (id, stId) {
+  const e = E(), st = X[id]?.steps.find((x) => x.id === stId);
+  if (!st) return 'stale';
+  const r = Z.advance(e, id, stId);
+  if (r === 'stale') return r;
+  if (st.obs && learn(st.obs)) K.toast(`Yeni gözlem: ${OBS[st.obs].name}`);
+  if (st.ev && K.collectSilent(st.ev) && K.DLG[st.ev] && !BARK[id]) setTimeout(() => mek.barkSeq(K.DLG[st.ev]), 700);
+  if (st.ev) K.toast(`Delil eklendi: ${K.EV[st.ev].name}`);
+  if (r === 'done') finish(id);
+  K.persist();
+  if (!st.ev) GA.audio?.sfx?.(st.obs ? 'bulundu' : 'tik'); // delilde sesi damga çalar (çift ses olmasın)
+  return r;
+};
+// Depo kapısı (kilit incelemesi): iki ahşap kanat, demir lama ve asma kilit (CSS çizimi, görsel dosyası yok).
+// Kanatlar arasındaki aralıktan depo görünür; kilit açılınca kilit düşer, kanatlar içeri açılır.
+const DOOR = '<div class="ix-door" aria-hidden="true"><i class="l"></i><i class="r"></i><span class="ix-hasp"></span><b class="ix-padlock"><u></u></b></div>';
 mek.inspect = function (id, sub) {
   if (!X[id]) return false;
   if (!sub) stack.length = 0;
@@ -152,8 +219,11 @@ mek.inspect = function (id, sub) {
   const root = document.createElement('div');
   root.id = 'b1-ix'; root.className = 'b1-ix';
   if (v.slit) root.classList.add('slit');
+  if (id === 'ev:foto' && known('ikiYazi')) root.classList.add('yazi-ok'); // numara bulunduktan sonra okunur kalır
+  if (known('siseEtiket')) root.classList.add('etiket-ok'); // şişe etiketindeki el yazısı da öyle
+  if (v.yerde) { root.classList.add('ix-yerde'); root.style.setProperty('--yer', `url(${src(v.yerde)})`); }
   root.innerHTML = `<div class="ix-top"><small>İNCELEME</small><b>${K.esc(titleOf(id))}</b><button class="ix-x" aria-label="Sahneye dön">×</button></div>
-    <div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div></div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div>
+    <div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div>${v.slit ? DOOR : ''}</div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div>
     <div class="ix-bottom"><p class="ix-prompt" aria-live="polite"></p><button class="ix-kb">Uygula</button></div>
     <div class="ix-note" aria-live="polite"></div>`;
   document.body.append(root);
@@ -211,6 +281,13 @@ function showSummary() {
     b.onclick = () => { if (mek.extra(sx[0])) { note(sx[1].obs); b.remove(); } };
     cur.root.querySelector('.ix-bottom').append(b);
   }
+  // V4.6b: incelemesi biten ceset Adli Tıp’a gönderilir
+  if (cur.id === 'kurban' && window.b1.adli && (window.b1.adli.sent() || window.b1.adli.ready())) {
+    const b = document.createElement('button'); b.className = 'ix-adli e1-primary';
+    b.textContent = window.b1.adli.sent() ? 'Adli Tıp raporunu aç' : 'Cesedi Adli Tıp’a gönder';
+    b.onclick = () => window.b1.adli.send();
+    cur.root.querySelector('.ix-bottom').append(b);
+  }
   const subs = X[cur.id].steps.filter((st) => st.chain && X[st.chain]).map((st) => st.chain);
   if (subs.length) {
     const b = document.createElement('div'); b.className = 'ix-subs';
@@ -229,29 +306,46 @@ function complete(st) {
   if (st.ev && K.collectSilent(st.ev) && K.DLG[st.ev] && !BARK[id]) setTimeout(() => mek.barkSeq(K.DLG[st.ev]), 700); // delilin kısa ekip yorumu, akışı durdurmaz
   K.persist();
   applyDone(st, false);
-  GA.audio?.sfx?.(st.ev ? 'yeni_delil' : st.obs ? 'bulundu' : 'tik');
+  if (!st.ev) GA.audio?.sfx?.(st.obs ? 'bulundu' : 'tik'); // delilde sesi damga çalar (çift ses olmasın)
   if (cur) { cur.stage.classList.remove('ok'); void cur.stage.offsetWidth; cur.stage.classList.add('ok'); } // kısa başarı parıltısı
   if (st.chain && X[st.chain] && Z.stepOf(e, st.chain) >= 0) {
-    setTimeout(() => { if (!cur || cur.id !== id) return; stack.push(id); mek.inspect(st.chain, true); }, 650);
+    setTimeout(() => { if (!cur || cur.id !== id) return; stack.push(id); mek.inspect(st.chain, true); }, 320);
+    return;
+  }
+  if (r === 'done' && id === 'kurban' && window.b1.adli && !window.b1.adli.sent() && window.b1.adli.ready()) {
+    // Kurbanın incelemesi bitti: kapanmaz, özet ve “Adli Tıp’a gönder” düğmesi görünür
+    finish(id);
+    setTimeout(() => { if (cur && cur.id === id) arm(); }, 300);
     return;
   }
   if (r === 'done') {
+    // Donma düzeltmesi: eskiden “Tamam.” yazıp 1,6–5,2 sn hiçbir düğme olmadan bekliyordu. Şimdi hemen “Devam” düğmesi
+    // çıkar; ilerleyen çubuk otomatik geçişi gösterir; ekrana dokunmak da geçer. Gözlemsizse kısa bir anda geçer.
     finish(id);
-    const wait = st.obs ? Math.min(5200, 1600 + OBS[st.obs].text.length * 30) : VIS[id]?.slit ? 1800 : 900;
-    prompt('Tamam.');
+    const wait = st.obs ? Math.min(4000, 1800 + OBS[st.obs].text.length * 14) : 450;
+    prompt(st.obs ? 'Bulundu. Notu oku ya da devam et.' : 'Tamam.');
     cur.root.querySelector('.ix-kb')?.setAttribute('disabled', '');
-    const t = setTimeout(() => { if (cur && cur.id === id) back(); }, wait);
-    cur.root.addEventListener('pointerdown', () => { clearTimeout(t); if (cur && cur.id === id) back(); }, { once: true });
+    let gone = false; const go = () => { if (gone) return; gone = true; clearTimeout(t); if (cur && cur.id === id) back(); };
+    const t = setTimeout(go, wait);
+    if (st.obs) {
+      const b = document.createElement('button'); b.className = 'ix-next e1-primary'; b.style.setProperty('--ms', wait + 'ms'); b.innerHTML = 'Devam <span aria-hidden="true">›</span><i aria-hidden="true"></i>';
+      b.onclick = (ev) => { ev.stopPropagation(); go(); };
+      cur.root.querySelector('.ix-bottom')?.append(b); b.focus({ preventScroll: true });
+    }
+    cur.root.addEventListener('pointerdown', (ev) => { if (ev.target.closest('.ix-x')) return; go(); }, { once: true });
     return;
   }
-  setTimeout(() => { if (cur && cur.id === id) arm(); }, st.obs ? 500 : 250);
+  setTimeout(() => { if (cur && cur.id === id) arm(); }, st.obs ? 260 : 120);
 }
 // Bitmiş adımın görünür sonucu (yeniden açınca da aynı görünür)
 function applyDone(st, instant) {
   const q = (s) => cur.root.querySelector(s);
+  if (st.obs === 'ikiYazi') cur.root.classList.add('yazi-ok');
+  if (st.obs === 'siseEtiket') cur.root.classList.add('etiket-ok');
   if (st.kind === 'code') cur.root.classList.add('unlocked');
   if (st.kind === 'rotate') { cur.flipped = true; cur.card.classList.add('flipped'); if (instant) cur.card.classList.add('instant'); }
   if (st.ev || st.kind === 'drag' || st.kind === 'take') { const sp = q(`[data-sp="${st.id}"]`); if (sp) sp.classList.add('gone'); }
+  if (VIS[cur.id]?.sp?.[st.id]?.pull) { const sp = q(`[data-sp="${st.id}"]`); if (sp) { sp.classList.add('out'); if (instant) sp.classList.add('instant'); } } // GR3: parça cüzdandan çıkıp yana konur
   if (st.kind === 'drag' && VIS[cur.id]?.cover?.[st.id]) openCover(st.id, true);
   if (st.kind === 'tool' && st.tool === 'uv' && VIS[cur.id]?.uvTrace?.[st.id]) {
     // UV ile bulunan iz bir kez bulununca normal ışıkta işaretli kalır (fotoğraflandı)
@@ -271,8 +365,13 @@ function arm() {
   cur.root.querySelector('.ix-fx').innerHTML = '';
   const st = curStep();
   if (!st) { showSummary(); return; }
+  if (X[cur.id].free) { armFree(); return; }
   prompt(st.label || '');
   cur.stage.classList.add('k-' + st.kind);
+  // Bir adımı bitiren parmak kalkışı (ör. büyüteçle taramanın sonu) yeni adımı kendiliğinden yapmasın
+  // (dokunuş bu adım açılmadan önce başladıysa, bitişindeki tıklama yutulur)
+  const armedAt = performance.now();
+  on(cur.stage, 'click', (ev) => { if (mek._downAt < armedAt) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   // Yönlendirme oku her hareketin (büyüteç ve UV ayrı ayrı) ilk kullanımında bir kez çıkar
   const gk = st.kind === 'tool' ? 'tool:' + st.tool : st.kind, firstUse = GA.help() !== 'uzman' && !(E().guided || []).includes(gk);
   (H[st.kind] || H.look)(st);
@@ -338,21 +437,33 @@ const TUT_M = {
   use: 'Çantadaki eşyayı hedefe sürükle; ya da önce eşyaya, sonra hedefe tıkla.',
   code: 'Çarkları ▲ ▼ ile çevir, sonra “Kilidi çek”e tıkla.',
 };
+// Tekrarlanan öğretici olmasın: aynı aileden hareket (ör. bak/al ikisi de "dokun") bir kez öğretilir.
+// Yalnız ilk öğretici ekranı kaplar; sonrakiler köşede küçük, kendiliğinden kaybolan bir nottur (oyunu durdurmaz).
+// Gösterildiği anda kayda geçer: incelemeden erken çıkılsa da aynı hareket yeniden anlatılmaz.
+const TUT_FAM = { look: 'dokun', take: 'dokun', drag: 'cek', rotate: 'cek', search: 'cek', use: 'tasi', tool: 'arac', code: 'kod' };
+const famOf = (k) => TUT_FAM[k] || k;
 function tut(kind) {
   const c = E();
-  if (!cur || !TUT[kind] || GA.help() === 'uzman' || (c.tut || []).includes(kind)) return;
+  const seen = c.tut || [];
+  if (!cur || !TUT[kind] || GA.help() === 'uzman' || seen.includes(kind) || seen.some((k) => famOf(k) === famOf(kind))) return;
+  const big = !seen.length;
+  c.tut = seen.concat(kind); K.persist();
   const el = document.createElement('div');
-  el.className = 'ix-tut g-' + kind;
-  el.innerHTML = `<div class="ix-tut-hand" aria-hidden="true"><i></i></div><p>${K.esc(GA.dv(TUT[kind], TUT_M[kind]))}</p><small>${GA.dv('Devam etmek için dokun', 'Devam etmek için tıkla')}</small>`;
+  el.className = 'ix-tut g-' + kind + (big ? '' : ' mini');
+  el.setAttribute('role', 'status');
+  el.innerHTML = `${big ? '<div class="ix-tut-hand" aria-hidden="true"><i></i></div>' : ''}<p>${K.esc(GA.dv(TUT[kind], TUT_M[kind]))}</p>${big ? `<small>${GA.dv('Devam etmek için dokun', 'Devam etmek için tıkla')}</small>` : ''}`;
   cur.root.append(el);
   // V4.2: kapatan dokunuşun “click” olayı alttaki nesneye geçip adımı kendiliğinden yapmasın: öğretici ilk dokunuşta
   // görünmez olur ama aynı dokunuşun tıklamasını yutana kadar (en çok 500 ms) yerinde kalır.
   const swallow = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
-  const close = (ev) => { swallow(ev); el.classList.add('closing'); if (!(c.tut || []).includes(kind)) { c.tut = (c.tut || []).concat(kind); K.persist(); } setTimeout(() => el.remove(), 500); };
+  const close = (ev) => { if (ev) swallow(ev); el.classList.add('closing'); setTimeout(() => el.remove(), 500); };
   el.addEventListener('pointerdown', close, { once: true });
   ['pointerup', 'click'].forEach((t) => el.addEventListener(t, (ev) => { swallow(ev); if (t === 'click') el.remove(); }));
+  if (!big) setTimeout(() => { if (el.isConnected) close(); }, 5000);
 }
 mek.tut = tut;
+mek._downAt = 0;
+document.addEventListener('pointerdown', () => { mek._downAt = performance.now(); }, true);
 // Görsel içindeki yüzde konum
 function pct(ev) {
   const r = (cur.flipped ? cur.root.querySelector('.ix-back') : cur.inner).getBoundingClientRect();
@@ -369,9 +480,44 @@ H.look = function (st) {
     const p = pct(ev);
     if (!inZone(p, z)) { cur.stage.classList.remove('nope'); void cur.stage.offsetWidth; cur.stage.classList.add('nope'); return; }
     focusOn(z);
-    complete(st);
+    lookDone(st);
   });
 };
+// Bakılan şey okunur bir belgeyse (fiş) satırlar açılır; gözlem oyuncunun seçtiği satırdan gelir
+function lookDone(st) { const d = VIS[cur.id]?.doc?.[st.id]; if (d) readDoc(st, d); else complete(st); }
+function readDoc(st, d) {
+  cur.root.querySelector('.ix-doc')?.remove();
+  const box = document.createElement('div'); box.className = 'ix-doc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', d.title);
+  box.innerHTML = `<small>${K.esc(d.title)}</small><p class="ix-doc-h">Not alacağın satırlara dokun.</p><div class="ix-doc-lines">${d.lines.map((l, i) => `<button data-l="${i}" aria-pressed="false">${K.esc(l)}</button>`).join('')}</div><div class="ix-doc-a"><button class="e1-primary" data-take>Not al</button><button data-cancel>Kapat</button></div>`;
+  cur.root.append(box);
+  box.querySelectorAll('[data-l]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); }; });
+  const close = () => box.remove();
+  box.querySelector('[data-cancel]').onclick = (ev) => { ev.stopPropagation(); close(); };
+  box.querySelector('[data-take]').onclick = (ev) => {
+    ev.stopPropagation();
+    const picked = [...box.querySelectorAll('[data-l].on')].map((b) => +b.dataset.l);
+    if (!picked.length) { box.querySelector('.ix-doc-h').textContent = 'Önce bir satıra dokun.'; return; }
+    const e = E(); e.notes ||= {}; e.notes[cur.id + ':' + st.id] = picked.map((i) => d.lines[i]); K.persist();
+    close();
+    if (d.need.every((i) => picked.includes(i))) complete(st);
+    else prompt('Not aldın. Bu satırlar bu sabah hakkında ne söylüyor? Fişe istediğin zaman yeniden bakabilirsin.');
+  };
+  box.addEventListener('click', (ev) => ev.stopPropagation());
+}
+// GDD V5 · A3: serbest sıralı inceleme (cüzdan). Kalan bütün adımlar aynı anda açık; dokunulan yer hangisiyse o.
+function armFree() {
+  const open = Z.open(E(), cur.id), looks = open.filter((s) => s.kind === 'look');
+  prompt(X[cur.id].prompt || 'İstediğin sırayla bak.');
+  tut('look');
+  open.filter((s) => s.kind !== 'look').forEach((s) => (H[s.kind] || H.look)(s));
+  if (looks.length) on(cur.stage, 'click', (ev) => {
+    if (cur.root.querySelector('.ix-doc')) return;
+    const p = pct(ev), s = looks.find((x) => inZone(p, zoneOf(x)));
+    if (!s) { cur.stage.classList.remove('nope'); void cur.stage.offsetWidth; cur.stage.classList.add('nope'); return; }
+    focusOn(zoneOf(s)); lookDone(s);
+  });
+  cur.kb = looks.length ? () => lookDone(looks[0]) : cur.kb;
+}
 function focusOn(z) {
   const cx = z[0] + z[2] / 2, cy = z[1] + z[3] / 2, k = Math.min(2.2, 70 / Math.max(z[2], z[3]));
   if (k <= 1.05) return;
@@ -531,7 +677,7 @@ function toolScan(st) {
     if (done || !cur) return;
     held = inside && active ? held + 50 : Math.max(0, held - 30);
     lens.style.setProperty('--p', Math.min(1, held / need).toFixed(2));
-    if (held >= need) { done = true; lens.classList.add('found'); setTimeout(() => complete(st), uv ? 500 : 300); }
+    if (held >= need) { done = true; lens.classList.add('found'); setTimeout(() => complete(st), uv ? 320 : 200); }
   }, 50);
   cur.off.push(() => clearInterval(tick));
   const move = (ev) => {
@@ -573,7 +719,9 @@ H.search = function (st) {
     cur.inner.insertAdjacentHTML('beforeend', `<img class="ix-sp rise wet" data-sp="${st.id}" src="${src('delil_' + st.ev)}" alt="" style="left:${z[0] + z[2] / 2 - 8}%;top:${z[1] + z[3] / 2 - 10}%;width:16%;height:22%;--r:-24deg">`);
     const el = cur.root.querySelector(`[data-sp="${st.id}"]`);
     prompt('Bir şey parladı. Çıkar.');
-    on(el, 'click', (ev) => { ev.stopPropagation(); el.classList.add('free'); flyFrom(el); complete(st); });
+    // Ortaya çıkaran dokunuşun tıklaması yeni beliren eşyaya düşüp onu aynı anda almasın: “parladı” anı görünsün
+    const shownAt = performance.now();
+    on(el, 'click', (ev) => { ev.stopPropagation(); if (performance.now() - shownAt < 300) return; el.classList.add('free'); flyFrom(el); complete(st); });
     cur.kb = () => { flyFrom(el); complete(st); };
     void v;
   };
@@ -624,8 +772,10 @@ function pieces(st) {
 // Kullan: çantadaki bir eşyayı hedefe sürükle (ya da eşyaya, sonra hedefe dokun). Yanlış eşya reddedilir, çantadan düşmez.
 H.use = function (st) {
   const bag = document.createElement('div'); bag.className = 'ix-bag';
-  bag.innerHTML = E().ev.map((k) => `<button data-k="${k}" aria-label="${K.esc(K.EV[k].name)}"><img src="${src('delil_' + k)}" alt="" draggable="false"></button>`).join('');
+  // V5 görsel revizyon: envanter yuvaları (adıyla) ve seçili eşyayı gerçekten deneyen "Kullan" düğmesi
+  bag.innerHTML = `<small class="ix-bag-t">Envanter</small>${E().ev.map((k) => `<button data-k="${k}" aria-label="${K.esc(K.EV[k].name)}"><img src="${src('delil_' + k)}" alt="" draggable="false"><i>${K.esc(K.EV[k].name)}</i></button>`).join('')}<button class="ix-use" disabled>Bir eşya seç</button>`;
   cur.root.querySelector('.ix-bottom').after(bag);
+  const useB = bag.querySelector('.ix-use');
   cur.off.push(() => bag.remove());
   let pick = null;
   const tryK = (k) => {
@@ -635,9 +785,10 @@ H.use = function (st) {
     prompt(`${K.EV[k].name}: ${st.wrong}`);
     cur.stage.classList.remove('nope'); void cur.stage.offsetWidth; cur.stage.classList.add('nope');
     bag.querySelector(`[data-k="${k}"]`)?.classList.add('no');
-    pick = null; bag.querySelectorAll('.on').forEach((b) => b.classList.remove('on'));
+    pick = null; bag.querySelectorAll('.on').forEach((b) => b.classList.remove('on')); useB.disabled = true; useB.textContent = 'Bir eşya seç';
   };
-  bag.querySelectorAll('button').forEach((b) => {
+  on(useB, 'click', () => { if (pick) tryK(pick); });
+  bag.querySelectorAll('button[data-k]').forEach((b) => {
     let g = null, sx = 0, sy = 0;
     on(b, 'pointerdown', (ev) => { ev.preventDefault(); b.setPointerCapture?.(ev.pointerId); sx = ev.clientX; sy = ev.clientY; g = null; });
     on(b, 'pointermove', (ev) => {
@@ -652,7 +803,7 @@ H.use = function (st) {
         if (ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom) tryK(b.dataset.k);
         return;
       }
-      pick = b.dataset.k; bag.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); b.classList.add('on');
+      pick = b.dataset.k; bag.querySelectorAll('.on').forEach((x) => x.classList.remove('on')); b.classList.add('on'); useB.disabled = false; useB.textContent = `Kullan · ${K.EV[pick].name}`;
       prompt(`${K.EV[pick].name} elinde. ${GA.dv('Hedefe dokun.', 'Hedefe tıkla.')}`);
     });
   });
@@ -695,6 +846,14 @@ H.code = function (st) {
     if (st.peek && c === st.peek.near) mek.bark(1, st.peek.nearTxt);
     else if (cur.codeWrong >= 2) mek.bark(1, st.peek ? st.peek.help : 'Bu kilidi Sami kurdu. Ona ait bir tarihe bak.');
   });
+  // V5 görsel revizyon: eylemler sandığın altında tek sıra (Fotoğrafın arkasına bak · Kilidi dene · İpucu); İpucu oyunun kendi kademeli ipucunu açar
+  const row = document.createElement('div'); row.className = 'ix-actrow';
+  const pk = pan.querySelector('.ix-peek'), pl = pan.querySelector('.ix-pull');
+  if (pk) row.append(pk);
+  pl.textContent = 'Kilidi dene'; pl.classList.add('ana'); row.append(pl);
+  row.insertAdjacentHTML('beforeend', '<button class="ix-hint">İpucu</button>');
+  on(row.querySelector('.ix-hint'), 'click', (ev) => { ev.stopPropagation(); window.b1?.hint?.(); });
+  cur.root.querySelector('.ix-bottom').after(row); cur.off.push(() => row.remove());
   cur.kb = null;
 };
 
@@ -794,8 +953,8 @@ mek.camera = function () {
   }, 'wide');
 };
 // Klavye: sıradaki adımı doğrudan uygula (erişilebilirlik; fare/dokunma şart değil)
-function kbDo() { if (cur?.kb) { const f = cur.kb; cur.kb = null; f(); } else { const st = cur && curStep(); if (st && (st.kind === 'look')) { focusOn(zoneOf(st)); complete(st); } } }
+function kbDo() { if (cur?.kb) { const f = cur.kb; cur.kb = null; f(); } else { const st = cur && curStep(); if (st && (st.kind === 'look')) { focusOn(zoneOf(st)); lookDone(st); } } }
 // Henüz bağlanmamış türler (kullan, şifre) sonraki katmanlarda tanımlanır
 mek.H = H;
-mek._t = { complete, arm, curStep, VIS, known, learn, prompt, note, cur: () => cur, on, flyFrom, box, src, back, why, zoneOf };
+mek._t = { lookDone, readDoc, complete, arm, curStep, VIS, known, learn, prompt, note, cur: () => cur, on, flyFrom, box, src, back, why, zoneOf };
 })();
