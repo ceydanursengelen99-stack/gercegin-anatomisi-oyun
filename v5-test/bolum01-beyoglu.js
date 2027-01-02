@@ -940,6 +940,22 @@ function openCloseup(o) {
   const oimg = art(o.img || '') || art('nesne_' + o.id);
   const ofig = oimg ? `<div class="e1-close-art"><img class="e1-evimg" src="${oimg}" alt=""></div>` : '';
   if (o.to) { box.innerHTML = shell(o, `<p>${esc(o.text)}</p>`, `<button class="e1-primary" onclick="b1.toArea('${o.to}')">${esc(AREAS[o.to].short)} · geç</button>`); return; }
+  // Cüzdan ve olay yeri paketi: kedi kapları ve şerit geniş yakın bakışta (isteğe bağlı; Görüş düğmesi doğrudan görüşmeyi açar)
+  if (o.id === 'kedi' && window.b1.mek?.view && art('nesne_kedi')) {
+    box.innerHTML = '';
+    window.b1.mek.view({ title: objName(o), name: 'Kedi kapları', text: o.text, cls: 'ixv-kedi', focus: [11.45, 62.2, 14, 18.67],
+      sp: [{ img: 'nesne_kedi', box: o.box, cls: 'ixv-shadow' }], foot: 'Kayda geçti. Fiziksel iz olay yerinde kalır; fotoğrafı tablette.' });
+    return;
+  }
+  if (o.meet && o.id === 'serit' && window.b1.mek?.view && art('karakter_' + o.meet)) {
+    box.innerHTML = '';
+    const P = PEOPLE[o.meet];
+    window.b1.mek.view({ title: objName(o), name: 'Şerit ve kalabalık', text: o.text, cls: 'ixv-serit', focus: [0, 6, 20, 26.67],
+      sp: [{ img: 'karakter_' + o.meet, crop: [13, 17, 24, 80], cls: 'ixv-person' }],
+      side: `<p class="ixv-who"><b>${esc(P.name)}</b><span>Tanık · ${esc(P.job || '')}${P.age ? ', ' + P.age : ''}</span></p>`,
+      act: `<button type="button" class="e1-primary ixv-meet" data-vgo>${esc(P.name)} · Görüş</button>`, go: () => talkTo(o.meet) });
+    return;
+  }
   if (o.meet) { box.innerHTML = shell(o, `<p>${esc(o.text)}</p>`, `<button class="e1-primary" onclick="b1.talkTo('${o.meet}')">${esc(PEOPLE[o.meet].name)} ile görüş</button>`); return; }
   if (!o.ev) { box.innerHTML = shell(o, `${ofig}<p>${esc(o.text)}</p>`, o.stay ? '<small>Kayda geçti. Fiziksel iz olay yerinde kalır; fotoğrafı tablette.</small>' : '<small>Not alındı. Delil olarak toplanmadı.</small>'); return; }
   const d = EV[o.ev], got = has(o.ev), det = e.details.includes(o.ev), ph = e.photos.includes(o.ev);
@@ -2140,7 +2156,7 @@ function evModal(k) {
 
 const PAGES = { b1scene: sceneView, b1board: boardView, b1final: finalView, lab: labView, digital: digitalView, suspects: peopleView, interview: peopleView, archive: archiveView, evidence: evidenceView };
 // Arka planlar: v26 görüşme görselinin sağ üstünde eski bir görev listesi yazısı gömülü → B01’de kırpılmış sürümü kullanılır.
-const BGIMG = () => ({ b1adli: (E()?.adli && !(b1.adli?.left?.() > 0 && !E().adli.read) ? art('adlitip_defne') : '') || art('oda_adlitip') || A.center, b1board: A.theory, theory: A.theory, b1final: art('arka_gorusme') || A.interview, suspects: 'oyuncu/olusturma_arka.webp', interview: art('arka_gorusme') || A.interview, evidence: A.lab });
+const BGIMG = () => ({ b1adli: (E()?.adli ? art('adlitip_defne') : '') || art('oda_adlitip') || A.center, b1board: A.theory, theory: A.theory, b1final: art('arka_gorusme') || A.interview, suspects: 'oyuncu/olusturma_arka.webp', interview: art('arka_gorusme') || A.interview, evidence: A.lab });
 const ALWAYS = ['evidence', 'suspects', 'interview'];
 const GUIDE_V26 = ['inventory', 'office', 'profile', 'shop'];
 const CHIP = ['lab', 'digital', 'archive', 'b1board', 'evidence'];

@@ -31,7 +31,7 @@ const VIS = {
       fis: { img: 'cuzdan_fis', at: [0, 0, 100, 100], piece: true, pull: [-15, 16, -9] },
       kimlik: { img: 'cuzdan_kimlik', at: [0, 0, 100, 100], piece: true, pull: [15, 14, 8] } } },
   'ev:foto': { img: 'delil_foto', yerde: 'sahne_sokak', z: { yazi: [4, 4, 92, 92] }, back: 'foto' },
-  o_sise: { img: 'delil_sise', z: { etiket: [47, 41, 19, 17], al: [33, 4, 34, 94] }, ink: [{ at: [52, 47.5, 9, 4.5], rot: -9, t: 'KESKİN BKL.', cls: 'h-murat tiny' }] },
+  o_sise: { img: 'delil_sise', yerde: 'sahne_sokak', lie: true, z: { etiket: [41, 34, 17, 19], al: [4, 33, 94, 34] }, ink: [{ at: [52, 47.5, 9, 4.5], rot: -9, t: 'KESKİN BKL.', cls: 'h-murat tiny' }] },
   merdiven: { scene: 'sahne_sokak', focus: [50, 52, 22, 29.33], z: { tara: [0, 35, 100, 65] } },
   oluk: { scene: 'sahne_avlu', focus: [64, 62, 22, 29.33], z: {}, cover: { izgara: [32, 35, 48, 14] } },
   esik: { scene: 'sahne_avlu', focus: [42, 56, 20, 26.67], z: { uv: [0, 42, 42, 24] }, uvTrace: { uv: { img: 'nesne_esik', at: [2, 48, 34, 12] } } },
@@ -57,7 +57,7 @@ const BACK = {
 // Kısa, karar vermeyen ekip yorumları (diyalog penceresi açmaz, kontrolü almaz).
 const BARK = {
   kurban: [1, 'Ağzında alkol kokusu yok; koku paltoda. Başın arkasında köşeli bir darbe var. Basamağa bakmadan bir şey söylemeyelim.'],
-  merdiven: [1, 'Bu basamakta tek bir iz bile yok.'],
+  merdiven: [1, 'Bu taramada belirgin bir iz çıkmadı. Başın yattığı basamak, düşülen yer gibi durmuyor.'],
   esik: [1, 'UV organik bir şey olabilir der; ne olduğunu laboratuvar söyler.'],
   izler: [1, 'İki paralel çizgi. Kendin bak; yönleri nereye gidiyor?'],
   takvim: [3, '18 Mart… Bugün.'],
@@ -114,6 +114,7 @@ function laneNext() {
   // Ekip satırı bağlamına bağlıdır: yazıldığı sayfadan çıkılmışsa (ör. sahneden sorguya) gösterilmez
   let x = lane.shift(); while (x && stale(x)) x = lane.shift();
   if (!x) { laneOn = false; return; }
+  const host = document.querySelector('#b1-ix .ix-side, #b1-ixv .ix-side') || document.body; if (el.parentNode !== host) host.append(el);
   laneOn = true; cur_ = x;
   el.className = x.think ? 'th' : x.toast ? 'lt ' + (x.kind || '') : '';
   el.innerHTML = x.toast ? K.esc(x.text) : `<b>${K.esc(x.name || '')}</b> ${K.esc(x.text)}`; el.dataset.k = x.text;
@@ -196,6 +197,38 @@ function spHtml(k, x) {
   return `<img class="ix-sp${x.piece ? ' piece' : ''}${x.after ? ' after' : ''}${x.faint ? ' faint' : ''}${x.behind ? ' behind' : ''}${x.under ? ' under' : ''}${x.clip ? ' clip' : ''}" data-sp="${k}" src="${src(x.img)}" alt="" draggable="false" style="${box(x.at)};--r:${x.rot || 0}deg${pull}">`;
 }
 mek.isOpen = () => !!cur;
+// Yakın bakış (adım içermeyen nesneler: kedi kapları, şerit ve kalabalık). İnceleme çerçevesiyle aynı düzen;
+// sahne görselinden kırpılmış görüntü + nesne katmanı sahnedeki konumunda. Kayıt değişmez; yalnız görüntüler.
+mek.view = function (o) {
+  mek.viewClose(true);
+  const f = o.focus, fh = f[2] * 16 / 9 / AR_CROP;
+  const at = (b) => [(b[0] - f[0]) * 100 / f[2], (b[1] - f[1]) * 100 / fh, b[2] * 100 / f[2], b[3] * 100 / fh].map((x) => +x.toFixed(2));
+  const sp = (o.sp || []).map((x) => `<img class="ix-sp ix-vsp ${x.cls || ''}" src="${src(x.img)}" alt="" draggable="false" style="${box(x.crop || at(x.box))}">`).join('');
+  const root = document.createElement('div');
+  root.id = 'b1-ixv'; root.className = 'b1-ix ix-frame ix-viewonly' + (o.cls ? ' ' + o.cls : '');
+  root.innerHTML = `<div class="ix-top"><small class="ix-crumb">${LENS_I}<span>Olay yeri incelemesi</span><i aria-hidden="true">›</i></small><b>${K.esc(o.title)}</b><button class="ix-x" aria-label="Sahneye dön">×</button></div>
+    <div class="ix-view"><div class="ix-stage" style="--ar:${AR_CROP}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml('', { scene: 'sahne_sokak', focus: f })}${sp}</div></div></div></div></div>
+    <aside class="ix-side" aria-label="Araştırmacının notları"><h4>${BOOK_I}<span>Araştırmacının notları</span></h4>
+      <div class="ix-note on"><article><small>GÖZLEM</small><b>${K.esc(o.name)}</b><p>${K.esc(o.text)}</p></article></div>${o.foot ? `<p class="ix-foot">${K.esc(o.foot)}</p>` : ''}${o.side || ''}</aside>
+    <button type="button" class="ix-goback">${BACK_I}<span>Olay yerine dön</span></button>
+    <div class="ix-bottom">${o.act || ''}</div>`;
+  document.body.append(root);
+  const close = () => mek.viewClose();
+  root.querySelector('.ix-x').onclick = close; root.querySelector('.ix-goback').onclick = close;
+  root.querySelectorAll('[data-vgo]').forEach((b) => { b.onclick = () => { mek.viewClose(true); o.go?.(); }; });
+  root._key = (ev) => { if (ev.key === 'Escape') close(); };
+  document.addEventListener('keydown', root._key);
+  { const bk = document.getElementById('b1-bark'); if (bk) root.querySelector('.ix-side').append(bk); }
+  requestAnimationFrame(() => root.classList.add('on'));
+  root.querySelector('.ix-goback').focus({ preventScroll: true });
+};
+mek.viewClose = function (quiet) {
+  const r = document.getElementById('b1-ixv'); if (!r) return;
+  document.removeEventListener('keydown', r._key);
+  const bk = r.querySelector('#b1-bark'); if (bk) document.body.append(bk); // satır sahnede sürer
+  r.id = ''; r.classList.remove('on'); setTimeout(() => r.remove(), 220);
+  if (!quiet) K.refreshHud?.();
+};
 // GDD V5: 2.5D sahnede (depo) yapılan bir hareket, inceleme penceresi açılmadan aynı adımı tamamlar.
 // Kurallar aynı: yalnız beklenen adım ilerler; gözlem, delil, bayrak ve kısa yorum inceleme penceresindeki gibi işlenir.
 mek.step = function (id, stId) {
@@ -227,16 +260,28 @@ mek.inspect = function (id, sub) {
   if (known('siseEtiket')) root.classList.add('etiket-ok'); // şişe etiketindeki el yazısı da öyle
   if (v.yerde) { root.classList.add('ix-yerde'); root.style.setProperty('--yer', `url(${src(v.yerde)})`); }
   if (v.wide) root.classList.add('ix-wide');
-  root.innerHTML = `<div class="ix-top"><small>İNCELEME</small><b>${K.esc(titleOf(id))}</b><button class="ix-x" aria-label="Sahneye dön">×</button></div>
-    <div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div>${v.slit ? DOOR : ''}</div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div>
-    <div class="ix-bottom"><p class="ix-prompt" aria-live="polite"></p><button class="ix-kb">Uygula</button><button type="button" class="ix-end">İncelemeyi bitir</button></div>
-    <div class="ix-note" aria-live="polite"></div>`;
+  if (v.lie) root.classList.add('ix-lie');
+  root.classList.add('ix-frame');
+  if (v.back) root.classList.add('ix-hasback');
+  const parent = stack[stack.length - 1];
+  root.innerHTML = `<div class="ix-top"><small class="ix-crumb">${LENS_I}<span>Olay yeri incelemesi</span><i aria-hidden="true">›</i></small><b>${K.esc(titleOf(id))}</b><button class="ix-x" aria-label="Sahneye dön">×</button></div>
+    <div class="ix-view"><div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div>${v.slit ? DOOR : ''}</div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div></div>
+    <aside class="ix-side" aria-label="Araştırmacının notları"><h4>${BOOK_I}<span>Araştırmacının notları</span></h4><p class="ix-prompt" aria-live="polite"></p><div class="ix-note" aria-live="polite"></div><div class="ix-prog"></div></aside>
+    <button type="button" class="ix-goback">${BACK_I}<span>${K.esc(BACK_TO[parent] || 'Olay yerine dön')}</span></button>
+    <div class="ix-bottom"><button class="ix-kb">Uygula</button><button type="button" class="ix-end">İncelemeyi bitir</button></div>`;
   document.body.append(root);
   cur = { id, root, tray: root.querySelector('.ix-tools'), stage: root.querySelector('.ix-stage'), card: root.querySelector('.ix-card'), inner: root.querySelector('.ix-inner'), flipped: false, off: [] };
   root.querySelector('.ix-x').onclick = () => mek.close();
   root.addEventListener('pointerdown', (ev) => { if (ev.target === root) mek.close(); });
   root.querySelector('.ix-kb').onclick = () => kbDo();
   root.querySelector('.ix-end').onclick = (ev) => { ev.stopPropagation(); mek.close(); };
+  root.querySelector('.ix-goback').onclick = (ev) => { ev.stopPropagation(); goBack(); };
+  if (v.back) {
+    // Fotoğraf: ön ve arka yüz aynı ölçek ve konumda; çevirme düğmesi (kaydırmaya ek). Arka yüz çevirme adımından sonra serbestçe çevrilir.
+    const fb = document.createElement('button'); fb.type = 'button'; fb.className = 'ix-flipbtn';
+    fb.onclick = (ev) => { ev.stopPropagation(); flipBtn(); };
+    root.querySelector('.ix-end').before(fb);
+  }
   // Nihai açılış: her incelemede aynı araç sırası (El · Fener · Büyüteç; gerekiyorsa UV). Araç adımında doğru araç
   // seçilir (H.tool); diğer adımlarda El etkin, Fener görüntüyü aydınlatır, gereksiz araç nazik bir not verir.
   const usesUv = X[id].steps.some((x) => x.kind === 'tool'); // araç adımında büyüteç ve UV birlikte sunulur (doğru aracı oyuncu seçer)
@@ -261,19 +306,62 @@ mek.inspect = function (id, sub) {
   const at = Z.stepOf(E(), id), steps = X[id].steps;
   steps.forEach((st, i) => { if (at < 0 || i < at) applyDone(st, true); });
   requestAnimationFrame(() => root.classList.add('on'));
+  { const bk = document.getElementById('b1-bark'); if (bk) root.querySelector('.ix-side').append(bk); } // ekrandaki satır panelde sürer
+  renderNotes(); renderProg(); flipLabel();
   if (at < 0) showSummary(); else arm();
   return true;
 };
+// Çerçeve yardımcıları
+const LENS_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const BOOK_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.5c3-1.3 6-1.3 9 .6 3-1.9 6-1.9 9-.6V19c-3-1.3-6-1.3-9 .6-3-1.9-6-1.9-9-.6Z M12 6.1v13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const BACK_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5m6-6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BACK_TO = { kurban: 'Kurbana dön', 'ev:cuzdan': 'Cüzdana dön' };
+// Geri: açık belge (fiş) varsa yalnız onu kapatır; alt incelemeden üst incelemeye; yoksa olay yerine
+function goBack() {
+  if (!cur) return;
+  const doc = cur.root.querySelector('.ix-doc'); if (doc) { closeDocUi(); return; }
+  const prev = stack.pop();
+  if (prev) mek.inspect(prev, true); else mek.close();
+}
+function backLabel(t) { const b = cur?.root.querySelector('.ix-goback span'); if (b) b.textContent = t || BACK_TO[stack[stack.length - 1]] || 'Olay yerine dön'; }
+// Not paneli: bu incelemede bulunan gözlemler (bulunmayan gösterilmez); en yenisi vurgulu
+function renderNotes(latest) {
+  const n = cur?.root.querySelector('.ix-note'); if (!n) return;
+  const found = X[cur.id].steps.map((st) => st.obs).filter((k) => k && known(k));
+  n.innerHTML = found.length ? found.map((k) => `<article class="${k === latest ? 'new' : ''}"><small>GÖZLEM</small><b>${K.esc(OBS[k].name)}</b><p>${K.esc(OBS[k].text)}</p></article>`).join('')
+    : '<p class="ix-empty">Henüz bir ayrıntı incelenmedi.</p>';
+  n.classList.toggle('on', !!found.length);
+}
+// İlerleme gerçek görev verisinden: biten adım sayısı / toplam
+function renderProg() {
+  const g = cur?.root.querySelector('.ix-prog'); if (!g) return;
+  const steps = X[cur.id].steps, at = Z.stepOf(E(), cur.id);
+  if (steps.length < 2) { g.innerHTML = ''; return; }
+  const done = at < 0 ? steps.length : X[cur.id].free ? Z.got(E(), cur.id).length : at;
+  g.innerHTML = `<span>${done}/${steps.length} incelendi</span><span class="ix-dots" aria-hidden="true">${steps.map((_, i) => `<i class="${i < done ? 'on' : ''}"></i>`).join('')}</span>`;
+}
+function rotDone() { const at = Z.stepOf(E(), cur.id), i = X[cur.id].steps.findIndex((x) => x.kind === 'rotate'); return i >= 0 && (at < 0 || at > i); }
+function flipLabel() { const b = cur?.root.querySelector('.ix-flipbtn'); if (b) b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.7L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.7L4 15.5M4 20v-4.5h4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>${cur.flipped ? 'Ön yüze dön' : 'Fotoğrafı çevir'}</span>`; }
+function flipBtn() {
+  const st = curStep();
+  if (st?.kind === 'rotate' && !cur.flipped) { kbDo(); return; }
+  if (!rotDone()) return;
+  // Çevirme adımı bitti: yalnız görünüm değişir (kayıt değişmez)
+  cur.flipped = !cur.flipped; cur.card.classList.remove('instant'); cur.card.classList.toggle('flipped', cur.flipped); flipLabel();
+  if (st?.kind === 'tool' && cur.toolOn) { cur.toolOn = false; arm(); }
+}
 function onKey(ev) { if (ev.key === 'Escape' && cur) mek.close(); else if (ev.key === 'Enter' && cur && document.activeElement === cur.root.querySelector('.ix-kb')) { /* düğmenin kendi tıklaması çalışır */ } }
 function closeDom() {
   if (!cur) return;
   cur.off.forEach((f) => f());
   document.removeEventListener('keydown', onKey);
   const r = cur.root; cur = null;
+  const bk = r.querySelector('#b1-bark'); if (bk) document.body.append(bk); // satır sahnede sürer
   r.id = ''; // kapanış animasyonu sürerken artık “açık inceleme” sayılmaz
   r.classList.remove('on'); setTimeout(() => r.remove(), 220);
 }
 mek.close = function () {
+  mek.viewClose?.(true);
   closeDom();
   stack.length = 0;
   K.refreshHud();
@@ -289,17 +377,14 @@ function back() {
 }
 function curStep() { const at = Z.stepOf(E(), cur.id); return at < 0 ? null : X[cur.id].steps[at]; }
 function prompt(t) { const p = cur.root.querySelector('.ix-prompt'); p.textContent = t; }
-function note(k) {
-  const n = cur?.root.querySelector('.ix-note'); if (!n) return;
-  n.innerHTML = `<small>GÖZLEM</small><b>${K.esc(OBS[k].name)}</b><p>${K.esc(OBS[k].text)}</p>`;
-  n.classList.remove('on'); void n.offsetWidth; n.classList.add('on');
-}
+function note(k) { renderNotes(k); }
 function showSummary() {
   const found = X[cur.id].steps.map((st) => st.obs).filter((k) => k && known(k));
   prompt('Bu inceleme tamamlandı.');
+  cur.root.querySelector('.ix-fx')?.classList.add('clear'); // tarama sonucu varsayılan görünümle aynı zeminde
   cur.root.querySelector('.ix-kb').remove();
-  const n = cur.root.querySelector('.ix-note');
-  if (found.length) { n.innerHTML = found.map((k) => `<small>GÖZLEM</small><b>${K.esc(OBS[k].name)}</b><p>${K.esc(OBS[k].text)}</p>`).join(''); n.classList.add('on'); }
+  renderNotes(); renderProg(); flipLabel();
+  if (!found.length) cur.root.querySelector('.ix-note').innerHTML = '';
   const sx = Object.entries(D.SPX).find(([fx, x]) => x.obj === cur.id && GA.sum(fx) && !known(x.obs));
   if (sx) {
     const b = document.createElement('button'); b.className = 'ix-spx'; b.textContent = sx[1].label + ' · uzmanlık';
@@ -307,13 +392,20 @@ function showSummary() {
     cur.root.querySelector('.ix-bottom').append(b);
   }
   // V4.6b: incelemesi biten ceset Adli Tıp’a gönderilir
+  if (cur.id === 'kurban') {
+    const e = E(), fin = (k) => Z.stepOf(e, k) < 0 && Z.got(e, k).length > 0;
+    const rows = [['Kurban incelemesi', !!e.victim], ['Cüzdan incelemesi', fin('ev:cuzdan')], ['Aile fotoğrafı', fin('ev:foto')],
+      ['Gözlemler kaydedildi', ['kumasDugme', 'fis0724', 'kimlik2005', 'fotoArka'].some(known)]];
+    cur.root.querySelector('.ix-side h4 span').textContent = 'İnceleme tamamlandı';
+    cur.root.querySelector('.ix-prompt').insertAdjacentHTML('afterend', `<ul class="ix-checks">${rows.map(([n, ok]) => `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true"></i>${K.esc(n)}</li>`).join('')}</ul>`);
+  }
   if (cur.id === 'kurban' && window.b1.adli && (window.b1.adli.sent() || window.b1.adli.ready())) {
     const b = document.createElement('button'); b.className = 'ix-adli e1-primary';
-    b.textContent = window.b1.adli.sent() ? 'Adli Tıp raporunu aç' : 'Cesedi Adli Tıp’a gönder';
+    b.textContent = window.b1.adli.sent() ? 'Adli Tıp raporunu aç' : 'Adli Tıp’a gönder';
     b.onclick = () => window.b1.adli.send();
     cur.root.querySelector('.ix-bottom').append(b);
   }
-  const subs = X[cur.id].steps.filter((st) => st.chain && X[st.chain]).map((st) => st.chain);
+  const subs = X[cur.id].steps.filter((st) => st.chain && X[st.chain] && Z.stepOf(E(), st.chain) >= 0).map((st) => st.chain);
   if (subs.length) {
     const b = document.createElement('div'); b.className = 'ix-subs';
     b.innerHTML = subs.map((sid) => `<button data-sub="${sid}">${K.esc(titleOf(sid))}</button>`).join('');
@@ -326,10 +418,12 @@ function complete(st) {
   const id = cur.id, e = E();
   const r = Z.advance(e, id, st.id);
   if (r === 'stale') return;
+  if (st.kind === 'tool' && st.tool === 'uv') cur.root.querySelector('.ix-fx')?.classList.add('clear'); // sonuç aynı zeminde okunur
   if (st.victim && !e.victim) { e.victim = true; K.xp(15, 'Gözlem', 3); K.gain('victim', 2); K.logEvent('Kurban incelendi: Sami Aydın.'); K.meet('nermin'); }
   if (st.obs && learn(st.obs)) note(st.obs);
   if (st.ev && K.collectSilent(st.ev) && K.DLG[st.ev] && !BARK[id]) setTimeout(() => mek.barkSeq(K.DLG[st.ev]), 700); // delilin kısa ekip yorumu, akışı durdurmaz
   K.persist();
+  renderProg();
   applyDone(st, false);
   if (!st.ev) GA.audio?.sfx?.(st.obs ? 'bulundu' : 'tik'); // delilde sesi damga çalar (çift ses olmasın)
   if (cur) { cur.stage.classList.remove('ok'); void cur.stage.offsetWidth; cur.stage.classList.add('ok'); } // kısa başarı parıltısı
@@ -368,7 +462,7 @@ function applyDone(st, instant) {
   if (st.obs === 'ikiYazi') cur.root.classList.add('yazi-ok');
   if (st.obs === 'siseEtiket') cur.root.classList.add('etiket-ok');
   if (st.kind === 'code') cur.root.classList.add('unlocked');
-  if (st.kind === 'rotate') { cur.flipped = true; cur.card.classList.add('flipped'); if (instant) cur.card.classList.add('instant'); }
+  if (st.kind === 'rotate') { cur.flipped = true; cur.card.classList.add('flipped'); if (instant) cur.card.classList.add('instant'); flipLabel(); }
   if (st.ev || st.kind === 'drag' || st.kind === 'take') { const sp = q(`[data-sp="${st.id}"]`); if (sp) sp.classList.add('gone'); }
   if (VIS[cur.id]?.sp?.[st.id]?.pull) { const sp = q(`[data-sp="${st.id}"]`); if (sp) { sp.classList.add('out'); if (instant) sp.classList.add('instant'); } } // GR3: parça cüzdandan çıkıp yana konur
   if (st.kind === 'drag' && VIS[cur.id]?.cover?.[st.id]) openCover(st.id, true);
@@ -478,7 +572,7 @@ function tut(kind) {
   el.className = 'ix-tut g-' + kind + (big ? '' : ' mini');
   el.setAttribute('role', 'status');
   el.innerHTML = `${big ? '<div class="ix-tut-hand" aria-hidden="true"><i></i></div>' : ''}<p>${K.esc(GA.dv(TUT[kind], TUT_M[kind]))}</p>${big ? `<small>${GA.dv('Devam etmek için dokun', 'Devam etmek için tıkla')}</small>` : ''}`;
-  cur.root.append(el);
+  (cur.root.querySelector('.ix-view') || cur.root).append(el);
   // V4.2: kapatan dokunuşun “click” olayı alttaki nesneye geçip adımı kendiliğinden yapmasın: öğretici ilk dokunuşta
   // görünmez olur ama aynı dokunuşun tıklamasını yutana kadar (en çok 500 ms) yerinde kalır.
   const swallow = (ev) => { ev.preventDefault(); ev.stopPropagation(); };
@@ -511,25 +605,43 @@ H.look = function (st) {
 };
 // Bakılan şey okunur bir belgeyse (fiş) satırlar açılır; gözlem oyuncunun seçtiği satırdan gelir
 function lookDone(st) { const d = VIS[cur.id]?.doc?.[st.id]; if (d) readDoc(st, d); else complete(st); }
+function closeDocUi() {
+  if (!cur) return;
+  cur.root.querySelector('.ix-doc')?.remove(); cur.root.querySelector('.ix-doc-side')?.remove();
+  cur.root.classList.remove('ix-reading');
+  const h = cur.root.querySelector('.ix-side h4 span'); if (h) h.textContent = 'Araştırmacının notları';
+  const t = cur.root.querySelector('.ix-top b'); if (t) t.textContent = titleOf(cur.id);
+  backLabel();
+}
 function readDoc(st, d) {
-  cur.root.querySelector('.ix-doc')?.remove();
+  closeDocUi();
   const box = document.createElement('div'); box.className = 'ix-doc'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', d.title);
-  box.innerHTML = `<small>${K.esc(d.title)}</small><p class="ix-doc-h">Not alacağın satırlara dokun.</p><div class="ix-doc-lines">${d.lines.map((l, i) => `<button data-l="${i}" aria-pressed="false">${K.esc(l)}</button>`).join('')}</div><div class="ix-doc-a"><button class="e1-primary" data-take>Not al</button><button data-cancel>Kapat</button></div>`;
-  cur.root.append(box);
-  box.querySelectorAll('[data-l]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); }; });
-  const close = () => box.remove();
-  box.querySelector('[data-cancel]').onclick = (ev) => { ev.stopPropagation(); close(); };
-  box.querySelector('[data-take]').onclick = (ev) => {
+  box.innerHTML = `<small>${K.esc(d.title)}</small><p class="ix-doc-hint">${GA.dv('Not alacağın satırlara dokun.', 'Not alacağın satırlara tıkla.')}</p><div class="ix-doc-lines">${d.lines.map((l, i) => `<button data-l="${i}" aria-pressed="false"><span>${K.esc(l)}</span><i aria-hidden="true">›</i></button>`).join('')}</div>`;
+  cur.root.querySelector('.ix-view').append(box);
+  const side = document.createElement('div'); side.className = 'ix-doc-side';
+  side.innerHTML = `<p class="ix-doc-h">Seçilen satır: <b>—</b></p><label class="ix-doc-t"><span class="sr">Not</span><textarea rows="5" maxlength="240" placeholder="Bu satırla ilgili notlarını buraya yaz."></textarea></label><button type="button" class="e1-primary" data-take>${PEN_I}Not al</button>`;
+  cur.root.querySelector('.ix-prompt').after(side);
+  cur.root.classList.add('ix-reading');
+  cur.root.querySelector('.ix-side h4 span').textContent = 'Araştırmacının notları';
+  cur.root.querySelector('.ix-top b').textContent = d.title;
+  backLabel('Cüzdana dön');
+  const sum = () => { const p = [...box.querySelectorAll('[data-l].on')].map((b) => d.lines[+b.dataset.l]); side.querySelector('.ix-doc-h').innerHTML = `Seçilen satır: <b>${K.esc(p.length ? p.map((l) => (l.match(/\d{2}:\d{2}/) || [l])[0]).join(' · ') : '—')}</b>`; };
+  box.querySelectorAll('[data-l]').forEach((b) => { b.onclick = (ev) => { ev.stopPropagation(); const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); b.classList.toggle('on', on); sum(); }; });
+  side.querySelector('[data-take]').onclick = (ev) => {
     ev.stopPropagation();
     const picked = [...box.querySelectorAll('[data-l].on')].map((b) => +b.dataset.l);
-    if (!picked.length) { box.querySelector('.ix-doc-h').textContent = 'Önce bir satıra dokun.'; return; }
-    const e = E(); e.notes ||= {}; e.notes[cur.id + ':' + st.id] = picked.map((i) => d.lines[i]); K.persist();
-    close();
+    if (!picked.length) { side.querySelector('.ix-doc-h').textContent = 'Önce bir satıra dokun.'; return; }
+    const e = E(), key = cur.id + ':' + st.id, txt = side.querySelector('textarea').value.trim();
+    e.notes ||= {}; e.notes[key] = picked.map((i) => d.lines[i]);
+    if (txt) { e.notes[key + ':metin'] = txt; K.logEvent?.(`Not (fiş): ${txt}`); }
+    K.persist();
+    closeDocUi();
     if (d.need.every((i) => picked.includes(i))) complete(st);
     else prompt('Not aldın. Bu satırlar bu sabah hakkında ne söylüyor? Fişe istediğin zaman yeniden bakabilirsin.');
   };
-  box.addEventListener('click', (ev) => ev.stopPropagation());
+  [box, side].forEach((x) => x.addEventListener('click', (ev) => ev.stopPropagation()));
 }
+const PEN_I = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10Zm9.5-12.5 3 3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
 // GDD V5 · A3: serbest sıralı inceleme (cüzdan). Kalan bütün adımlar aynı anda açık; dokunulan yer hangisiyse o.
 function armFree() {
   const open = Z.open(E(), cur.id), looks = open.filter((s) => s.kind === 'look');

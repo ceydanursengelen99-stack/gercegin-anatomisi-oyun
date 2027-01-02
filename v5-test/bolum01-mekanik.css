@@ -600,3 +600,140 @@ html body:has(#b1-bar) #b1-bark.on,html body.b1-play #b1-bark.on{background:#0b1
   .ix-tut small{font-size:10.5px}
   .ix-tut-hand{width:120px;height:64px}.ix-tut-hand i{left:20px;top:18px;width:26px;height:26px}
 }
+
+/* ==== İnceleme çerçevesi (cüzdan · adli tıp · olay yeri paketi) ====
+   Üstte başlık yolu; solda görüntü alanı, sağda “Araştırmacının notları”; altta dönüş · araçlar · ana eylem.
+   Görüntü alanı içindeki sahne oranını korur (kırpma/germe yok); telefonda dikeyde panel görüntünün altına iner. */
+.b1-ix.ix-frame{display:grid;--side:clamp(250px,24vw,330px);grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) var(--side);grid-template-rows:auto minmax(0,1fr) auto;
+  gap:10px 12px;align-items:stretch;justify-items:stretch;padding:max(10px,env(safe-area-inset-top)) 14px max(10px,env(safe-area-inset-bottom));background:radial-gradient(120% 90% at 50% 40%,#0b2029f2,#050c10fa)}
+.b1-ix.ix-frame.ix-yerde{background:radial-gradient(120% 90% at 50% 40%,#0b2029f2,#050c10fa)}
+.b1-ix.ix-frame>.ix-top{grid-area:1/1/2/5;width:auto;min-height:48px;box-sizing:border-box}
+.b1-ix.ix-frame>.ix-view{grid-area:2/1/3/4;position:relative;container-type:size;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1px solid #d8b46a88;border-radius:10px;background:radial-gradient(90% 90% at 50% 45%,#10262e,#061016)}
+.b1-ix.ix-frame.ix-yerde>.ix-view{background:radial-gradient(ellipse at 50% 52%,#0000 30%,#000a 82%),var(--yer) 46% 92%/340% auto no-repeat,#0b0f11}
+.b1-ix.ix-frame>.ix-side{grid-area:2/4/3/5}
+.b1-ix.ix-frame>.ix-goback{grid-area:3/1/4/2;justify-self:start;align-self:center}
+.b1-ix.ix-frame>.ix-tray{grid-area:3/2/4/3;align-self:center}
+.b1-ix.ix-frame>.ix-bottom{grid-area:3/3/4/5;justify-self:end;width:auto;min-height:0}
+.b1-ix.ix-frame>.ix-bag,.b1-ix.ix-frame>.ix-actrow,.b1-ix.ix-frame>.ix-tray:not(.ix-tools){grid-column:1/-1;justify-self:center;width:auto}
+.b1-ix.ix-frame .ix-stage,.b1-ix.ix-frame.ix-wide .ix-stage{width:min(100cqw,calc(100cqh * var(--ar)));height:auto;max-width:none;flex:none}
+.b1-ix.ix-frame .ix-card{box-shadow:none;border-radius:0}
+.b1-ix.ix-frame .ix-face{border-radius:0}
+.b1-ix.ix-frame .ix-front{box-shadow:none}
+.b1-ix.ix-frame .ix-top{display:flex;align-items:center;gap:10px;padding:6px 10px 6px 14px}
+.b1-ix .ix-crumb{display:flex;align-items:center;gap:8px;font:400 17px/1 'GA Cormorant',Georgia,serif!important;letter-spacing:0!important;color:#d9ceb8!important;white-space:nowrap}
+.b1-ix .ix-crumb svg{width:20px;height:20px;color:#d8b46a}
+.b1-ix .ix-crumb i{font-style:normal;color:#d8b46a;margin:0 2px}
+/* Not paneli */
+.ix-side{position:relative;display:flex;flex-direction:column;gap:12px;min-height:0;overflow:auto;padding:16px 16px 14px;box-sizing:border-box;border:1px solid #d8b46a88;border-radius:10px;
+  background:linear-gradient(180deg,#0b1f28f5,#07141af5);color:#efe6d2;touch-action:pan-y;-webkit-user-select:text;user-select:text}
+.ix-side h4{display:flex;align-items:center;gap:10px;margin:0;padding-bottom:10px;font:600 21px/1.15 'GA Cormorant',Georgia,serif;color:#efe6d2;border-bottom:1px solid #d8b46a55;position:relative}
+.ix-side h4::after{content:'';position:absolute;left:50%;bottom:-4px;width:7px;height:7px;transform:translateX(-50%) rotate(45deg);border:1px solid #d8b46a;background:#0a1d25}
+.ix-side h4 svg{width:24px;height:24px;flex:none;color:#d8b46a}
+.b1-ix .ix-side .ix-prompt{flex:none;margin:0;font-size:15.5px;line-height:1.45;color:#efe6d2;text-shadow:none}
+.b1-ix .ix-side .ix-note{width:auto;max-height:none;overflow:visible;opacity:1;transform:none;border:0;padding:0;background:none;pointer-events:auto;display:flex;flex-direction:column;gap:8px}
+.ix-side .ix-note article{border-left:2px solid #d8b46a;padding:6px 10px;background:#0a1d25}
+.ix-side .ix-note article.new{animation:ixNoteIn .45s ease-out both}
+@keyframes ixNoteIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.ix-side .ix-note small{margin:0}
+.ix-side .ix-empty{margin:0;font-size:14px;color:#a9b6b3;font-style:italic}
+.ix-prog{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;border-top:1px solid #d8b46a44;font-size:14px;color:#d9ceb8}
+.ix-prog:empty{display:none}
+.ix-dots{display:flex;gap:7px}
+.ix-dots i{width:12px;height:12px;border-radius:50%;border:1.5px solid #d8b46a;box-sizing:border-box}
+.ix-dots i.on{background:#d8b46a}
+.ix-checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.ix-checks li{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #d8b46a44;border-radius:8px;background:#0a1d25;font-size:14.5px;color:#a9b6b3}
+.ix-checks li i{width:18px;height:18px;border-radius:50%;border:1.5px solid #6d7a7d;flex:none;box-sizing:border-box}
+.ix-checks li.ok{color:#efe6d2}
+.ix-checks li.ok i{border-color:#d8b46a;background:#d8b46a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='m6 12 4 4 8-8' fill='none' stroke='%23191307' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+/* Konuşma satırı panelin içinde (alt çubuğu ve görüntüyü örtmez) */
+html body .ix-side #b1-bark{position:static!important;display:none;transform:none!important;left:auto;width:auto!important;max-width:none!important;min-height:0!important;margin:0;padding:10px 12px!important;
+  border:1px solid #d8b46a66;border-radius:8px!important;background:#0a1d25!important;text-align:left!important;box-shadow:none;font-size:14.5px!important;line-height:1.4!important}
+html body .ix-side #b1-bark.on{display:block;opacity:1}
+html body .ix-side #b1-bark b{display:block;color:#e7c98b;font-weight:600;margin-bottom:2px}
+/* Alt çubuk */
+.b1-ix .ix-goback{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 16px;border-radius:8px;border:1px solid #d8b46a99;background:#07161de6;color:#efe6d2;font:500 17px/1 'GA Cormorant',Georgia,serif;cursor:pointer}
+.b1-ix .ix-goback svg{width:18px;height:18px}
+.b1-ix.ix-frame .ix-bottom{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.b1-ix.ix-frame .ix-bottom .ix-subs{order:-1}
+.b1-ix .ix-flipbtn{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 14px;border-radius:8px;border:1px solid #d8b46a99;background:#07161de6;color:#efe6d2;font:500 16px/1 'GA Cormorant',Georgia,serif;cursor:pointer}
+.b1-ix .ix-flipbtn svg{width:18px;height:18px}
+.b1-ix.ix-frame .ix-adli{min-height:42px;padding:8px 18px;border-radius:8px;font:600 16px/1 'GA Cormorant',Georgia,serif}
+/* Fotoğrafın arka yüzü ön yüzle aynı ölçek ve konumda (görseldeki fotoğraf kenarları) */
+.b1-ix .ix-back:has(.ix-paper.photo){inset:4.1% 4.7% 4.1% 4.6%;border-radius:10px}
+.b1-ix .ix-back .ix-paper.photo{border-width:clamp(8px,1.6cqw,14px);font-size:clamp(16px,5.2cqw,34px)}
+/* Fiş: dar, doğal termal kâğıt görüntü alanında; seçim altın vurgu; kontroller sağ panelde */
+.b1-ix.ix-reading .ix-stage{filter:brightness(.45) blur(1px);transition:filter .3s}
+.b1-ix .ix-view .ix-doc{width:min(74cqw,360px);max-height:92cqh;padding:16px 18px 20px;border-radius:2px;color:#2a2418;
+  background:radial-gradient(120% 60% at 30% 10%,#fffdf6,transparent 70%),repeating-linear-gradient(0deg,#0000 0 3px,#8a7a5c08 3px 4px),linear-gradient(176deg,#f4eedf,#e8dfc9 55%,#efe7d4);
+  box-shadow:0 18px 40px #000c,0 2px 0 #fff8 inset;clip-path:polygon(0 1.5%,4% 0,9% 1.2%,15% .2%,22% 1.4%,30% .3%,38% 1.2%,46% 0,54% 1.3%,62% .2%,70% 1.1%,78% 0,86% 1.2%,93% .2%,100% 1%,100% 98.6%,95% 100%,88% 98.8%,80% 100%,72% 98.7%,64% 99.9%,56% 98.8%,48% 100%,40% 98.7%,32% 99.8%,24% 98.8%,16% 100%,8% 98.7%,0 99.6%);
+  transform:rotate(-1.2deg);animation:ixDocIn .35s ease-out both}
+@keyframes ixDocIn{from{opacity:0;transform:rotate(-1.2deg) translateY(14px) scale(.96)}to{opacity:1;transform:rotate(-1.2deg)}}
+.b1-ix .ix-view .ix-doc small{font:700 13px/1.2 'Courier New',ui-monospace,monospace;letter-spacing:.06em;color:#2a2418}
+.ix-doc-hint{margin:2px 0 8px;font:13px/1.35 'Courier New',ui-monospace,monospace;color:#4a3f2e}
+.b1-ix .ix-doc-lines button{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;min-height:32px;border-radius:4px;font:15px/1.25 'Courier New',ui-monospace,monospace}
+.b1-ix .ix-doc-lines button i{font-style:normal;color:#6b5a3f;font-family:Georgia,serif}
+.b1-ix .ix-doc-lines button.on{background:#f2d98ccc;box-shadow:0 0 0 1.5px #c9a24a,0 0 14px #e8c47c88}
+.ix-doc-side{display:flex;flex-direction:column;gap:10px}
+.ix-doc-side .ix-doc-h{margin:0;padding:10px 12px;border:1px solid #d8b46a88;border-radius:8px;background:#0a1d25;font:15px/1.3 system-ui,sans-serif;color:#d9ceb8}
+.ix-doc-side .ix-doc-h b{color:#e7c98b;font-size:17px;margin-left:4px}
+.ix-doc-t .sr{position:absolute;left:-9999px}
+.ix-doc-t textarea{width:100%;box-sizing:border-box;min-height:110px;resize:vertical;padding:10px 12px;border:1px solid #d8b46a66;border-radius:8px;background:#061118;color:#efe6d2;font:14.5px/1.4 system-ui,sans-serif}
+.ix-doc-t textarea::placeholder{color:#8fa09d}
+.b1-ix .ix-doc-side [data-take],.b1-ix .ix-doc-side [data-take].e1-primary{background:linear-gradient(180deg,#e4c47f,#ad8742)!important;color:#191307!important;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:8px;border:1px solid #d8b46a;background:linear-gradient(180deg,#2a2519,#15120c);color:#f0e2c0;font:600 18px/1 'GA Cormorant',Georgia,serif;cursor:pointer}
+.b1-ix .ix-doc-side [data-take] svg{width:18px;height:18px}
+/* Öğretici görüntü alanının içinde kalır */
+.b1-ix.ix-frame .ix-view>.ix-tut{border-radius:10px}
+/* Telefon, dikey: görüntü → not paneli → araçlar → dön / ana eylem */
+@media (max-width:700px){
+  .b1-ix.ix-frame{grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto auto;gap:7px;padding:max(6px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom))}
+  .b1-ix.ix-frame>.ix-top{grid-area:1/1/2/3;min-height:40px}
+  .b1-ix.ix-frame>.ix-view{grid-area:2/1/3/3;container-type:inline-size;display:block;max-height:52svh}
+  .b1-ix.ix-frame .ix-stage,.b1-ix.ix-frame.ix-wide .ix-stage{width:min(100cqw,calc(52svh * var(--ar)));margin:0 auto}
+  .b1-ix.ix-frame>.ix-side{grid-area:3/1/4/3;padding:10px 12px;gap:8px}
+  .b1-ix.ix-frame>.ix-tray{grid-area:4/1/5/3;justify-self:center}
+  .b1-ix.ix-frame>.ix-goback{grid-area:5/1/6/2}
+  .b1-ix.ix-frame>.ix-bottom{grid-area:5/2/6/3}
+  .ix-side h4{font-size:17px;padding-bottom:7px}.ix-side h4 svg{width:20px;height:20px}
+  .b1-ix .ix-side .ix-prompt{font-size:14px}
+  .b1-ix .ix-crumb span{display:none}
+  .b1-ix .ix-goback{min-height:40px;padding:6px 12px;font-size:15px}
+  .b1-ix .ix-flipbtn{min-height:40px;padding:6px 10px;font-size:14px}
+  .ix-doc-t textarea{min-height:56px}
+  .b1-ix .ix-view .ix-doc{padding:10px 12px 14px}
+  .b1-ix .ix-doc-lines button{min-height:26px;padding:4px 6px;font-size:13px}
+}
+/* Yatay telefon: yan panel dar, araçlar kompakt */
+@media (min-width:701px) and (max-height:520px){
+  .b1-ix.ix-frame{--side:clamp(200px,28vw,260px);gap:6px 8px;padding:6px 10px}
+  .b1-ix.ix-frame>.ix-top{min-height:36px}
+  .b1-ix .ix-crumb{font-size:14px!important}
+  .ix-side{padding:10px;gap:8px}.ix-side h4{font-size:16px}
+  .b1-ix .ix-side .ix-prompt{font-size:13.5px}
+  .b1-ix .ix-goback,.b1-ix .ix-flipbtn{min-height:36px;padding:4px 10px;font-size:14px}
+}
+/* Yatık şişe: görsel 90° döner (bölgeler veri tarafında aynı döndürmeyle), ıslak taşta gölge */
+.b1-ix.ix-lie .ix-inner{transform:rotate(-90deg) scale(.96);filter:drop-shadow(-10px 0 8px #000a) drop-shadow(-3px 0 2px #000c)}
+.b1-ix.ix-lie .ix-lens .ix-inner{filter:none}
+/* Yakın bakış (kedi kapları, şerit): kırpılmış sahne + nesne katmanı aynı konumda */
+.b1-ix.ix-viewonly .ix-vsp{position:absolute;pointer-events:none;object-fit:fill}
+.b1-ix.ix-viewonly .ixv-shadow{filter:drop-shadow(0 5px 4px #000b)}
+.b1-ix.ix-viewonly .ix-foot{margin:0;font-size:13.5px;color:#a9b6b3;font-style:italic}
+.b1-ix.ixv-serit .ix-inner{animation:ixvZoom 1.1s cubic-bezier(.2,.7,.2,1) both;transform-origin:70% 45%}
+.b1-ix.ixv-serit .ixv-person{filter:drop-shadow(0 10px 14px #000c);animation:ixvIn .7s .25s ease-out both}
+@keyframes ixvZoom{from{transform:scale(1.12)}to{transform:none}}
+@keyframes ixvIn{from{opacity:0;transform:translateY(3%)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.b1-ix.ixv-serit .ix-inner,.b1-ix.ixv-serit .ixv-person{animation:none}}
+.ixv-who{display:flex;flex-direction:column;gap:2px;margin:0;padding:10px 12px;border:1px solid #d8b46a55;border-radius:8px;background:#0a1d25}
+.ixv-who b{font:600 19px/1.1 'GA Cormorant',Georgia,serif;color:#efe6d2}.ixv-who span{font-size:13.5px;color:#a9b6b3}
+.b1-ix .ixv-meet{min-height:44px;padding:8px 20px;border-radius:8px;background:linear-gradient(180deg,#e4c47f,#ad8742)!important;color:#191307!important;border:1px solid #d8b46a!important;font:600 18px/1 'GA Cormorant',Georgia,serif!important}
+.ix-fx.clear .ix-dark,.ix-fx.clear .ix-uv{opacity:0!important;transition:opacity .7s ease}
+@media (max-width:700px){
+  .b1-ix.ix-frame>.ix-view{max-height:44svh}
+  .b1-ix.ix-frame .ix-stage,.b1-ix.ix-frame.ix-wide .ix-stage{width:min(100cqw,calc(44svh * var(--ar)))}
+  .b1-ix.ix-frame.ix-reading>.ix-view{max-height:38svh}
+  .b1-ix.ix-frame.ix-reading .ix-stage{width:min(100cqw,calc(38svh * var(--ar)))}
+  .b1-ix.ix-frame.ix-reading .ix-view .ix-doc{max-height:36svh;overflow:auto}
+  .b1-ix.ix-frame>.ix-side{min-height:96px}
+}

@@ -41,7 +41,7 @@
   const AREA_SCAN = {
     sokak: {
       merdiven: { tool: 'buyutec', box: [53, 58, 16, 10], ms: 800, obj: 'merdiven', flag: 'merdiven', t: 'Basamak kenarlarındaki yosun bozulmamış; taşta ne kan var ne sürtünme izi.' },
-      kedi: { tool: 'buyutec', box: [14, 66.5, 9, 8.5], ms: 700, obj: 'kedi', flag: 'kedi', t: 'Mama taze, henüz şişmemiş: biri burayı bu sabah beslemiş.' },
+      kedi: { tool: 'buyutec', box: [14, 66.5, 9, 8.5], ms: 700, obj: 'kedi', flag: 'kedi', t: 'Mama taze görünüyor, henüz şişmemiş: yakın zamanda biri burayı beslemiş olabilir.' },
       gecit: { tool: 'fener', box: [73, 46, 8, 26], ms: 900, t: 'Dar, karanlık bir aralık. Yerdeki ıslak ayak izleri birbirine karışmış.' },
       afis: { tool: 'fener', box: [16, 9, 17, 38], ms: 900, t: 'Islak afişlerin ardında taş duvardan başka bir şey yok.' },
     },
