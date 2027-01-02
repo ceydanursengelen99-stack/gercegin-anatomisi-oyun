@@ -92,11 +92,12 @@ const AREAS = {
     name: 'Asmalı Merdiven', short: 'Sokak', img: 'sahne_sokak', light: 'rain', dlg: 'sokak',
     objects: [
       { id: 'kurban', name: 'Kurban', box: [33, 67, 22, 16], kind: 'victim', stay: true, text: 'Elli yaşlarının sonunda bir adam; eski, lacivert bir palto. Merdivenin dibindeki sahanlıkta yüzüstü yatıyor. Paltodan keskin bir rakı kokusu yükseliyor.' },
-      { id: 'o_sise', ev: 'sise', box: [61.4, 70.4, 3.5, 5.5] },
+      // Nihai açılış: şişe ıslak zeminde yatay (katman + temas gölgesi); kedi kapları sol duvarın dibinde
+      { id: 'o_sise', ev: 'sise', box: [61.25, 74.1, 3.47, 2.13] },
       { id: 'o_cuzdan', ev: 'cuzdan', in: 'kurban', box: [43.2, 76.1, 2.5, 2.9], needs: 'victim' },
       { id: 'o_kumas', ev: 'kumas', in: 'kurban', hide: true, box: [39.7, 71.3, 1.9, 2.4], needs: 'victim' },
       { id: 'o_foto', ev: 'foto', in: 'kurban', hide: true, box: [41.3, 78.1, 2.4, 3.0], needs: 'ev:cuzdan' },
-      { id: 'kedi', name: 'Kedi kapları', box: [14.5, 80.5, 5.5, 4.4], sets: 'kedi', stay: true, text: 'Duvarın dibinde iki temiz kap; biri mamayla dolu. Mama taze, henüz şişmemiş: biri burayı bu sabah beslemiş.' },
+      { id: 'kedi', name: 'Kedi kapları', box: [16, 69.5, 4.9, 4.1], sets: 'kedi', stay: true, text: 'Duvarın dibinde iki temiz kap; biri mamayla dolu. Mama taze, henüz şişmemiş: biri burayı bu sabah beslemiş.' },
       { id: 'merdiven', name: 'Taş basamaklar', box: [53, 58, 16, 10], sets: 'merdiven', text: 'Yüz yıllık taş basamaklar. Sabahtan beri yağmur yağıyor; ama Sami’nin başının olduğu yerde ne kan var ne sürtünme izi. Basamak kenarlarındaki yosun bozulmamış.' },
       { id: 'cayocagi', name: 'Çay ocağı', box: [86, 22, 13, 38], meet: 'hasan', text: 'Hasan Yıldız’ın küçük çay ocağı. Camı buğulu; Hasan içeride ellerini ısıtıyor, seninle konuşmayı bekliyor.' },
       { id: 'serit', name: 'Şerit ve kalabalık', box: [0, 12, 10, 16], meet: 'ece', text: 'Güvenlik şeridinin ötesinde birkaç meraklı. Aralarında, devriyeye “bu sabah onu gördüm” diyen sırt çantalı bir öğrenci var: Ece Acar.' },
@@ -814,7 +815,7 @@ const KISA_DLG = {
   merkez_hazir: [['oyuncu', 'Hazırım. Beyoğlu’na gidiyorum.', 'notr'], [0, 'Güzel. Defne ve İdil seninle; Atlas ve Rauf buradan destek verecek.', 'gulumseme']],
   pano_kaza: [[1, 'Kaza mı? Şişeden içilmemiş, kanda alkol yok, beden taşınmış.', 'ciddi']],
   merkez_ekipman: [['oyuncu', 'Önce ekipmanımı kontrol edeyim.', 'notr'], [1, 'Eldiven, poşet, büyüteç, kamera. İyi alışkanlık.', 'gulumseme']],
-  sokak: [[1, 'Yağmur izleri siliyor. Önce kurbana bak.', 'ciddi'], [0, 'Takılırsan ipucu iste; bu dosyada ücretsiz.', 'notr']],
+  sokak: [[0, 'Yağmur izleri siliyor. Önce kurbana bak.', 'ciddi'], [0, 'Takılırsan ipucu iste; bu dosyada ücretsiz.', 'notr']],
   kurban: [
     [1, 'Yaka rakı kokuyor ama ağzında koku yok. İçki üstüne dökülmüş.', 'dusunme'],
     [1, 'Başın arkasında köşeli bir darbe var; ama sahanlık tertemiz. Bu tutmuyor. Cüzdanına bak.', 'ciddi'],

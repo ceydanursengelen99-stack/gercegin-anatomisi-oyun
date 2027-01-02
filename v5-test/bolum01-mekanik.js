@@ -19,8 +19,10 @@ const E = () => K.E();
 // ---------------------------------------------------------------------------
 const AR_CROP = 4 / 3;
 const VIS = {
-  kurban: { img: 'kurban_sami', z: { bak: [10, 20, 80, 60], dugme: [17, 18, 72, 40] }, // V4.2: “Paltoyu tara” → paltonun tamamı
-    sp: { cuzdan: { img: 'nesne_o_cuzdan', at: [56, 51, 15, 8.4], rot: -8 }, dugme: { img: 'delil_kumas', at: [44, 50, 5, 5], rot: 20, faint: true } } },
+  // Nihai açılış: geniş (16:9) inceleme. Arka plan olay yeri görselinin kurban çevresi (aynı ışık ve zemin), kurban sahnedeki
+  // tam boy katmanın aynısı (kıyafet, duruş aynı; ayaklar dahil). Cüzdan ve kumaş sahnedeki konumlarından bu kadraja taşındı.
+  kurban: { scene: 'sahne_sokak', focus: [27, 57, 34, 34], car: 16 / 9, wide: true, z: { bak: [17, 29, 65, 47], dugme: [28, 30, 30, 38] },
+    sp: { _kurban: { img: 'nesne_kurban', at: [17.6, 29.4, 64.7, 47.1] }, cuzdan: { img: 'nesne_o_cuzdan', at: [47.6, 56.8, 7.35, 7.3] }, dugme: { img: 'delil_kumas', at: [37.6, 41.2, 5, 8.9], rot: 20, faint: true } } },
   // GR3: cüzdan yerde, ıslak kaldırımın üstünde (siyah kart yok). Fiş ve kimlik ayrı katman: incelenen parça cüzdandan çıkıp yanına konur.
   'ev:cuzdan': { img: 'cuzdan_bos', yerde: 'sahne_sokak', z: { fis: [8, 30, 36, 46], kimlik: [54, 26, 38, 52] },
     // A3: fiş okunur belge; oyuncu not alacağı satırı kendisi seçer (otomatik açıklama yok). need: gözlemi veren satır
@@ -135,6 +137,8 @@ function lanePush(x) {
 }
 // now: oyuncunun doğrudan isteğine cevap (ipucu): sırayı beklemez, ekrandakinin yerine hemen çıkar
 mek.bark = function (who, text, now) {
+  // Yeni kayıtta tanışılmamış ekip üyesinin ilk kısa yorumundan önce kendini tanıtması (bolum01-beyoglu.js MEET)
+  const mi = K.meetFirst?.(who); if (mi) mek.bark(who, mi, now);
   const sp = GA.speakerInfo ? GA.speakerInfo(who) : { name: '' };
   if (now) { lane = lane.filter((y) => y.text !== text); lane.unshift({ name: sp.name, text, urgent: true }); clearTimeout(barkT); document.getElementById('b1-bark')?.classList.remove('on'); laneNext(); return; }
   lanePush({ name: sp.name, text, pg: curPage(), ix: ixOpen() });
@@ -174,7 +178,7 @@ function src(id) { return K.art(id); }
 function visHtml(id, v) {
   let base;
   if (v.scene) {
-    const f = v.focus, fh = f[2] * 16 / 9 / AR_CROP;
+    const f = v.focus, fh = f[2] * 16 / 9 / (v.car || AR_CROP);
     base = `<img class="ix-bg" src="${src(v.scene)}" alt="" draggable="false" style="width:${10000 / f[2]}%;left:${-f[0] * 100 / f[2]}%;top:${-f[1] * 100 / fh}%">`;
   } else base = `<img class="ix-img" src="${src(v.img)}" alt="" draggable="false">${v.imgOpen ? `<img class="ix-img ix-open" src="${src(v.imgOpen)}" alt="" draggable="false">` : ''}`;
   const sp = Object.entries(v.sp || {}).map(([k, x]) => spHtml(k, x.hit && v.imgTaken ? { ...x, taken: v.imgTaken } : x)).join('');
@@ -215,22 +219,43 @@ mek.inspect = function (id, sub) {
   if (!sub) stack.length = 0;
   closeDom();
   const v = VIS[id] || {};
-  const ar = v.scene ? AR_CROP : (v.ar || 1);
+  const ar = v.scene ? (v.car || AR_CROP) : (v.ar || 1);
   const root = document.createElement('div');
   root.id = 'b1-ix'; root.className = 'b1-ix';
   if (v.slit) root.classList.add('slit');
   if (id === 'ev:foto' && known('ikiYazi')) root.classList.add('yazi-ok'); // numara bulunduktan sonra okunur kalır
   if (known('siseEtiket')) root.classList.add('etiket-ok'); // şişe etiketindeki el yazısı da öyle
   if (v.yerde) { root.classList.add('ix-yerde'); root.style.setProperty('--yer', `url(${src(v.yerde)})`); }
+  if (v.wide) root.classList.add('ix-wide');
   root.innerHTML = `<div class="ix-top"><small>İNCELEME</small><b>${K.esc(titleOf(id))}</b><button class="ix-x" aria-label="Sahneye dön">×</button></div>
     <div class="ix-stage" style="--ar:${ar}"><div class="ix-card"><div class="ix-face ix-front"><div class="ix-inner">${visHtml(id, v)}</div>${v.slit ? DOOR : ''}</div>${v.back ? `<div class="ix-face ix-back">${BACK[v.back]}</div>` : ''}</div><div class="ix-fx"></div></div>
-    <div class="ix-bottom"><p class="ix-prompt" aria-live="polite"></p><button class="ix-kb">Uygula</button></div>
+    <div class="ix-bottom"><p class="ix-prompt" aria-live="polite"></p><button class="ix-kb">Uygula</button><button type="button" class="ix-end">İncelemeyi bitir</button></div>
     <div class="ix-note" aria-live="polite"></div>`;
   document.body.append(root);
-  cur = { id, root, stage: root.querySelector('.ix-stage'), card: root.querySelector('.ix-card'), inner: root.querySelector('.ix-inner'), flipped: false, off: [] };
+  cur = { id, root, tray: root.querySelector('.ix-tools'), stage: root.querySelector('.ix-stage'), card: root.querySelector('.ix-card'), inner: root.querySelector('.ix-inner'), flipped: false, off: [] };
   root.querySelector('.ix-x').onclick = () => mek.close();
   root.addEventListener('pointerdown', (ev) => { if (ev.target === root) mek.close(); });
   root.querySelector('.ix-kb').onclick = () => kbDo();
+  root.querySelector('.ix-end').onclick = (ev) => { ev.stopPropagation(); mek.close(); };
+  // Nihai açılış: her incelemede aynı araç sırası (El · Fener · Büyüteç; gerekiyorsa UV). Araç adımında doğru araç
+  // seçilir (H.tool); diğer adımlarda El etkin, Fener görüntüyü aydınlatır, gereksiz araç nazik bir not verir.
+  const usesUv = X[id].steps.some((x) => x.kind === 'tool'); // araç adımında büyüteç ve UV birlikte sunulur (doğru aracı oyuncu seçer)
+  const tray = document.createElement('div'); tray.className = 'ix-tray ix-tools'; tray.setAttribute('role', 'toolbar'); tray.setAttribute('aria-label', 'Araçlar');
+  tray.innerHTML = [['el', 'El'], ['fener', 'Fener'], ['buyutec', 'Büyüteç'], ...(usesUv ? [['uv', 'UV lambası']] : [])]
+    .map(([k, n]) => `<button type="button" data-tool="${k}"${k === 'el' ? ' class="on"' : ''}>${({ el: K.UI?.hand, fener: K.UI?.torch, buyutec: K.UI?.lens })[k] || `<i class="ix-ti ti-${k}" aria-hidden="true"></i>`}<span>${n}</span></button>`).join('');
+  root.querySelector('.ix-bottom').before(tray);
+  cur.tray = tray;
+  tray.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-tool]'); if (!b || !cur) return;
+    ev.stopPropagation();
+    const st = curStep();
+    tray.querySelectorAll('.no').forEach((x) => x.classList.remove('no'));
+    if (b.dataset.tool === 'fener') { const lit = cur.root.classList.toggle('ix-lit'); b.classList.toggle('on', lit); prompt(lit ? 'Fener açık: görüntü aydınlandı.' : (st?.label || '')); return; }
+    tray.querySelectorAll('[data-tool]:not([data-tool=fener])').forEach((x) => x.classList.remove('on'));
+    if (b.dataset.tool === 'el') { b.classList.add('on'); prompt(st?.label || ''); return; }
+    b.classList.add('no'); tray.querySelector('[data-tool=el]').classList.add('on');
+    prompt(`${b.textContent.trim()}: şimdilik gerek yok. ${st?.label || ''}`);
+  });
   document.addEventListener('keydown', onKey);
   // Bitmiş adımların kalıcı izleri (çekilmiş cüzdan, alınmış fotoğraf, çevrilmiş kâğıt)
   const at = Z.stepOf(E(), id), steps = X[id].steps;
@@ -362,6 +387,7 @@ function arm() {
   if (!cur) return;
   cur.off.forEach((f) => f()); cur.off = [];
   cur.stage.className = 'ix-stage';
+  if (cur.tray) { cur.tray.classList.remove('picked'); cur.tray.querySelectorAll('[data-tool]:not([data-tool=fener])').forEach((x) => x.classList.remove('on', 'no')); cur.tray.querySelector('[data-tool=el]')?.classList.add('on'); }
   cur.root.querySelector('.ix-fx').innerHTML = '';
   const st = curStep();
   if (!st) { showSummary(); return; }
@@ -373,7 +399,7 @@ function arm() {
   const armedAt = performance.now();
   on(cur.stage, 'click', (ev) => { if (mek._downAt < armedAt) { ev.stopPropagation(); ev.preventDefault(); } }, true);
   // Yönlendirme oku her hareketin (büyüteç ve UV ayrı ayrı) ilk kullanımında bir kez çıkar
-  const gk = st.kind === 'tool' ? 'tool:' + st.tool : st.kind, firstUse = GA.help() !== 'uzman' && !(E().guided || []).includes(gk);
+  const gk = st.kind === 'tool' ? 'tool:' + st.tool : st.kind, firstUse = GA.help() === 'caylak' || (GA.help() !== 'uzman' && !(E().guided || []).includes(gk));
   (H[st.kind] || H.look)(st);
   tut(st.kind);
   if (firstUse) { guide(st); cur.off.push(() => { if (cur && curStep()?.id !== st.id) { const c = E(); if (!(c.guided || []).includes(gk)) { c.guided = (c.guided || []).concat(gk); K.persist(); } } }); }
@@ -634,15 +660,19 @@ H.rotate = function (st) {
 const TOOLS = [['buyutec', 'Büyüteç'], ['uv', 'UV lambası']];
 H.tool = function (st) {
   // V4.1: araç tepsiden seçilir; doğru araç seçilmeden tarama başlamaz. Yanlış araç cezasız, nazik bir not.
-  const tray = document.createElement('div'); tray.className = 'ix-tray';
-  tray.innerHTML = TOOLS.map(([k, n]) => `<button data-tool="${k}"><i class="ix-ti ti-${k}" aria-hidden="true"></i>${n}</button>`).join('');
-  cur.root.querySelector('.ix-bottom').after(tray);
-  cur.off.push(() => tray.remove());
+  let tray = cur.tray;
+  if (!tray) {
+    tray = document.createElement('div'); tray.className = 'ix-tray';
+    tray.innerHTML = TOOLS.map(([k, n]) => `<button data-tool="${k}"><i class="ix-ti ti-${k}" aria-hidden="true"></i>${n}</button>`).join('');
+    cur.root.querySelector('.ix-bottom').after(tray);
+    cur.off.push(() => tray.remove());
+  } else tray.querySelectorAll('[data-tool]:not([data-tool=fener])').forEach((x) => x.classList.remove('on'));
   const stepId = st.id;
   tray.querySelectorAll('[data-tool]').forEach((b) => on(b, 'click', (ev) => {
+    if (b.dataset.tool === 'fener') return; // fener ışığı sıranın kendi işidir (olay yukarı geçer)
     ev.stopPropagation();
     if (!cur || curStep()?.id !== stepId) return;
-    tray.querySelectorAll('.on').forEach((x) => x.classList.remove('on'));
+    tray.querySelectorAll('[data-tool]:not([data-tool=fener])').forEach((x) => x.classList.remove('on'));
     if (b.dataset.tool !== st.tool) { b.classList.add('no'); prompt(`${b.textContent.trim()}: bu yüzeyde bir şey göstermiyor. Başka bir araç dene.`); return; }
     b.classList.add('on'); tray.classList.add('picked'); prompt(st.label || '');
     if (!cur.toolOn) { cur.toolOn = true; toolScan(st); }

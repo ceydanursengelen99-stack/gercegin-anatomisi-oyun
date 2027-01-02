@@ -106,9 +106,6 @@
     const im = $('#avatar-preview-img'); if (im && i >= 0 && playerArts[i]) { im.onerror = null; if (im.getAttribute('src') !== playerArts[i]) im.src = playerArts[i]; im.alt = looks[i] || ''; }
     const ln = $('#am-selline'); if (ln) ln.innerHTML = i >= 0 ? `<i>Seçilen görünüm</i> ${esc(looks[i] || '')}` : '';
     ccLabels();
-    const mini = $('#am-idmini');
-    if (mini) { const mi = $('img', mini); if (i >= 0 && playerArts[i] && mi.getAttribute('src') !== playerArts[i]) mi.src = playerArts[i]; $('.cc-idname', mini).textContent = ($('.create-character input[name=name]')?.value || '').trim(); }
-    const cn = $('#cc-card .cc-idname'); if (cn) cn.textContent = ($('.create-character input[name=name]')?.value || '').trim();
   }
   function createScreen() {
     const m = $('#main'); if (!m || !m.classList.contains('cc-v5')) return;
@@ -123,9 +120,6 @@
       const cap = document.createElement('div'); cap.className = 'am-pcap'; cap.innerHTML = '<i>Seçilen görünüm</i>'; fr.after(cap); if (lb) cap.append(lb);
     }
     if (form && !$('#am-selline', form)) $('.avatar-studio', form)?.insertAdjacentHTML('afterend', '<p id="am-selline" aria-hidden="true"></p>');
-    // Revizyon 03: 2. adım araştırmacı kimliği. Geniş ekranda sağdaki çerçeve kimlik kartına dönüşür; dar ekranda panel içinde küçük kimlik.
-    if (pv && !$('.am-idhead', pv)) $('.am-pframe', pv)?.insertAdjacentHTML('beforebegin', '<div class="am-idhead" aria-hidden="true"><img src="anamenu/amblem.webp" alt=""><span>Araştırmacı kimliği</span></div>');
-    if (form && !$('#am-idmini', form)) $('#ga-idpath', form)?.insertAdjacentHTML('beforebegin', '<div id="am-idmini" aria-label="Araştırmacı kimliği"><div class="am-pframe"><img alt=""></div><div><small>Araştırmacı kimliği</small><b class="cc-idname"></b><i class="cc-idrole">Yeni araştırmacı</i></div></div>');
     const nm = form?.elements.name;
     if (nm && !nm._amId) { nm._amId = true; nm.addEventListener('input', ccSync); }
     if (!window._amLook && window.chooseLook) { const ol = window.chooseLook; window._amLook = true; window.chooseLook = (i) => { ol(i); if (page === 'create') ccSync(); }; }
@@ -244,6 +238,7 @@
     { k: 'torba', n: 'Delil torbaları', d: 'Toplanan her delil ayrı torbada, mühürlü saklanır. Oyunda Çanta bu torbaları tutar.', w: 'Çanta', at: [74, 41, 19, 22] },
     { k: 'telefon', n: 'Görev telefonu', d: 'Ekip bildirimleri ve laboratuvar sonuçları buraya gelir.', w: 'Ekip mesajları', at: [81, 66, 14, 20] },
   ];
+  GA.kitItems = () => EQ; // açılıştaki isteğe bağlı ekipman kontrolü aynı listeyi kullanır
   let eqSel = 'buyutec';
   function eqDemo(x) {
     if (x.demo === 'lens') return '<div class="eq-demo eq-lens" data-demo="lens"><p class="eq-tiny">Fiş no 0724 · Kasiyer: M.</p><i class="eq-glass"><b>Fiş no 0724 · Kasiyer: M.</b></i><small>Merceği yazının üstünde gezdir</small></div>';

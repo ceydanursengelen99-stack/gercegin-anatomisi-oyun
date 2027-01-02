@@ -455,74 +455,6 @@ html[data-page=create] #main.am-create>.cc-prev img{display:block;width:100%;hei
   #main.am-create .look-card span{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15;display:flex;align-items:center;justify-content:center;flex:1}
 }
 @media(max-width:650px){#main.am-create .create-character form.ga-step1{grid-template-columns:1fr}}
-/* ==== Revizyon 03: 2. adım araştırmacı kimliği ====
-   Uzmanlık burada seçilmez. Sol: başlık + seni bekleyenler (bilgi listesi, düğme değil). Sağ: kimlik kartı
-   (orijinal görünüm dosyası, kare çerçeve, solma/maske/esnetme yok). Dar ekranda panel içinde küçük kimlik. */
-#main.am-create form.ga-step1 #ga-idpath,#main.am-create form.ga-step1 #am-idmini,#main.am-create #am-idmini{display:none}
-#main.am-create.cc-s2 #ga-summary,#main.am-create.cc-s2 #am-selline{display:none!important}
-#main.am-create.cc-s2 .create-character h2{margin-bottom:6px}
-#main.am-create.cc-s2 .create-character>p{display:block;margin:0 0 clamp(12px,2.6vh,26px);font:500 clamp(17px,2.3vh,21px)/1.35 'GA Cormorant',Georgia,serif;color:#e6dcc6}
-#main.am-create #ga-idpath{list-style:none;margin:0;padding:clamp(14px,2.4vh,24px) 0 0;display:grid;gap:clamp(8px,1.3vh,12px);position:relative}
-#main.am-create #ga-idpath::before{content:'◇';position:absolute;top:-2px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--gold);background:transparent;padding:0 10px;line-height:1}
-#main.am-create #ga-idpath::after{content:'';position:absolute;top:4px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--line) 12%,var(--line) 44%,transparent 47%,transparent 53%,var(--line) 56%,var(--line) 88%,transparent);pointer-events:none}
-#main.am-create #ga-idpath li{display:flex;align-items:center;gap:16px;padding:clamp(9px,1.5vh,14px) 18px;border:1px solid #c9b48a66;border-radius:6px;background:#081a21b3;font:600 clamp(18px,2.4vh,22px)/1.2 'GA Cormorant',Georgia,serif;color:var(--ivory)}
-#main.am-create #ga-idpath .cc-ico{display:flex;align-items:center;justify-content:center;width:38px;padding-right:14px;border-right:1px solid #c9b48a55;color:var(--gold2);font-style:normal}
-#main.am-create #ga-idpath .cc-ico svg{width:26px;height:26px}
-#main.am-create.cc-s2 .create-actions{padding-top:clamp(12px,2.4vh,22px);border-top:1px solid #c9a96140}
-html[data-page=create] #main.am-create.cc-s2 #create-submit{background:linear-gradient(180deg,#d9b66e,#a9843f)!important;border-color:#f0d79c!important;color:#1a1408!important;text-shadow:none}
-html[data-page=create] #main.am-create.cc-s2 #create-submit:hover{background:linear-gradient(180deg,#e6c47c,#b48e47)!important}
-/* Kimlik kartı (geniş ekran) */
-#main.am-create .am-idhead{display:none}
-html[data-page=create] #main.am-create.cc-s2>.cc-prev{background:linear-gradient(180deg,#0e2a33,#0a1f27);border:1px solid #d8b46a99;border-radius:14px;
-  box-shadow:0 26px 60px #000c,inset 0 0 0 5px #0a1f27,inset 0 0 0 6px #d8b46a66;padding:clamp(14px,2vh,22px) clamp(14px,1.4vw,22px) clamp(14px,2vh,22px);width:min(23vw,calc((100svh - 300px) * .72),420px)}
-html[data-page=create] #main.am-create.cc-s2>.cc-prev::before{content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%);width:26%;height:16px;border-radius:4px 4px 2px 2px;background:linear-gradient(180deg,#d9b66e,#8d6c30);box-shadow:0 2px 6px #0008}
-#main.am-create.cc-s2 .am-idhead{display:grid;justify-items:center;gap:6px;margin:4px 0 clamp(10px,1.6vh,16px)}
-html[data-page=create] #main.am-create>.cc-prev .am-idhead img{width:clamp(40px,5.6vh,58px);height:auto;aspect-ratio:auto;object-fit:contain;filter:drop-shadow(0 2px 4px #0008)}
-#main.am-create .am-idhead span{display:flex;align-items:center;gap:10px;width:100%;font:600 clamp(12px,1.6vh,15px)/1 'GA Cormorant',Georgia,serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ivory)}
-#main.am-create .am-idhead span::before,#main.am-create .am-idhead span::after{content:'';flex:1;height:1px;background:#d8b46a88}
-#main.am-create.cc-s2 .am-pcap{display:none}
-#main.am-create.cc-s2>.cc-prev .am-pframe{border:2px solid #d8b46acc;box-shadow:0 0 0 4px #0a1f27,0 0 0 5px #d8b46a55}
-#main.am-create.cc-s2 #cc-card{display:grid;justify-items:center;gap:2px;width:auto;margin:clamp(12px,1.8vh,18px) 0 0;padding:clamp(8px,1.4vh,14px) 12px;border:1px solid #b8995c;border-radius:6px;
-  background:linear-gradient(180deg,#efe6d2,#ddd0b2);box-shadow:inset 0 0 0 3px #efe6d2,inset 0 0 0 4px #b8995c88;color:#1c1a16;text-align:center}
-#main.am-create .cc-idname{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 clamp(22px,3.2vh,32px)/1.1 'GA Cormorant',Georgia,serif;color:#1c1a16;padding-bottom:4px;border-bottom:1px solid #1c1a1666;min-width:60%}
-#main.am-create .cc-idrole{font:italic 500 clamp(15px,2vh,19px)/1.2 'GA Cormorant',Georgia,serif;color:#2b2720;padding-top:2px}
-/* Dar ekran: panel içinde küçük kimlik kartı */
-@media(max-width:900px){
-  #main.am-create.cc-s2 #am-idmini{display:flex;align-items:center;gap:14px;margin:0 0 4px;padding:10px;border:1px solid #d8b46a99;border-radius:10px;background:linear-gradient(180deg,#0e2a33,#0a1f27);box-shadow:inset 0 0 0 3px #0a1f27,inset 0 0 0 4px #d8b46a55}
-  #main.am-create #am-idmini .am-pframe{flex:none;width:clamp(92px,26vw,150px);border:2px solid #d8b46acc}
-  #main.am-create #am-idmini img{display:block;width:100%;height:100%;aspect-ratio:1;object-fit:cover}
-  #main.am-create #am-idmini>div:last-child{flex:1;min-width:0;display:grid;gap:6px;padding:10px 12px;border-radius:6px;background:linear-gradient(180deg,#efe6d2,#ddd0b2);text-align:center}
-  #main.am-create #am-idmini small{font:600 10.5px/1 system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#6b5527}
-  #main.am-create #am-idmini .cc-idname{font-size:clamp(20px,5.6vw,28px);min-width:0}
-  #main.am-create #ga-idpath li{font-size:clamp(17px,4.6vw,20px)}
-}
-@media(max-width:650px) and (max-height:700px){
-  #main.am-create.cc-s2 .am-brand{display:none}
-  html[data-page=create] #main.am-create.cc-s2>.create-character{margin-top:10px}
-  #main.am-create.cc-s2 .create-character>p{margin-bottom:8px}
-  #main.am-create #ga-idpath{padding-top:12px;gap:6px}
-  #main.am-create #ga-idpath li{padding:7px 12px}
-}
-/* Telefon yatay: kimlik kartı sağda, yol listesi tek satır */
-@media(orientation:landscape) and (max-height:500px){
-  #main.am-create.cc-s2 .am-brand{display:none}
-  html[data-page=create] #main.am-create.cc-s2>.create-character{margin-top:8px;padding-top:10px}
-  #main.am-create.cc-s2 .create-character h2{font-size:22px;margin:2px 0 2px}
-  #main.am-create.cc-s2 .create-character>p{font-size:15px;margin-bottom:6px}
-  #main.am-create #ga-idpath{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:12px}
-  #main.am-create #ga-idpath li{padding:6px 8px;gap:8px;font-size:14px}
-  #main.am-create #ga-idpath .cc-ico{width:24px;padding-right:8px}
-  #main.am-create #ga-idpath .cc-ico svg{width:18px;height:18px}
-  #main.am-create.cc-s2 .create-actions{padding-top:8px;margin-top:8px}
-  html[data-page=create] #main.am-create.cc-s2>.cc-prev{top:18px;width:min(24vw,calc(100svh - 190px),210px);padding:8px 8px 8px;box-shadow:0 12px 30px #000c,inset 0 0 0 3px #0a1f27,inset 0 0 0 4px #d8b46a66}
-  html[data-page=create] #main.am-create.cc-s2>.cc-prev::before{display:none}
-  #main.am-create.cc-s2 .am-idhead{margin:0 0 5px;gap:2px}
-  html[data-page=create] #main.am-create>.cc-prev .am-idhead img{width:22px}
-  #main.am-create .am-idhead span{font-size:9px;gap:5px;letter-spacing:.1em}
-  #main.am-create.cc-s2 #cc-card{margin-top:6px;padding:4px 6px}
-  #main.am-create .cc-idname{font-size:16px;padding-bottom:2px}
-  #main.am-create .cc-idrole{font-size:12px}
-}
 /* ==== Revizyon 03: ilk dosya sonrası uzmanlık seçimi (tam ekran) ==== */
 #am-spec{--gold:#d8b46a;--gold2:#f0d79c;--ivory:#efe6d2;--line:#c9a96180;position:fixed;inset:0;z-index:9000;overflow:auto;color:var(--ivory);opacity:0;transition:opacity .35s;
   background:linear-gradient(90deg,#061219f2 0%,#061219d0 38%,#0612196e 56%,#06121926 66%,#06121966 100%),#06121a url(anamenu/ana_menu_ofis.webp) 60% 38%/cover no-repeat}
@@ -603,7 +535,6 @@ html[data-page=create] #main.am-create>.cc-prev .am-idhead img{width:clamp(40px,
   #am-spec .am-sp-info ul{font-size:11px;gap:2px}
   #am-spec .am-sp-info small{font-size:10.5px;margin-top:4px;padding-top:4px}
 }
-@media(orientation:landscape) and (max-height:500px){#main.am-create.cc-s2 #am-idmini{display:none}}
 /* Dikey telefon/tablet: başlık → kartlar → avantajlar → düğmeler sırası, kaydırmasız */
 @media(max-width:900px) and (orientation:portrait){
   #am-spec{display:flex;flex-direction:column;padding:calc(max(2.6vh,12px) + 58px) max(4vw,14px) 14px}

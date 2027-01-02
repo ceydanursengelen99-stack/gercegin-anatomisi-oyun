@@ -559,3 +559,44 @@ html body:has(.b1-ix) #b1-bark,html body:has(.b1-zihin) #b1-bark{top:auto!import
   html body:has(#b1-bar):has(.avl-gate .avl-strip) #b1-bark,html body.b1-play:has(#main):has(.avl-gate .avl-strip) #b1-bark{bottom:auto!important;top:0!important;min-height:var(--b1-top);border-radius:0;padding:6px 14px;display:flex;align-items:center;justify-content:center}
 }
 html body:has(#b1-bar) #b1-bark.on,html body.b1-play #b1-bark.on{background:#0b171e}
+
+/* ==== Nihai açılış · inceleme bileşeni (kurban, şişe, cüzdan, anahtar… aynı kabuk) ====
+   Petrol mavisi zemin, ince altın çizgi, fildişi yazı. Araçlar sahnenin altında; “İncelemeyi bitir” sağ altta. */
+.b1-ix{--ix-w:min(92vw,640px);background:radial-gradient(120% 90% at 50% 40%,#0b2029e6,#050c10f2)}
+.b1-ix.ix-wide{--ix-w:min(94vw,1180px,calc((100svh - 230px) * 16 / 9))}
+.b1-ix .ix-top,.b1-ix .ix-bottom,.b1-ix .ix-note{width:var(--ix-w)}
+.b1-ix .ix-top{padding:8px 12px;border:1px solid #d8b46a66;border-radius:10px;background:#0a1d25e6;align-items:center}
+.b1-ix .ix-top small{color:#d8b46a}
+.b1-ix .ix-top b{font-family:'GA Cormorant',Georgia,serif;font-weight:600;font-size:22px;color:#efe6d2}
+.b1-ix .ix-x{background:#07161d;border-color:#d8b46a88;color:#efe6d2}
+.b1-ix.ix-wide .ix-stage{width:var(--ix-w)}
+.b1-ix .ix-card{border-radius:10px;box-shadow:0 0 0 1px #d8b46aaa,0 18px 50px #000c}
+.b1-ix.ix-wide.on .ix-inner{animation:ixZoomIn 1.1s cubic-bezier(.2,.7,.2,1) both}
+@keyframes ixZoomIn{from{transform:scale(1.12);filter:brightness(.7)}to{transform:scale(1);filter:none}}
+.b1-ix.ix-lit .ix-inner{filter:brightness(1.28) contrast(1.04)}
+.b1-ix.ix-lit .ix-inner::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(60% 70% at 50% 55%,#fff3d022,transparent 70%)}
+.b1-ix .ix-tray.ix-tools{position:static;transform:none;order:0;align-self:center;display:flex;gap:8px;padding:6px;border-radius:12px;background:#07161de6;border:1px solid #d8b46a55;box-shadow:0 8px 24px #0008}
+.b1-ix .ix-tools button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:74px;min-height:52px;padding:4px 10px;border-radius:9px;border:1px solid #d8b46a44;background:#0b2029;color:#efe6d2;font-size:13px;cursor:pointer}
+.b1-ix .ix-tools button svg{width:20px;height:20px}
+.b1-ix .ix-tools button.on{border-color:#e4c47f;background:#1d3a44;box-shadow:inset 0 0 0 1px #e4c47f55}
+.b1-ix .ix-tools button.no{opacity:.55}
+.b1-ix .ix-tools button.ix-point{box-shadow:0 0 0 2px #f2cf6b,0 0 16px #f2cf6b88}
+.b1-ix .ix-prompt{color:#efe6d2;font-size:16px}
+.b1-ix .ix-end{flex:none;min-height:42px;padding:8px 18px;border-radius:8px;border:1px solid #d8b46a;background:linear-gradient(180deg,#e4c47f,#ad8742);color:#191307;font:600 16px/1 'GA Cormorant',Georgia,serif;cursor:pointer}
+.b1-ix .ix-note{background:#0a1d25ee;border-left-color:#d8b46a}
+.b1-ix .ix-note b{color:#e7c98b}
+@media(max-width:700px),(max-height:520px){
+  .b1-ix.ix-wide{--ix-w:min(96vw,calc((100svh - 190px) * 16 / 9))}
+  .b1-ix .ix-top{padding:4px 8px}.b1-ix .ix-top b{font-size:18px}
+  .b1-ix .ix-tools button{min-width:60px;min-height:44px;font-size:12px}
+  .b1-ix .ix-end{padding:6px 12px;font-size:14px;min-height:38px}
+  .b1-ix .ix-prompt{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.b1-ix.ix-wide.on .ix-inner{animation:none}}
+/* Küçük sahnede (telefon, geniş kurban görünümü) öğretici katmanı sahnenin içinde kalır */
+@media (max-width:700px),(max-height:520px){
+  .ix-tut{gap:4px;padding:8px 10px}
+  .ix-tut p{font-size:13.5px;line-height:1.3}
+  .ix-tut small{font-size:10.5px}
+  .ix-tut-hand{width:120px;height:64px}.ix-tut-hand i{left:20px;top:18px;width:26px;height:26px}
+}

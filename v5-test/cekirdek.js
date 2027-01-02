@@ -113,7 +113,8 @@ GA.useHint = function (e, key) {
   return null;
 };
 GA.fmtMin = (m) => (Math.round(m * 10) / 10).toLocaleString('tr-TR') + ' dk';
-GA.HELP_NAMES = { caylak: 'Çaylak', arastirmaci: 'Araştırmacı', uzman: 'Uzman' };
+// Görünen adlar (iç kimlikler ve davranışlar aynı): Rehberli = eski Çaylak, Dengeli = eski Araştırmacı, Bağımsız = eski Uzman
+GA.HELP_NAMES = { caylak: 'Rehberli', arastirmaci: 'Dengeli', uzman: 'Bağımsız' };
 GA.help = () => (HELP_LEVELS.includes(s?.help) ? s.help : 'arastirmaci');
 // V4.2: cihaz diline göre talimat (fare: tıkla, dokunmatik: dokun)
 GA.mouse = () => !!window.matchMedia?.('(hover: hover) and (pointer: fine)').matches;
@@ -253,8 +254,8 @@ function say(lines, opts = {}) {
 }
 function ctlHtml(last) {
   // Sade kutu: Devam/Kapat (ya da seçenekler), Atla ve “⋯” (ikincil ayarlar açılır menüde)
-  return `${last && Q.opts.choices ? Q.opts.choices.map((c, j) => `<button class="e1-primary" data-c="${j}">${esc(c[0])}</button>`).join('') : `<button class="e1-primary" data-next>${last ? 'Kapat' : 'Devam'}</button>`}
-        ${last ? '' : '<button data-skip title="Konuşmayı geç (metin kayıtta kalır)"><span class="w">Konuşmayı geç</span><span class="n">Geç</span></button>'}
+  return `${last && Q.opts.choices ? Q.opts.choices.map((c, j) => `<button class="e1-primary" data-c="${j}">${esc(c[0])}</button>`).join('') : `<button class="e1-primary" data-next>${last ? (Q.opts.lastLabel || 'Kapat') : 'Devam'}</button>`}
+        ${last && !Q.opts.keepSkip ? '' : '<button data-skip title="Konuşmayı geç (metin kayıtta kalır)"><span class="w">Konuşmayı geç</span><span class="n">Geç</span></button>'}
         <button data-more aria-expanded="false" title="Ses ve altyazı ayarları">⋯</button>
         <span class="ga-talk-more">
         <button data-replay title="Repliği yeniden dinle">Tekrar dinle</button>
@@ -567,7 +568,6 @@ const CC_CUT = [0, 2, 6, 7, 9, 11, 3, 5, 15, 16, 17, 19];
 // Bel hizasına kadar üst beden çizimi olan görünümler (yüz ve kıyafet aynı; arka planı ayıklanmış)
 const CC_UST = []; // onaylı tam/yarım boy görsel geldikçe eklenir
 const lookArt = (i) => CC_UST.includes(i) ? `oyuncu/gorunum_ust_${i}.webp` : CC_CUT.includes(i) ? `oyuncu/gorunum_kes_${i}.webp` : playerArts[i];
-const ID_PATH = [['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M6.5 19c0-3 2.5-5.2 5.5-5.2s5.5 2.2 5.5 5.2"/><path d="M1.8 18.5c.2-2.2 1.7-3.8 3.7-3.8"/><path d="M22.2 18.5c-.2-2.2-1.7-3.8-3.7-3.8"/></svg>', 'Ekiple tanış'], ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5V18a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 18V9.5A1.5 1.5 0 0 0 19.5 8H12l-2-2.5H4.5A1.5 1.5 0 0 0 3 7z"/><path d="M3 11h18"/></svg>', 'İlk dosyanı aç'], ['<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 8 12 13l9.5-5z"/><path d="m2.5 12.2 9.5 5 9.5-5"/><path d="m2.5 16.2 9.5 5 9.5-5"/></svg>', 'Uzmanlığını keşfet']];
 const CC_TAG = { adli: 'Numune ve iz inceleme.', dijital: 'Kayıtlar ve kameralar.', davranis: 'İfade ve davranış.', saha: 'Olay yeri ve ayrıntılar.', mantik: 'Çıkarım ve teori.', strateji: 'Araştırma ve bağlantılar.', finansal: 'Para ve kayıt izi.' };
 function specCards(sel, attr) {
   return Object.entries(D.SPECS).map(([k, v]) => !specOpen(k) ? `<button type="button" class="ga-spec ga-spec-lock" disabled aria-disabled="true"><b>${esc(v.name)}</b><small>${esc(SPEC_LATE_TXT)}</small></button>` : `<button type="button" class="ga-spec${sel === k ? ' on' : ''}" ${attr}="${k}" aria-pressed="${sel === k}"><b>${esc(v.name)}</b><small>${esc(v.desc)}</small><ul>${v.perks.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></button>`).join('');
@@ -577,42 +577,31 @@ const LOOK_KEEP = { 'Kadın': [0, 2, 6, 7, 9, 11], 'Erkek': [3, 5, 15, 16, 17, 1
 window.lookCards = (g) => (LOOK_KEEP[g] || LOOK_KEEP['Kadın']).map((i) => `<button type="button" class="look-card" data-look="${i}" aria-pressed="false" onclick="chooseLook(${i})"><img src="${playerArts[i]}" alt="${esc(looks[i])}"><span>${esc(looks[i])}</span></button>`).join('');
 function decorateCreate() {
   const act = $('#main .create-actions');
-  if (!act || $('#ga-idpath')) return;
-  // İki adım: 1) ad + görünüm, 2) uzmanlık
+  if (!act || $('#ga-next')) return;
+  // Nihai açılış: tek adım (ad + görünüm). “Kimliğimi oluştur” kimlik animasyonunu açar; kayıt orada yapılır.
   const form = act.closest('form');
   form.classList.add('ga-step1');
   if (!$('#look-options .look-card')) $('#look-options').innerHTML = lookCards('Kadın');
-  act.insertAdjacentHTML('beforeend', '<button type="button" id="ga-next" class="e1-primary">Devam et →</button>');
-  // V5 tasarım: sol panel + sağda seçilen görünüm büyük; ilk görünüm hazır seçili
+  act.insertAdjacentHTML('beforeend', '<button type="button" id="ga-next" class="e1-primary">Kimliğimi oluştur →</button>');
   $('#main').classList.add('cc-v5');
-  const tag = form.parentElement.querySelector('.tag'); if (tag) tag.textContent = '1 / 2 · GÖRÜNÜM';
+  const tag = form.parentElement.querySelector('.tag'); if (tag) tag.textContent = 'GÖRÜNÜM';
   if (form.elements.name) form.elements.name.placeholder = 'Adını gir';
   const lbl = $('#avatar-preview-label'); if (lbl) lbl.classList.add('cc-chip');
   const prev = form.querySelector('.avatar-preview'); if (prev) { prev.classList.add('cc-prev'); $('#main').append(prev); }
   const homeBack = act.querySelector('button:not([id])'); if (homeBack) homeBack.classList.add('cc-home');
   const pick1 = () => { const c = $('#look-options .look-card'); if (c && chosenLook < 0) chooseLook(Number(c.dataset.look)); };
   if (!window._ccGender && window.chooseGender) { const og = window.chooseGender; window._ccGender = true; window.chooseGender = (g) => { og(g); if (page === 'create') { const c = $('#look-options .look-card'); if (c) chooseLook(Number(c.dataset.look)); } }; }
-  // Önizleme: arka planı ayıklanmış görünüm (yüz ve kıyafet aynı; yalnız arka plan kaldırıldı)
-  if (!window._ccLook) { const ol = window.chooseLook; window._ccLook = true; window.chooseLook = (i) => { ol(i); const im = $('#avatar-preview-img'); if (im && $('#main.cc-v5') && CC_CUT.includes(i)) { im.onerror = () => { im.onerror = null; im.src = playerArts[i]; }; im.src = lookArt(i); } }; }
   pick1();
   act.insertAdjacentHTML('afterend', '<p class="e1-msg" id="ga-stepmsg" aria-live="polite"></p>');
-  const intro = form.previousElementSibling?.tagName === 'P' ? form.previousElementSibling : null, introTxt = intro?.textContent;
-  const step = (n) => { if (intro) intro.textContent = n === 2 ? 'İlk davanı çöz. Uzmanlığını deneyimlerine göre belirle.' : introTxt; if (tag) tag.textContent = n === 2 ? '2 / 2 · KİMLİK' : '1 / 2 · GÖRÜNÜM'; $('#main').classList.toggle('cc-s2', n === 2); if ($('#main.cc-v5')) { const h = form.parentElement.querySelector('h2'); if (h) h.textContent = n === 2 ? 'Soruşturmaya hazırsın.' : 'Kendi araştırmacını oluştur'; const sb = $('#create-submit'); if (sb) { sb.textContent = 'Kimliğimi oluştur →'; sb.classList.add('e1-primary'); } } form.classList.toggle('ga-step1', n === 1); form.classList.toggle('ga-step2', n === 2); $('#ga-stepmsg').textContent = ''; window.scrollTo(0, 0); $('#main')?.scrollTo?.(0, 0); };
   $('#ga-next').onclick = () => {
     const name = (form.elements.name?.value || '').trim(), msg = $('#ga-stepmsg');
     if (!name) { msg.textContent = 'Önce adını ve soyadını yaz.'; form.elements.name?.focus(); return; }
     if (chosenLook < 0) { msg.textContent = 'Bir görünüm seç.'; return; }
-    $('#ga-summary').innerHTML = `<img src="${playerArts[chosenLook]}" alt=""><div><b>${esc(name)}</b><small>${esc(looks[chosenLook])}</small></div><button type="button" id="ga-back">‹ Görünümü değiştir</button>`;
-    $('#ga-back').onclick = () => step(1);
-    if ($('#main').classList.contains('cc-v5')) {
-      const bk = $('#ga-back'); bk.textContent = 'Geri'; act.prepend(bk);
-      const pv = $('#main > .cc-prev'); if (pv && !$('#cc-card')) pv.insertAdjacentHTML('beforeend', '<div id="cc-card" aria-live="polite"></div>');
-      const card = $('#cc-card'); if (card) card.innerHTML = `<b class="cc-idname">${esc(name)}</b><i class="cc-idrole">Yeni araştırmacı</i>`;
-    }
-    step(2);
+    msg.textContent = '';
+    // Kimlik animasyonu (acilis.js) kaydı form üzerinden yapar; modül yoksa doğrudan kaydet
+    if (GA.opening?.identity) GA.opening.identity(form, name, chosenLook);
+    else form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true }));
   };
-  // 2. adım: araştırmacı kimliği. Uzmanlık burada seçilmez; ilk dosya tamamlanınca açılır.
-  act.insertAdjacentHTML('beforebegin', `<div id="ga-summary"></div><ul id="ga-idpath" aria-label="Seni bekleyenler">${ID_PATH.map(([ic, tx]) => `<li><i class="cc-ico" aria-hidden="true">${ic}</i><span>${tx}</span></li>`).join('')}</ul>`);
 }
 const baseStart = window.start;
 window.start = function (e) {
@@ -655,7 +644,7 @@ GA.specScreen = function () {
     <section class="am-sp-panel"><div class="tag">KARİYER · UZMANLIK</div><h2 id="am-spec-h">Uzmanlığını seç</h2><p class="am-sp-sub">İstersen bu seçimi daha sonra yapabilirsin.</p>
       <div class="am-sp-grid">${SPEC_FIRST.map((k) => `<button type="button" class="am-sp-card" data-spk="${k}" aria-pressed="false"><i class="cc-ico" aria-hidden="true">${CC_ICON[k] || ''}</i><b>${esc(SPEC_UI[k].n)}</b><small>${esc(SPEC_UI[k].t)}</small>${k === rec ? '<em class="am-sp-rec">Önerilen</em>' : ''}</button>`).join('')}</div>
       <p class="am-sp-note">${rec ? `İlk dosyadaki çalışmana göre öneri: <b>${esc(SPEC_UI[rec].n)}</b>. Seçim tamamen senin.` : 'Her alan farklı bir araştırma yöntemini güçlendirir. Seçim tamamen senin.'}</p>
-      <div class="am-sp-act"><button type="button" data-later>Şimdilik seçme</button><button type="button" class="e1-primary" data-ok>Uzmanlığı onayla →</button></div>
+      <div class="am-sp-act"><button type="button" data-later>Şimdilik seçme</button><button type="button" class="e1-primary" data-ok>Uzmanlığımı seç →</button></div>
       <p class="am-sp-more">Mantıksal Analiz, Stratejik Araştırma ve Finansal Araştırma kariyerinin ilerleyen aşamalarında açılır.</p></section>
     <aside class="am-sp-side"><div class="am-pframe"><img src="${playerArt()}" alt="${esc(s.name)}"></div><div class="am-sp-info" aria-live="polite"></div></aside>`;
   document.body.append(m);
@@ -938,7 +927,8 @@ window.render = function () {
   if (page === 'archive' && !s.e1?.started) m.querySelector('section')?.insertAdjacentHTML('beforeend', GA.karaArsivHtml());
   if (page === 'training') m.querySelectorAll(`button[onclick="go('academy')"]`).forEach((b) => { b.textContent = 'Dedektif Kariyerim'; });
   if (page === 'team') m.querySelectorAll('.team-actions button').forEach((b) => { if (b.getAttribute('onclick') === "go('academy')") b.textContent = 'Eğitimlere git'; });
-  if (!['home', 'create'].includes(page) && !s.spec && !specAsked && GA.casesDone() && !s.career.specOffered) { specAsked = true; setTimeout(() => GA.specOffer(), page === 'b1final' ? 4600 : 600); }
+  // Yeni kayıtlarda (b1.nf) uzmanlık teklifi ilk dava değerlendirmesinin düğmesinden açılır; kendiliğinden gelmez
+  if (!['home', 'create'].includes(page) && !s.spec && !specAsked && GA.casesDone() && !s.career.specOffered && !s.b1?.nf) { specAsked = true; setTimeout(() => GA.specOffer(), page === 'b1final' ? 4600 : 600); }
   checkProgressToasts();
 };
 // V4.2: geliştirici araçları yalnız adreste ?dev varken görünür
